@@ -44,6 +44,8 @@ kbd{font-family:var(--display);font-weight:700;background:var(--ink);color:var(-
 #btns button:focus-visible,.ov button:focus-visible,.ghost:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 #btns button[aria-pressed="false"]{opacity:.55}
 #status{bottom:calc(14px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:170px;display:flex;flex-direction:column;gap:6px}
+#pname{font-size:12px;color:var(--dim);letter-spacing:.04em}
+body.touch #pname{display:none}
 #money{font-size:20px;font-weight:700;color:var(--sun)}
 #wname{font-size:14px}
 .bar{height:8px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;direction:ltr}
@@ -150,7 +152,7 @@ body.touch #cross{pointer-events:none}
 <div class="hud" id="hint" hidden></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="btns"><button id="bMap" aria-label="מפה"><i data-ic="map"></i><span>מפה <kbd>M</kbd></span></button><button id="bRules" aria-label="חוקים"><i data-ic="rules"></i><span>חוקים <kbd>H</kbd></span></button><button id="bPeople" aria-pressed="true"><i data-ic="people"></i><span>אנשים במפה <kbd>P</kbd></span></button><button id="bFull" aria-label="מסך מלא"><i data-ic="full"></i><span>מסך מלא</span></button></div>
-<div class="hud" id="status"><div id="money">1500 ₪</div><div id="wname">אגרופים</div><div class="bar" title="חיים"><i id="hp"></i></div><div class="bar ar" title="מגן"><i id="ar"></i></div></div>
+<div class="hud" id="status"><div id="pname">שלו רודן</div><div id="money">1500 ₪</div><div id="wname">אגרופים</div><div class="bar" title="חיים"><i id="hp"></i></div><div class="bar ar" title="מגן"><i id="ar"></i></div></div>
 <div class="hud" id="slots"></div>
 <div class="hud" id="cross" hidden></div>
 <div class="hud" id="tgt" hidden><span id="tgtName"></span><div class="bar"><i id="tgtHp"></i></div></div>
@@ -171,7 +173,7 @@ body.touch #cross{pointer-events:none}
     <section><h3>מכות</h3><ul><li><kbd>F</kbd> אגרוף מהיר. שלושה ברצף נותנים קומבו חזק.</li><li><kbd>V</kbd> אגרוף כבד: איטי ומזיק מאוד.</li><li><kbd>G</kbd> בעיטה שמעיפה אחורה.</li><li><kbd>B</kbd> הדיפה של כל מי שמולך.</li><li>אלה וסכין פועלים בלחיצת עכבר או <kbd>X</kbd>.</li></ul></section>
     <section><h3>נשק</h3><ul><li>כשבוחרים נשק חם המצלמה עוברת מעל הכתף. מכוונים את העיגול לכיוון האדם: כשהעיגול נהיה אדום ומופיע חץ מעל הראש, הירייה תפגע בו.</li><li>לחיצת עכבר או <kbd>X</kbd> יורה. <kbd>R</kbd> או לחצן ימני נועלים על המטרה הקרובה, ולחיצה נוספת עוברת לבאה.</li><li><kbd>1</kbd> עד <kbd>9</kbd> בוחרים נשק, <kbd>Q</kbd> או גלגלת עוברים לבא.</li><li>תת-מקלע ורובה סער יורים ברצף כשמחזיקים.</li><li>קירות עוצרים כדורים. אפשר לירות גם מתוך רכב.</li></ul></section>
     <section><h3>התושבים</h3><ul><li>רובם אזרחים שבורחים ממכות ומיריות.</li><li>חלק לוחמים: רחבים יותר, מחזירים מכות ורודפים אחריך.</li><li>חלק חמושים: מחזיקים נשק ביד ויורים בחזרה.</li><li>מי שנפגע קשה מפסיק להילחם ובורח.</li></ul></section>
-    <section><h3>שלל</h3><ul><li>ליד גופה לוחצים <kbd>E</kbd> ולוקחים את הכסף.</li><li>נשק של חמוש שמת מרחף ליד הגופה עם הילה. עוברים דרכו כדי לאסוף.</li><li>ברחבי הישוב מרחפים חפצים עם הילה: נשקים (זהוב), כסף (ירוק), ערכות עזרה (אדום) ואפודים (כחול). הם חוזרים אחרי כמה דקות.</li><li>גופה נעלמת אחרי כשתי דקות וחצי.</li></ul></section>
+    <section><h3>שלל</h3><ul><li>פצועים מדממים, צולעים ובורחים לאט. מי שנדרס לאט נופל וקם, ומי שנדרס מהר עף.</li><li>ליד גופה לוחצים <kbd>E</kbd> ולוקחים את הכסף.</li><li>נשק של חמוש שמת מרחף ליד הגופה עם הילה. עוברים דרכו כדי לאסוף.</li><li>ברחבי הישוב מרחפים חפצים עם הילה: נשקים (זהוב), כסף (ירוק), ערכות עזרה (אדום) ואפודים (כחול). הם חוזרים אחרי כמה דקות.</li><li>גופה נעלמת אחרי כשתי דקות וחצי.</li></ul></section>
     <section><h3>חנויות</h3><ul><li>כל חנות היא בניין עם חלון ראווה, סוכך ושלט על החזית, ובמפה ריבוע בצבע שלה. עומדים מול הדלת. ליד חנות לוחצים <kbd>E</kbd> ונכנסים פנימה. קונים ליד הקופה, ויוצאים בשטיח הירוק.</li><li>חנות נשק (אדום): נשקים, תחמושת ואפוד מגן.</li><li>פיצה וקפה (חום-אדום): אוכל שמוסיף חיים, קפה לריצה מהירה ועבודת משלוח.</li><li>מכולת (ירוק): אוכל שמוסיף חיים, משקה אנרגיה, ערכות עזרה ראשונה ועבודת משלוח.</li><li>מרפאה (תכלת): טיפול מלא וערכות. <kbd>K</kbd> משתמש בערכה.</li><li>חנות בגדים (סגול): חולצה, מכנסיים וכובע. החלפת בגדים מוחקת כוכבים.</li><li>מוסך (כתום): הבאת הרכב שלך, שדרוג מנוע, שריון וצבע.</li></ul></section>
     <section><h3>כסף ועבודה</h3><ul><li>במכולת לוקחים משלוח: מגיעים ליעד לפני שהזמן נגמר ומקבלים תשלום לפי המרחק.</li><li>כסף לוקחים גם מגופות.</li><li>הכסף, הנשקים, הבגדים ושדרוגי הרכב נשמרים בדפדפן הזה.</li></ul></section>
     <section><h3>חיים ומוות</h3><ul><li>הפס הירוק הוא חיים, הכחול הוא אפוד מגן.</li><li>החיים מתמלאים לאט אחרי 10 שניות בלי פגיעה.</li><li>אם מתים: חוזרים לארבל 27, מאבדים את כל הנשקים וחצי מהכסף, ומקבלים אקדח עם 12 כדורים.</li></ul></section>
@@ -189,7 +191,7 @@ body.touch #cross{pointer-events:none}
 </div>
 <div id="start"><div id="card">
   <h1>GTA<br><em>אלפי מנשה</em></h1>
-  <p>עולם פתוח של אלפי מנשה, בנוי מנתוני מפה אמיתיים. אתה מתחיל ליד ארבל 27. כל התושבים בדויים.</p>
+  <p>עולם פתוח של אלפי מנשה, בנוי מנתוני מפה אמיתיים. אתה שלו רודן, בן 20, ומתחיל ליד ארבל 27. כל התושבים בדויים.</p>
   <div id="keys">
     <kbd>W A S D</kbd><span>הליכה או נהיגה, Shift לריצה</span>
     <kbd>E</kbd><span>רכב, שלל מגופה, חנות הנשק</span>
@@ -633,12 +635,37 @@ function prepQ(scene, clips) {
   body.name = 'BODY'; const map = body.material.map;
   return { scene, clips, kind: 'q', scale: 1, hand: 'hand_r', region, bodyGeo: g, mats: SKIN_TONES.map(t => bodyMat(map, t)), outfits: [] };
 }
-function outfitGeo(M, shirt, pants, long, shorts, shoe) {
+function outfitGeo(M, shirt, pants, long, shorts, shoe, stripe) {
   const src = M.bodyGeo, g = new THREE.BufferGeometry(); for (const k in src.attributes) g.setAttribute(k, src.attributes[k]); g.setIndex(src.index); g.boundingSphere = src.boundingSphere; g.boundingBox = src.boundingBox;
   const lin = h => new THREE.Color(Math.max(h, 0x0d0d0d)).convertSRGBToLinear(), S = lin(shirt), P = lin(pants), F = lin(shoe), C = [null, S, S, long ? S : null, P, shorts ? null : P, F], col = new Float32Array(M.region.length * 3);
   for (let i = 0; i < M.region.length; i++) { const c = C[M.region[i]]; if (c) { col[i * 3] = Math.max(c.r, 0.025); col[i * 3 + 1] = Math.max(c.g, 0.025); col[i * 3 + 2] = Math.max(c.b, 0.025); } }
+  if (stripe != null) { const T = lin(stripe), pa = src.attributes.position.array; for (let i = 0; i < M.region.length; i++) if ((M.region[i] === 4 || M.region[i] === 5) && Math.abs(pa[i * 3]) > 0.168 && pa[i * 3 + 1] < 0.93) { col[i * 3] = T.r; col[i * 3 + 1] = T.g; col[i * 3 + 2] = T.b; } }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
 }
+// ---------- hair and hats (the base bodies are bald): built from simple shapes on the head bone ----------
+const HAIR_COLORS = [0x15110e, 0x2b1d14, 0x4a3221, 0x7a5a36, 0x9a7b4f, 0xc9a45a, 0x8a8f99, 0x7a2e16], CAP_COLORS = [0x1f3a6e, 0xb53a3a, 0x24262b, 0xf2f2f2, 0x3d8a55, 0xd9a428];
+const HAIRG = { cap: new THREE.SphereGeometry(0.104, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), top: new THREE.SphereGeometry(0.1, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.36), back: new THREE.BoxGeometry(0.19, 0.3, 0.08), tail: new THREE.SphereGeometry(0.045, 8, 6), visor: new THREE.BoxGeometry(0.15, 0.014, 0.1), disc: new THREE.SphereGeometry(0.085, 12, 4, 0, Math.PI * 2, 0, Math.PI * 0.27), afro: new THREE.SphereGeometry(0.128, 10, 8), chain: new THREE.TorusGeometry(0.072, 0.009, 5, 18) };
+function addHair(inner, h) {
+  const head = inner.getObjectByName('Head'); if (!head || !h || h.style === 'bald') return;
+  const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: h.color }); g.position.set(0, 0.112, 0.008); head.add(g);
+  const add = (ge, mat, x, y, z, sx, sy, sz, rx) => { const k = new THREE.Mesh(ge, mat || m); k.position.set(x, y, z); k.scale.set(sx || 1, sy || 1, sz || 1); if (rx) k.rotation.x = rx; k.castShadow = true; g.add(k); return k; };
+  const s = h.style;
+  if (s === 'short' || s === 'long' || s === 'tail') add(HAIRG.cap, null, 0, 0, 0, 0.98, 1.04, 1.15, -0.32);
+  if (s === 'fade') { add(HAIRG.cap, new THREE.MeshLambertMaterial({ color: new THREE.Color(h.color).multiplyScalar(0.55) }), 0, -0.004, 0, 0.955, 1, 1.12, -0.3); add(HAIRG.top, null, 0, 0.012, 0.012, 0.93, 1.05, 1.1, -0.12); }      // short sides, longer top
+  if (s === 'long') { add(HAIRG.afro, null, 0, -0.05, -0.055, 0.86, 1.15, 0.6); add(HAIRG.afro, null, 0, -0.15, -0.07, 0.8, 0.9, 0.42); }
+  if (s === 'tail') { add(HAIRG.tail, null, 0, 0.02, -0.125, 1, 1, 1); add(HAIRG.tail, null, 0, -0.06, -0.15, 0.8, 1.9, 0.8); }
+  if (s === 'afro') add(HAIRG.afro, null, 0, 0.025, -0.01);
+  if (s === 'kippa') { add(HAIRG.cap, new THREE.MeshLambertMaterial({ color: 0x1c1410 }), 0, 0, 0, 0.97, 1.02, 1.13, -0.32); add(HAIRG.disc, null, 0, 0.03, -0.03, 1, 1, 1, -0.35); }
+  if (s === 'cap') { add(HAIRG.cap, null, 0, 0.006, 0.004, 1.02, 1.0, 1.16, -0.1); add(HAIRG.visor, null, 0, 0.022, 0.15); }
+}
+function randomHair(female) {
+  const r = rnd(), col = HAIR_COLORS[(rnd() * HAIR_COLORS.length) | 0];
+  if (female) return r < 0.5 ? { style: 'long', color: col } : r < 0.8 ? { style: 'tail', color: col } : r < 0.9 ? { style: 'short', color: col } : { style: 'cap', color: CAP_COLORS[(rnd() * CAP_COLORS.length) | 0] };
+  return r < 0.1 ? { style: 'bald' } : r < 0.45 ? { style: 'short', color: col } : r < 0.6 ? { style: 'fade', color: col } : r < 0.78 ? { style: 'cap', color: CAP_COLORS[(rnd() * CAP_COLORS.length) | 0] } : r < 0.9 ? { style: 'kippa', color: [0x1f3a6e, 0xf2f2f2, 0x24262b, 0x7a5a36][(rnd() * 4) | 0] } : { style: 'afro', color: col };
+}
+// the hero: Shalev Rodan, 20, short light-brown hair with a fade, black tracksuit with a white side stripe, white trainers, gold chain
+const HERO = { hair: { style: 'fade', color: 0x9a7b4f }, stripe: 0xf2f2f2, long: true, shoe: 0xf2f2f2, chain: true, tone: 0 };
+
 let MODELS = [];
 async function loadModels() {
   const L = new THREE.GLTFLoader(), ld = u => new Promise((res, rej) => L.load(u, res, undefined, rej)), limit = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
@@ -662,9 +689,11 @@ function setModel(g, idx, o) {
   inner.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; if (o.tint && M.kind === 'k') { m.material = m.material.clone(); m.material.color.setHex(o.tint); } } });
   if (M.kind === 'q') {
     const body = inner.getObjectByName('BODY'); let geo;
-    if (o.shirt != null) geo = outfitGeo(M, o.shirt, o.pants != null ? o.pants : 0x2d3550, !!o.long, false, 0x1a1a1c);
+    if (o.shirt != null) geo = outfitGeo(M, o.shirt, o.pants != null ? o.pants : 0x2d3550, !!o.long, false, o.shoe != null ? o.shoe : 0x1a1a1c, o.stripe);
     else { if (M.outfits.length < 12) M.outfits.push(outfitGeo(M, OUTFIT_SHIRTS[(rnd() * OUTFIT_SHIRTS.length) | 0], OUTFIT_PANTS[(rnd() * OUTFIT_PANTS.length) | 0], rnd() < 0.3, rnd() < 0.25, rnd() < 0.5 ? 0x1a1a1c : 0xe8e8e8)); geo = M.outfits[(rnd() * M.outfits.length) | 0]; }
     body.geometry = geo; body.material = M.mats[o.tone != null ? o.tone : (rnd() * M.mats.length) | 0];
+    addHair(inner, o.hair || randomHair(idx % 2 === 1));
+    if (o.chain) { const nk = inner.getObjectByName('neck_01'); if (nk) { const ch = new THREE.Mesh(HAIRG.chain, new THREE.MeshLambertMaterial({ color: 0xe0b020, emissive: 0x6b4a00 })); ch.rotation.x = Math.PI / 2 + 0.45; ch.position.set(0, 0.035, 0.035); nk.add(ch); } }
   }
   g.add(inner); Object.assign(u, { inner, b: inner, kind: M.kind, set: CLIPSETS[M.kind], mixer: new THREE.AnimationMixer(inner), clips: M.clips, actions: {}, cur: '', lastT: 0, lastFire: false, hand: inner.getObjectByName(M.hand), thigh: inner.getObjectByName('thigh_r'), calf: inner.getObjectByName('calf_r') });
 }
@@ -672,7 +701,7 @@ function gunPose(mesh, M, len) { if (M === 'q') { mesh.scale.set(0.035, len, 0.0
 function makeHuman(o) {
   o = o || {}; if (!MODELS.length) return makeBoxHuman(o);
   const g = new THREE.Group(); g.userData = { model: true };
-  setModel(g, o.model != null ? o.model : (rnd() * MODELS.length) | 0, { tint: o.police ? 0x7f9dff : 0, shirt: o.shirt, pants: o.pants, long: o.police, tone: o.tone });
+  setModel(g, o.model != null ? o.model : (rnd() * MODELS.length) | 0, { tint: o.police ? 0x7f9dff : 0, shirt: o.shirt, pants: o.pants, long: o.police || o.long, tone: o.tone, hair: o.police ? { style: 'cap', color: 0x16233f } : o.hair, stripe: o.stripe, shoe: o.shoe, chain: o.chain });
   if (o.gun) { const gun = new THREE.Mesh(GEO.item, gunMat); gunPose(gun, g.userData.kind, 0.26); g.userData.hand.add(gun); }
   const k = HIGH ? 0.5 : 1; g.scale.set(1 + ((o.w || 1) - 1) * k, o.h || 1, 1 + ((o.w || 1) - 1) * k); scene.add(g); animHuman(g, 0, 0.05, {}); return g;
 }
@@ -784,14 +813,14 @@ for (let i = 0; i < NPC_COUNT; i++) {
   const n = { g: makeHuman({ gun: !!wp, h: 0.9 + rnd() * 0.2, w: type === 'fighter' ? 1.12 + rnd() * 0.2 : 0.88 + rnd() * 0.24 }), type, wp, owl: rnd() < 0.15,
     name: FIRST[(rnd() * FIRST.length) | 0] + ' ' + LAST[(rnd() * LAST.length) | 0], home: { x: hn.x, y: hn.y, node: hn, isHome: true },
     plan: [[leave, pick()], [mid, pick()], [back, null]], x: hn.x, y: hn.y, heading: 0, at: null, path: null, pi: 0, speed: 1.2 + rnd() * 0.6, side: (rnd() < 0.5 ? 1 : -1),
-    hp: 100, money: rollMoney(type), ammo: 8 + ((rnd() * 24) | 0), loot: null, cool: 0, act: newAct(), flinch: 0, fall: 0, state: 'home', timer: 0, idleA: rnd() * 6.28 };
+    hp: 100, money: rollMoney(type), ammo: 8 + ((rnd() * 24) | 0), loot: null, cool: 0, act: newAct(), flinch: 0, fall: 0, vx: 0, vy: 0, vz: 0, zoff: 0, hitCd: 0, state: 'home', timer: 0, idleA: rnd() * 6.28 };
   n.plan[2][1] = n.home; n.at = n.home; n.g.visible = false; npcs.push(n);
 }
 function wantedPlace(n, h) { if (n.owl) h = (h + 12) % 24; let p = n.home; for (const [t, s] of n.plan) if (h >= t) p = s; return p; }
 
 // ---------- player ----------
 let autoRun = false;
-const player = { stance: 0, g: makeHuman({ h: 1.02, w: 1.02, shirt: 0x2f6db5, pants: 0x2d3550, hat: 0x1c1c20, model: 0, tone: 0 }), medkits: 0, boostT: 0, look: { shirt: 0x2f6db5, pants: 0x2d3550, hat: false, model: 0 }, x: 0, y: 0, z: 0, vz: 0, heading: 0, car: null, speed: 0, act: newAct(), flinch: 0,
+const player = { stance: 0, g: makeHuman(Object.assign({ h: 1.02, w: 1.02, shirt: 0x15161a, pants: 0x15161a, hat: 0x1c1c20, model: 0 }, HERO)), medkits: 0, boostT: 0, look: { shirt: 0x15161a, pants: 0x15161a, hat: false, model: 0 }, x: 0, y: 0, z: 0, vz: 0, heading: 0, car: null, speed: 0, act: newAct(), flinch: 0,
   hp: 100, armor: 0, money: 1500, owned: { fist: true, pistol: true }, ammo: { pistol: 24 }, cur: 'fist', cool: 0, aimT: 0, sinceHit: 99, dead: 0, combo: 0, comboT: 0, jabSide: 0 };
 const held = new THREE.Mesh(GEO.item, new THREE.MeshLambertMaterial({ color: 0x1b1b1d })); held.visible = false;
 function attachHeld() { const u = player.g.userData; (u.hand || u.elR).add(held); }
@@ -853,6 +882,7 @@ function beam(color) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 
     x.fillStyle = '#fff'; x.beginPath(); x.arc(930, 84, 60, 0, 7); x.fill(); x.save(); x.translate(930 - 42, 84 - 42); x.scale(3.5, 3.5); x.fillStyle = T.css; x.fill(new Path2D(SIGN_ICON[s.type])); x.restore();
     x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = 112; do { fs -= 4; x.font = '900 ' + fs + 'px Rubik, Arial, sans-serif'; } while (x.measureText(s.name).width > 800 && fs > 30); x.fillText(s.name, 440, 88);
     const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+    if (s.name.indexOf('מכבי') >= 0) { const im = new Image(); im.onload = () => { x.fillStyle = '#fff'; x.fillRect(836, 14, 174, 150); const k = Math.min(150 / im.width, 136 / im.height); x.drawImage(im, 923 - im.width * k / 2, 88 - im.height * k / 2, im.width * k, im.height * k); tex.needsUpdate = true; }; im.src = 'img/maccabi.png'; }
     const sign = add(new THREE.PlaneGeometry(Wd - 0.8, (Wd - 0.8) * 192 / 1024), new THREE.MeshBasicMaterial({ map: tex }), Dp / 2 + 0.12, Ht - 0.55 - ((Wd - 0.8) * 192 / 1024 - 1.2) / 2, 0); sign.rotation.y = Math.PI / 2; sign.castShadow = false;
     // collision + map footprint
     const P = [[-Dp / 2, -Wd / 2], [Dp / 2, -Wd / 2], [Dp / 2, Wd / 2], [-Dp / 2, Wd / 2]].map(q => [cx - nx * q[0] + dx * q[1], cy - ny * q[0] + dy * q[1]]), b = { id: 'shop' + si, kind: 'shop', poly: P, c: [cx, cy], bb: [Math.min(...P.map(q => q[0])), Math.min(...P.map(q => q[1])), Math.max(...P.map(q => q[0])), Math.max(...P.map(q => q[1]))] };
@@ -903,7 +933,7 @@ function clearLine(x0, y0, x1, y1) { const k = Math.ceil(Math.hypot(x1 - x0, y1 
 // ---------- combat ----------
 const alive = n => n.g.visible && n.state !== 'dead';
 function provoke(n) {
-  if (n.state === 'dead' || n.state === 'home') return; n.path = null; n.at = null;
+  if (n.state === 'dead' || n.state === 'home' || n.state === 'stun' || n.state === 'held') return; n.path = null; n.at = null;
   if (n.type === 'civil' || n.hp < 30) { n.state = 'flee'; n.timer = 9 + rnd() * 5; }
   else if (n.state !== 'fight' && n.state !== 'shoot') { n.state = n.type === 'armed' ? 'shoot' : 'fight'; n.timer = 30; n.cool = 0.4 + rnd() * 0.6; }
   else n.timer = Math.max(n.timer, 20);
@@ -914,12 +944,47 @@ function alarm(x, y, r, gun) {
     if (n.type === 'armed' && d < 45) provoke(n); else if (n.type === 'fighter' && d < 14 && !gun) provoke(n); else { n.state = 'flee'; n.timer = 7 + rnd() * 5; n.path = null; n.at = null; }
   }
 }
-function killNpc(n) { n.state = 'dead'; n.timer = 150; n.loot = { money: n.money, w: null, ammo: 0 }; if (n.wp) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; wanted = Math.min(5, wanted + (n.police ? 2 : 1)); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
+function killNpc(n) { n.state = 'dead'; n.timer = 150; n.fall = 0; if (!n.vz && !n.zoff) pool(n.x, n.y); n.loot = { money: n.money, w: null, ammo: 0 }; if (n.wp) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; wanted = Math.min(5, wanted + (n.police ? 2 : 1)); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
 function hurt(n, dmg, kx, ky) {
-  if (!alive(n)) return; n.hp -= dmg; n.flinch = 1;
+  if (!alive(n)) return; n.hp -= dmg; n.flinch = 1; bleed(n.x, n.y, H(n.x, n.y) + 1.2, dmg > 60 ? 9 : 5);
   if (kx || ky) { n.x += kx; n.y += ky; collide(n, 0.4); }
-  if (n.hp <= 0) killNpc(n); else provoke(n);
+  if (n.hp <= 0) { const l = Math.hypot(kx, ky) || 1, pw = clamp(dmg / 22, 1.5, 7); fling(n, kx / l * pw, ky / l * pw, 1.2 + pw * 0.35); killNpc(n); } else if (n.state !== 'stun') provoke(n);
 }
+// ---------- injuries, blood and bodies that get thrown ----------
+const bloodM = new THREE.MeshBasicMaterial({ color: 0x8a0f0f }), dropG = new THREE.SphereGeometry(0.045, 5, 4), poolG = new THREE.CircleGeometry(1, 14); poolG.rotateX(-Math.PI / 2);
+const drops = [], pools = [];
+function bleed(x, y, h, count) {
+  for (let i = 0; i < count; i++) {
+    let d = drops.find(d => d.t <= 0); if (!d) { if (drops.length > 70) return; d = { m: new THREE.Mesh(dropG, bloodM), t: 0 }; scene.add(d.m); drops.push(d); }
+    d.m.visible = true; d.m.position.set(x, h, -y); d.vx = (Math.random() - 0.5) * 4; d.vy = Math.random() * 3.5; d.vz = (Math.random() - 0.5) * 4; d.t = 0.5 + Math.random() * 0.4;
+  }
+}
+function pool(x, y, r) {
+  let p; if (pools.length < 60) { p = { m: new THREE.Mesh(poolG, new THREE.MeshBasicMaterial({ color: 0x6e0b0b, transparent: true, opacity: 0.85, depthWrite: false })) }; scene.add(p.m); pools.push(p); } else { p = pools.shift(); pools.push(p); }
+  p.r = r || 0.6 + Math.random() * 0.5; p.s = 0.05; p.m.position.set(x, H(x, y) + 0.2, -y); p.m.scale.setScalar(p.s);
+}
+function updateFx(dt) {
+  for (const d of drops) if (d.t > 0) { d.t -= dt; d.vy -= 12 * dt; d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += d.vz * dt; if (d.t <= 0) d.m.visible = false; }
+  for (const p of pools) if (p.s < p.r) { p.s = Math.min(p.r, p.s + dt * p.r * 0.5); p.m.scale.setScalar(p.s); }
+}
+function fling(n, vx, vy, vz) { n.vx = vx; n.vy = vy; n.vz = vz; n.zoff = Math.max(n.zoff, 0.02); }
+function stunNpc(n, t) { n.state = 'stun'; n.timer = t; n.path = null; n.at = null; }
+function physNpc(n, dt) {
+  if (n.hitCd > 0) n.hitCd -= dt; if (!n.vx && !n.vy && !n.vz && !n.zoff) return;
+  n.x += n.vx * dt; n.y += n.vy * dt; if (collide(n, 0.4)) { n.vx *= -0.25; n.vy *= -0.25; } n.x = clamp(n.x, XMIN, XMAX); n.y = clamp(n.y, YMIN, YMAX);
+  n.zoff += n.vz * dt;
+  if (n.zoff > 0) { n.vz -= 18 * dt; n.g.rotation.x += dt * 5; }
+  else { if (n.vz < -3) { sfx('hit'); if (n.state === 'dead' || n.hp < 60) pool(n.x, n.y); } n.zoff = 0; n.vz = 0; n.g.rotation.x = 0; const f = Math.max(0, 1 - 7 * dt); n.vx *= f; n.vy *= f; if (Math.hypot(n.vx, n.vy) < 0.15) n.vx = n.vy = 0; }
+  if (n.state === 'dead' || n.state === 'stun') n.g.position.set(n.x, H(n.x, n.y) + 0.14 + n.zoff, -n.y);
+}
+function runOver(n, c, cx, cy) {            // slow hit: knocked down and gets up. Fast hit: thrown over the car.
+  const sp = Math.abs(c.v), sg = Math.sign(c.v), side = (rnd() - 0.5) * 3, fast = sp >= 6; n.hitCd = 0.7; n.flinch = 1; sfx('hit'); bleed(n.x, n.y, H(n.x, n.y) + 1, fast ? 10 : 5);
+  n.hp -= fast ? 40 + sp * 8 : 15 + sp * 3; const k = fast ? 0.9 : 0.6;
+  fling(n, cx * sg * sp * k - cy * side * (fast ? 1 : 0.3), cy * sg * sp * k + cx * side * (fast ? 1 : 0.3), fast ? 3.5 + sp * 0.25 : 2.5);
+  if (n.hp <= 0) { killNpc(n); toast(n.name + ' נדרס ומת'); } else { stunNpc(n, fast ? 4 : 2.5); toast(n.name + ' נדרס ונפצע'); }
+  alarm(c.x, c.y, 25, false); wanted = Math.min(5, wanted + 0.5); c.v *= fast ? 0.8 : 0.9;
+}
+
 const MOVES = {
   jab: { dmg: 16, range: 1.7, knock: 0.3, cool: 0.3, arc: 0.3, dur: 0.28 },
   upper: { dmg: 42, range: 1.7, knock: 0.8, cool: 0.5, arc: 0.3, dur: 0.45, act: 'upper' },
@@ -953,14 +1018,14 @@ function lockOn() {
   if (b) { cam.yaw = Math.atan2(b.y - player.y, b.x - player.x); cam.free = 3; } else if (!aimTgt) toast('אין מטרה בטווח');
 }
 function move(kind) {
-  if (!started || player.car || player.dead || player.cool > 0 || paused()) return; player.stance = 0;
+  if (!started || player.car || player.dead || player.jack || player.cool > 0 || paused()) return; player.stance = 0;
   if (kind === 'jab') { player.combo = player.comboT > 0 ? player.combo + 1 : 1; player.comboT = 0.9; if (player.combo >= 3) { kind = 'upper'; player.combo = 0; } }
   const m = MOVES[kind]; player.cool = m.cool; player.aimT = 0;
   if (kind === 'jab') { player.jabSide ^= 1; startAct(player, player.jabSide ? 'jabR' : 'jabL', m.dur); } else startAct(player, m.act, m.dur);
   if (strike(m.range, m.dmg, m.knock, m.arc, m.all) && kind === 'upper') toast('קומבו! אפרקאט');
 }
 function fire() {
-  if (!started || player.dead || player.cool > 0 || paused()) return; const w = curW();
+  if (!started || player.dead || player.jack || player.cool > 0 || paused()) return; const w = curW();
   if (w.kind === 'melee') { if (player.car) return; if (w.id === 'fist') return move('jab'); player.cool = w.rate; startAct(player, w.act, w.rate * 0.9); strike(w.range, w.dmg, w.knock, 0.3, false); return; }
   if (!(player.ammo[w.id] > 0)) { toast('אין תחמושת ל' + w.name + '. קונים בחנות הנשק.'); player.cool = 0.5; return; }
   player.ammo[w.id]--; player.cool = w.rate; player.aimT = 0.9; const base = aimTgt && alive(aimTgt) ? Math.atan2(aimTgt.y - player.y, aimTgt.x - player.x) : cam.yaw; if (!player.car) player.heading = base; sfx('shot');
@@ -981,7 +1046,7 @@ function hitPlayer(dmg, kx, ky) {
   if (player.hp <= 0) die();
 }
 function die() {
-  player.hp = 0; player.dead = 4; fireHeld = false;
+  player.hp = 0; player.dead = 4; fireHeld = false; player.jack = null; bleed(player.x, player.y, player.z + 1.1, 10); pool(player.x, player.y);
   if (player.car) { player.car.v = 0; player.car = null; player.g.visible = true; player.z = H(player.x, player.y) + 0.14; }
   player.g.position.set(player.x, player.z + 0.02, -player.y); player.stance = 0; player.g.rotation.z = player.g.userData.model ? 0 : Math.PI / 2; $('deadmsg').hidden = false;
 }
@@ -1003,15 +1068,18 @@ function useCar() {
   }
   let best = null, bd = 3.6; for (const c of cars) { const d = Math.hypot(c.x - player.x, c.y - player.y); if (d < bd) { bd = d; best = c; } }
   if (!best) return;
-  if (best.ai) {            // carjack: the driver gets out, then runs or fights depending on who it is
-    best.ai = null; wanted = Math.min(5, wanted + 1);
-    const n = npcs.find(n => n.state === 'home' && !n.police); if (n) { n.x = best.x + Math.sin(best.heading) * 2; n.y = best.y - Math.cos(best.heading) * 2; n.g.visible = true; n.state = 'idle'; n.at = null; n.path = null; provoke(n); }
-    alarm(best.x, best.y, 20, false); toast('גנבת רכב נוסע');
-  } else if (best !== myCar && !best.stolen) { best.stolen = true; toast('פרצת לרכב חונה'); }
-  player.car = best; player.g.visible = false; cam.free = 0; player.stance = 0; autoRun = false;
+  const lx = -Math.sin(best.heading), ly = Math.cos(best.heading); player.stance = 0; autoRun = false;      // the driver's side is the left of the car
+  if (best === myCar || best.stolen) { player.car = best; player.g.visible = false; cam.free = 0; return; }
+  let n = null;
+  if (best.ai) {
+    best.ai = null; best.v = 0; wanted = Math.min(5, wanted + 1); n = npcs.find(n => n.state === 'home' && !n.police);
+    if (n) { n.x = best.x + lx * 1.25; n.y = best.y + ly * 1.25; n.heading = best.heading; n.g.visible = true; n.g.userData.b.visible = true; n.state = 'held'; n.timer = 9; n.at = null; n.path = null; n.g.rotation.y = n.heading; }
+  }
+  best.stolen = true; player.x = best.x + lx * 2.2; player.y = best.y + ly * 2.2; player.heading = Math.atan2(-ly, -lx);
+  player.jack = { car: best, n, t: n ? 1.3 : 0.8, thrown: false, lx, ly }; startAct(player, 'push', 0.55); toast(n ? 'מוציא את הנהג מהרכב' : 'פורץ לרכב');
 }
 function use() {
-  if (!started || player.dead || paused()) return; if (player.car) return useCar();
+  if (!started || player.dead || paused() || player.jack) return; if (player.car) return useCar();
   for (const n of npcs) if (n.state === 'dead' && n.loot && Math.hypot(n.x - player.x, n.y - player.y) < 2.6) return loot(n);
   if (inside) { const r = inside.room; if (Math.hypot(r.counter.x - player.x, r.counter.y - player.y) < 2.4) return openShop(inside.shop); if (Math.hypot(r.door.x - player.x, r.door.y - player.y) < 1.8) return exitShop(); return; }
   const sh = shopNear(); if (sh) return enterShop(sh);
@@ -1027,6 +1095,37 @@ function textSprite(text, bg, fg, w) {
   x.fillText(text, 256, 68); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) })); sp.scale.set(w, w / 4, 1); return sp;
 }
 for (const L of LANDMARKS) { const sp = textSprite(L[0], '#f3efe6', '#1b3a57', 7); sp.position.set(L[1], H(L[1], L[2]) + 9, -L[2]); scene.add(sp); }
+
+// ---------- street furniture from real map data: street-name signs, bus stops, zebra crossings, benches ----------
+(function () {
+  const poleM = new THREE.MeshLambertMaterial({ color: 0x7d8288 }), yel = new THREE.MeshLambertMaterial({ color: 0xf0c020 }), wood = new THREE.MeshLambertMaterial({ color: 0x8a5a3a }), white = new THREE.MeshBasicMaterial({ color: 0xf1f1ec });
+  const put = (ge, m, x, y, h, ry) => { const k = new THREE.Mesh(ge, m); k.position.set(x, h, -y); if (ry) k.rotation.y = ry; k.castShadow = true; scene.add(k); return k; };
+  const seen = new Set();
+  for (const r of W.roads) {
+    if (!r.name || !r.drivable || r.pts.length < 2) continue;
+    for (const end of [0, r.pts.length - 1]) {
+      const a = r.pts[end], b = r.pts[end ? end - 1 : 1], key = r.name + Math.round(a[0] / 25) + ',' + Math.round(a[1] / 25); if (seen.has(key)) continue; seen.add(key);
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dy = (b[1] - a[1]) / l, x = a[0] + dx * 5 - dy * (r.width / 2 + 1.3), y = a[1] + dy * 5 + dx * (r.width / 2 + 1.3), h = H(x, y);
+      if (inBuilding(x, y)) continue; put(new THREE.CylinderGeometry(0.04, 0.04, 2.9, 6), poleM, x, y, h + 1.45);
+      const sp = textSprite(r.name, '#1f4fa3', '#ffffff', 1.9); sp.position.set(x, h + 3.05, -y); scene.add(sp);
+    }
+  }
+  for (const p of W.points) {
+    const h = H(p.x, p.y);
+    if (p.kind === 'bus_stop') {
+      const n = nearestNode(DRIVE, p.x, p.y), e = n.e[0], ang = e ? Math.atan2(e.to.y - n.y, e.to.x - n.x) : 0;
+      const g = new THREE.Group(); g.position.set(p.x, h, -p.y); g.rotation.y = ang; scene.add(g);
+      const add = (ge, m, x, y, z) => { const k = new THREE.Mesh(ge, m); k.position.set(x, y, z); k.castShadow = true; g.add(k); };
+      add(new THREE.BoxGeometry(2.8, 0.1, 1.3), yel, 0, 2.35, 0); add(new THREE.BoxGeometry(2.8, 2.2, 0.06), new THREE.MeshLambertMaterial({ color: 0x9fb6c4, transparent: true, opacity: 0.55 }), 0, 1.2, -0.6);
+      for (const sx of [-1.3, 1.3]) add(new THREE.CylinderGeometry(0.05, 0.05, 2.35, 6), poleM, sx, 1.17, 0.55); add(new THREE.BoxGeometry(2, 0.08, 0.4), wood, 0, 0.5, -0.3);
+      const sp = textSprite('אוטובוס', '#f0c020', '#1b1b1d', 1.4); sp.position.set(p.x, h + 2.85, -p.y); scene.add(sp);
+    } else if (p.kind === 'crossing') {
+      const n = nearestNode(DRIVE, p.x, p.y), e = n.e[0]; if (!e || Math.hypot(n.x - p.x, n.y - p.y) > 12) continue;
+      const dx = (e.to.x - n.x) / e.d, dy = (e.to.y - n.y) / e.d, ang = Math.atan2(dy, dx), wd = e.r.width;
+      for (let k = -2; k <= 2; k++) { const ge = new THREE.PlaneGeometry(2.6, 0.45); ge.rotateX(-Math.PI / 2); const m = put(ge, white, p.x - dy * k * (wd / 5.5), p.y + dx * k * (wd / 5.5), H(p.x, p.y) + 0.19, ang); m.castShadow = false; }
+    } else if (p.kind === 'bench') { put(new THREE.BoxGeometry(1.7, 0.08, 0.45), wood, p.x, p.y, h + 0.48); put(new THREE.BoxGeometry(1.7, 0.45, 0.06), wood, p.x, p.y + 0.22, h + 0.75); for (const sx of [-0.7, 0.7]) put(new THREE.BoxGeometry(0.08, 0.45, 0.4), poleM, p.x + sx, p.y, h + 0.23); }
+  }
+})();
 
 // ---------- floating pickups with a halo ----------
 const pickups = [];
@@ -1085,11 +1184,19 @@ function buildRoom(s, i) {
   const solid = (x, y, w, d, h, c) => { put(new THREE.BoxGeometry(w, h, d), M(c), x, y, h / 2).castShadow = true; rects.push([x - w / 2, y - d / 2, x + w / 2, y + d / 2]); };
   const cx = ox + Wd / 2 - 3, cy = oy + Dp / 2 - 2.6; solid(cx, cy, 3.2, 0.8, 1.05, 0x6b5a45); put(new THREE.BoxGeometry(0.5, 0.35, 0.4), M(0x1c1c20), cx - 0.9, cy, 1.23);
   const clerk = makeHuman({ shirt: SHOP_TYPES[s.type].col }); clerk.position.set(cx, 0.02, -(cy + 1)); clerk.rotation.y = -Math.PI / 2; animHuman(clerk, 0, 0.1, {});
-  const rows = big ? 4 : 2, len = Wd - 8;
+  const rows = s.type === 'kiosk' ? (big ? 4 : 2) : s.type === 'gun' ? 1 : 0, len = Wd - 8;
   for (let r = 0; r < rows; r++) {
     const y = oy - Dp / 2 + 3 + r * 2.5, x = ox - 2; solid(x, y, len, 0.7, 1.7, 0x8a8f99);
     for (let k = 0; k < len / 0.6 - 1; k++) for (const lv of [0.75, 1.35, 1.9]) put(new THREE.BoxGeometry(0.42, 0.34, 0.74), M(L[2][(rnd() * L[2].length) | 0]), x - len / 2 + 0.5 + k * 0.6, y, lv);
   }
+  const B = (w, h, d, c, x, y, z, em) => { const m = M(c); if (em) { m.emissive = new THREE.Color(em); m.emissiveIntensity = 0.6; } return put(new THREE.BoxGeometry(w, h, d), m, x, y, z); };
+  const bx = ox - Wd / 2, by = oy + Dp / 2;
+  if (s.type === 'kiosk') { for (let k = 0; k < (big ? 6 : 3); k++) { B(1.3, 2.3, 0.7, 0xd9dde2, bx + 1.2 + k * 1.45, by - 0.5, 1.15); B(1.1, 1.9, 0.05, 0x9fd3ea, bx + 1.2 + k * 1.45, by - 0.88, 1.2, 0x9fd3ea); } B(1.6, 0.12, 0.7, 0x1c1c20, cx - 2.4, cy, 1.0); }
+  else if (s.type === 'food') { for (const [tx, ty] of [[-3, -1.5], [0, -1.5], [-3, 1.2], [0, 1.2]]) { solid(ox + tx, oy + ty, 1.1, 1.1, 0.75, 0x8a5a3a); for (const ax of [-0.95, 0.95]) B(0.45, 0.45, 0.45, 0xc2452d, ox + tx + ax, oy + ty, 0.23); } B(2.4, 2, 0.9, 0x3a3d42, bx + 2, by - 0.6, 1); B(1.2, 0.6, 0.1, 0xff8a2a, bx + 2, by - 1.07, 1, 0xff6a00); const menu = textSprite('תפריט', '#2a1c12', '#ffc145', 3); menu.position.set(ox - 1, 2.5, -(by - 0.3)); scene.add(menu); }
+  else if (s.type === 'clothes') { for (const ry of [-1.6, 1]) { B(len, 0.06, 0.06, 0x8a8f99, ox - 2, oy + ry, 1.7); for (const ex of [-len / 2, len / 2]) B(0.06, 1.7, 0.06, 0x8a8f99, ox - 2 + ex, oy + ry, 0.85); for (let k = 0; k < len / 0.3 - 1; k++) B(0.06, 0.75, 0.5, L[2][(rnd() * L[2].length) | 0], ox - 2 - len / 2 + 0.3 + k * 0.3, oy + ry, 1.28); rects.push([ox - 2 - len / 2, oy + ry - 0.3, ox - 2 + len / 2, oy + ry + 0.3]); } const mq = makeHuman({ shirt: 0xb05cd6, pants: 0x24262b }); mq.position.set(bx + 1.5, 0.02, -(by - 1.2)); mq.rotation.y = -Math.PI / 2; animHuman(mq, 0, 0.1, {}); }
+  else if (s.type === 'gun') { B(Wd - 6, 1.6, 0.08, 0x5a4632, ox - 2, by - 0.1, 1.8); for (let k = 0; k < 7; k++) { B(0.9, 0.12, 0.06, 0x1b1b1d, bx + 2 + k * 1.1, by - 0.2, 2.2 - (k % 3) * 0.45); B(0.12, 0.3, 0.06, 0x5a3a22, bx + 1.7 + k * 1.1, by - 0.2, 2.05 - (k % 3) * 0.45); } }
+  else if (s.type === 'clinic') { for (const tx of [-4, -1]) { solid(ox + tx, oy + 1.5, 2, 0.9, 0.55, 0xf2f2f2); B(0.5, 0.14, 0.7, 0xbfe3ec, ox + tx - 0.65, oy + 1.5, 0.65); } solid(bx + 1.2, oy - 2, 1.6, 0.6, 1.9, 0xffffff); B(0.9, 0.25, 0.05, 0xd9281e, bx + 1.2, oy - 2.32, 1.5); B(0.25, 0.9, 0.05, 0xd9281e, bx + 1.2, oy - 2.32, 1.5); }
+  else if (s.type === 'garage') { solid(ox - 2, oy + 0.5, 4.4, 2, 0.5, 0x3a3d42); for (const ex of [-2.4, 2.4]) B(0.25, 2.6, 0.25, 0xe08a1e, ox - 2 + ex, oy + 0.5, 1.3); for (let k = 0; k < 4; k++) put(new THREE.CylinderGeometry(0.38, 0.38, 0.26, 12), M(0x18181a), bx + 1, oy - 3 + (k % 2) * 0.9, 0.13 + Math.floor(k / 2) * 0.27); B(3, 1.4, 0.08, 0x8e1b1b, ox - 2, by - 0.1, 1.9); }
   const mat = new THREE.PlaneGeometry(2, 1.2); mat.rotateX(-Math.PI / 2); put(mat, new THREE.MeshBasicMaterial({ color: 0x4fd27a }), ox - Wd / 2 + 2, oy - Dp / 2 + 0.7, 0.03);
   const lamp = new THREE.PointLight(0xfff4e0, 0.9, 40); lamp.position.set(ox, 3.4, -oy); scene.add(lamp);
   return { x0: ox - Wd / 2 + 0.45, x1: ox + Wd / 2 - 0.45, y0: oy - Dp / 2 + 0.45, y1: oy + Dp / 2 - 0.45, rects, counter: { x: cx, y: cy - 1 }, door: { x: ox - Wd / 2 + 2, y: oy - Dp / 2 + 0.9 } };
@@ -1110,7 +1217,7 @@ const mapX = () => inside ? inside.rx : player.x, mapY = () => inside ? inside.r
 const cops = [];
 for (let i = 0; i < 6; i++) {
   const n = { g: makeHuman({ gun: true, h: 1.05, w: 1.05, shirt: 0x1f3a6e, pants: 0x16233f, hat: 0x16233f, police: true, model: i, tone: i % 4 }), type: 'armed', police: true, wp: WBY.pistol, owl: false, name: 'שוטר', home: { x: 0, y: 0, node: WALKM[0], isHome: true }, plan: [],
-    x: 0, y: 0, heading: 0, at: null, path: null, pi: 0, speed: 1.6, side: 1, hp: 140, money: 120, ammo: 24, loot: null, cool: 0, act: newAct(), flinch: 0, fall: 0, state: 'home', timer: 0, idleA: 0 };
+    x: 0, y: 0, heading: 0, at: null, path: null, pi: 0, speed: 1.6, side: 1, hp: 140, money: 120, ammo: 24, loot: null, cool: 0, act: newAct(), flinch: 0, fall: 0, vx: 0, vy: 0, vz: 0, zoff: 0, hitCd: 0, state: 'home', timer: 0, idleA: 0 };
   n.plan = [[0, n.home]]; n.at = n.home; n.g.visible = false; npcs.push(n); cops.push(n);
 }
 let copT = 0;
@@ -1126,7 +1233,7 @@ function updatePolice(dt) {
 function calmPolice() { for (const c of cops) if (c.state === 'shoot' || c.state === 'fight') { c.state = 'idle'; c.at = null; c.path = null; } }
 
 // ---------- save ----------
-function applyLook() { const u = player.g.userData; if (u.model) { setModel(player.g, player.look.model || 0, HIGH ? { shirt: player.look.shirt, pants: player.look.pants, tone: 0 } : {}); attachHeld(); return; } u.mats.shirt.color.setHex(player.look.shirt); u.mats.pants.color.setHex(player.look.pants); u.hat.visible = !!player.look.hat; }
+function applyLook() { const u = player.g.userData; if (u.model) { setModel(player.g, player.look.model || 0, HIGH ? Object.assign({ shirt: player.look.shirt, pants: player.look.pants }, HERO, (player.look.model || 0) % 2 ? { hair: { style: 'tail', color: 0x9a7b4f } } : {}) : {}); attachHeld(); return; } u.mats.shirt.color.setHex(player.look.shirt); u.mats.pants.color.setHex(player.look.pants); u.hat.visible = !!player.look.hat; }
 function saveGame() { try { localStorage.setItem('am_save', JSON.stringify({ money: player.money, owned: player.owned, ammo: player.ammo, armor: player.armor, medkits: player.medkits, look: player.look, boost: myCar.boost || 0, armored: !!myCar.armored })); } catch (_) {} }
 function loadGame() {
   try { const s = JSON.parse(localStorage.getItem('am_save') || 'null'); if (!s || typeof s.money !== 'number') return;
@@ -1134,7 +1241,7 @@ function loadGame() {
   } catch (_) {}
 }
 function resetGame() {
-  Object.assign(player, { money: 1500, owned: { fist: true, pistol: true }, ammo: { pistol: 24 }, armor: 0, medkits: 0, hp: 100, cur: 'fist', look: { shirt: 0x2f6db5, pants: 0x2d3550, hat: false, model: 0 } });
+  Object.assign(player, { money: 1500, owned: { fist: true, pistol: true }, ammo: { pistol: 24 }, armor: 0, medkits: 0, hp: 100, cur: 'fist', look: { shirt: 0x15161a, pants: 0x15161a, hat: false, model: 0 } });
   myCar.boost = 0; myCar.armored = false; wanted = 0; calmPolice(); applyLook(); setHeld(); saveGame(); closeOv(); toast('המשחק אופס');
 }
 
@@ -1150,7 +1257,7 @@ function roll() { if (!started || player.car || player.dead || player.cool > 0 |
 function useMedkit() { if (player.dead || !player.medkits) return; if (player.hp >= 100) { toast('החיים מלאים'); return; } player.medkits--; player.hp = Math.min(100, player.hp + 60); toast('השתמשת בערכת עזרה ראשונה. נשארו ' + player.medkits); }
 
 // ---------- shop ----------
-const SHIRTS = [['כחולה', 0x2f6db5], ['אדומה', 0xb53a3a], ['לבנה', 0xf2f2f2], ['שחורה', 0x1c1c20], ['ירוקה', 0x3d8a55], ['צהובה', 0xd9a428], ['סגולה', 0x7b4ea3]], TROUSERS = [['ג׳ינס כהה', 0x2d3550], ['שחורים', 0x1a1a1c], ['חאקי', 0x7a6a55], ['אפורים', 0x8a8f99]];
+const SHIRTS = [['טרנינג שחור', 0x15161a], ['כחולה', 0x2f6db5], ['אדומה', 0xb53a3a], ['לבנה', 0xf2f2f2], ['שחורה', 0x1c1c20], ['ירוקה', 0x3d8a55], ['צהובה', 0xd9a428], ['סגולה', 0x7b4ea3]], TROUSERS = [['טרנינג שחור', 0x15161a], ['ג׳ינס כהה', 0x2d3550], ['שחורים', 0x1a1a1c], ['חאקי', 0x7a6a55], ['אפורים', 0x8a8f99]];
 function shopItems(t) {
   const P = player, it = [], add = (id, name, desc, price, act, owned, blocked) => it.push({ id, name, desc, price, act, owned, blocked });
   if (t === 'gun') {
@@ -1262,6 +1369,13 @@ function updatePlayer(dt) {
   player.cool = Math.max(0, player.cool - dt); player.boostT -= dt; player.aimT -= dt; player.comboT -= dt; player.sinceHit += dt;
   player.act.t = Math.max(0, player.act.t - dt / player.act.dur); player.flinch = Math.max(0, player.flinch - dt * 4);
   if (player.dead > 0) { player.dead -= dt; if (player.g.userData.model) animHuman(player.g, 0, dt, { dead: true }); if (player.dead <= 0) respawn(); return; }
+  if (player.jack) {            // carjack: reach in, throw the driver onto the road, then get in
+    const j = player.jack; j.t -= dt;
+    if (!j.thrown && j.t < (j.n ? 0.75 : 0.3)) { j.thrown = true; sfx('hit'); if (j.n) { const n = j.n; fling(n, j.lx * 4.5 - Math.cos(j.car.heading) * 2, j.ly * 4.5 - Math.sin(j.car.heading) * 2, 3); n.hp -= 12; n.flinch = 1; stunNpc(n, 2.4); startAct(player, 'hook', 0.45); alarm(j.car.x, j.car.y, 20, false); } }
+    player.z = H(player.x, player.y) + 0.14; player.g.position.set(player.x, player.z, -player.y); player.g.rotation.y = player.heading; animHuman(player.g, 0, dt, { act: player.act });
+    if (j.t <= 0) { player.car = j.car; player.g.visible = false; cam.free = 0; player.jack = null; toast(j.n ? 'גנבת את הרכב' : 'פרצת לרכב'); }
+    return;
+  }
   if (player.sinceHit > 10 && player.hp < 100) player.hp = Math.min(100, player.hp + 3 * dt);
   if (player.car) return updateDriving(player.car, dt);
   let f = joyX || joyY ? -joyY : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = joyX || joyY ? joyX : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
@@ -1296,7 +1410,7 @@ function updateDriving(c, dt) {
   for (const s of [1, -1]) { const p = { x: c.x + cx * s * (c.L / 2 - 0.9), y: c.y + cy * s * (c.L / 2 - 0.9) }; if (collide(p, 1.0)) { c.x = p.x - cx * s * (c.L / 2 - 0.9); c.y = p.y - cy * s * (c.L / 2 - 0.9); if (Math.sign(c.v) === s) c.v *= -0.25; } }
   for (const o of cars) if (o !== c) { const dx = c.x - o.x, dy = c.y - o.y, d = Math.hypot(dx, dy); if (d < 2.3 && d > 0.01) { const push = (2.3 - d); c.x += dx / d * push * 0.6; c.y += dy / d * push * 0.6; o.x -= dx / d * push * 0.4; o.y -= dy / d * push * 0.4; if (Math.abs(c.v) > 3) { o.stun = 4; c.v *= 0.5; } placeCar(o); } }
   c.x = clamp(c.x, XMIN, XMAX); c.y = clamp(c.y, YMIN, YMAX);
-  for (const n of npcs) if (n.g.visible && n.state !== 'dead' && Math.abs(c.v) > 3.5 && Math.hypot(n.x - c.x - cx * Math.sign(c.v) * 1.4, n.y - c.y - cy * Math.sign(c.v) * 1.4) < 1.5) { hurt(n, 30 + Math.abs(c.v) * 9, cx * Math.sign(c.v) * 1.6, cy * Math.sign(c.v) * 1.6); alarm(c.x, c.y, 25, false); c.v *= 0.8; }
+  for (const n of npcs) if (n.g.visible && n.state !== 'dead' && !(n.hitCd > 0) && !n.zoff && Math.abs(c.v) > 2.5 && Math.hypot(n.x - c.x - cx * Math.sign(c.v) * 1.4, n.y - c.y - cy * Math.sign(c.v) * 1.4) < 1.5) runOver(n, c, cx, cy);
   if (Math.abs(c.v) > 8) for (const n of npcs) if (n.state === 'walk' && Math.hypot(n.x - c.x - cx * 9, n.y - c.y - cy * 9) < 4) { n.state = 'flee'; n.timer = 2.5; }
   placeCar(c); for (const w of c.wheels) w.rotation.z -= c.v * dt / 0.33;
   player.x = c.x; player.y = c.y; player.z = c.g.position.y; player.heading = c.heading; player.speed = Math.abs(c.v);
@@ -1323,10 +1437,13 @@ function updateTraffic(dt) {
 }
 const NPC_HITS = [['jabR', 7, 0.7, 0.3, 0], ['jabL', 7, 0.7, 0.3, 0], ['hook', 12, 1.1, 0.5, 0.4], ['kick', 13, 1.2, 0.5, 1.4], ['upper', 16, 1.3, 0.45, 0.5]];
 function updateNPC(n, dt) {
+  physNpc(n, dt);
+  if (n.state === 'stun') { if (n.g.userData.model) animHuman(n.g, 0, dt, { dead: true }); else n.g.rotation.z = Math.PI / 2; n.timer -= dt; if (n.timer <= 0 && !n.zoff) { n.g.rotation.z = 0; n.state = 'idle'; n.at = null; provoke(n); } return; }
+  if (n.state === 'held') { n.timer -= dt; n.g.position.set(n.x, H(n.x, n.y) + 0.14, -n.y); animHuman(n.g, 0, dt, {}); if (n.timer <= 0) { n.state = 'idle'; n.at = null; } return; }
   if (n.state === 'dead') {
     if (n.fall < 1) { if (n.g.userData.model) { n.fall = Math.min(1, n.fall + dt * 0.35); animHuman(n.g, 0, dt, { dead: true }); } else { n.fall = Math.min(1, n.fall + dt * 3); n.g.rotation.z = n.fall * Math.PI / 2; n.g.position.y = H(n.x, n.y) + 0.14 + n.fall * 0.14; } }
     n.timer -= dt;
-    if (n.timer <= 0) { n.state = 'home'; n.g.visible = false; n.g.rotation.z = 0; n.fall = 0; n.hp = 100; n.money = rollMoney(n.type); n.loot = null; n.x = n.home.x; n.y = n.home.y; n.at = n.home; n.path = null; }
+    if (n.timer <= 0) { n.state = 'home'; n.g.visible = false; n.g.rotation.z = 0; n.fall = 0; n.hp = 100; n.money = rollMoney(n.type); n.loot = null; n.g.rotation.x = 0; n.x = n.home.x; n.y = n.home.y; n.at = n.home; n.path = null; }
     return;
   }
   let sp = 0; const pdx = player.x - n.x, pdy = player.y - n.y, pd = Math.hypot(pdx, pdy) || 1, hostile = n.state === 'fight' || n.state === 'shoot';
@@ -1352,7 +1469,7 @@ function updateNPC(n, dt) {
       n.x = clamp(n.x, XMIN, XMAX); n.y = clamp(n.y, YMIN, YMAX);
     }
   } else if (n.state === 'flee') {
-    n.timer -= dt; sp = 5.4;
+    n.timer -= dt; sp = n.hp < 50 ? 2.8 : 5.4; if (n.hp < 50 && rnd() < dt * 1.2) pool(n.x, n.y, 0.16);
     n.heading += angDiff(n.heading, Math.atan2(-pdy, -pdx)) * Math.min(1, dt * 8); n.x -= pdx / pd * sp * dt; n.y -= pdy / pd * sp * dt; collide(n, 0.4);
     n.x = clamp(n.x, XMIN, XMAX); n.y = clamp(n.y, YMIN, YMAX);
     if (n.timer <= 0) { n.state = 'idle'; n.at = null; n.path = null; }
@@ -1368,7 +1485,7 @@ function updateNPC(n, dt) {
       const a = n.path[n.pi - 1], b = n.path[n.pi], ex = b.x - a.x, ey = b.y - a.y, l = Math.hypot(ex, ey) || 1;
       const e = a.e.find(e => e.to === b), r = e && e.r, off = r && (r.kind === 'residential' || r.kind === 'tertiary') ? (r.width / 2 + 0.9) * n.side : 0.35 * n.side;
       const tx = b.x + ey / l * off, ty = b.y - ex / l * off, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
-      sp = n.speed; if (r && r.kind === 'steps') sp *= 0.7;
+      sp = n.speed * (n.hp < 50 ? 0.55 : 1); if (r && r.kind === 'steps') sp *= 0.7;
       if (d < 0.6) { n.pi++; if (n.pi >= n.path.length) { n.path = null; n.at = n.dest; if (n.dest.isHome) { n.state = 'home'; n.g.visible = false; } else { n.state = 'idle'; n.timer = 0; } } }
       else { n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 6); n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; }
     } else if (n.state === 'idle') {          // hang around the spot
@@ -1379,7 +1496,7 @@ function updateNPC(n, dt) {
   }
   if (!n.g.visible) return;
   const far = pd > 230; n.g.userData.b.visible = !far;
-  n.g.position.set(n.x, H(n.x, n.y) + 0.14, -n.y); n.g.rotation.y = n.heading;
+  n.g.position.set(n.x, H(n.x, n.y) + 0.14 + n.zoff, -n.y); n.g.rotation.y = n.heading;
   if (!far) animHuman(n.g, sp, dt, { act: n.act, aim: n.state === 'shoot', guard: n.state === 'fight', flinch: n.flinch });
 }
 
@@ -1476,7 +1593,7 @@ function frame(now) {
     hour += dt / 60; if (hour >= 24) { hour -= 24; day++; }
     aimTgt = findTarget(); if (aimTgt) { tgtMark.position.set(aimTgt.x, H(aimTgt.x, aimTgt.y) + 2.25 * aimTgt.g.scale.y, -aimTgt.y); tgtMark.rotation.y += dt * 4; } tgtMark.visible = !!aimTgt;
     if (job) { job.t -= dt; if (job.t <= 0) { toast('הזמן נגמר, המשלוח נכשל'); clearWaypoint(); } }
-    updatePolice(dt); updatePickups(dt); for (const g of signs) { const a = now / 500 + g.ph; g.sp.position.y = g.y0 + Math.sin(a) * 0.3; const k = 1 + Math.sin(a * 2) * 0.05; g.sp.scale.set(8 * k, 2 * k, 1); const sd = Math.hypot(g.s.x - player.x, g.s.y - player.y); g.s.beam.visible = sd < 30; g.s.beam.material.opacity = (0.28 + Math.sin(a * 1.5) * 0.12) * clamp((30 - sd) / 12, 0, 1); g.sp.visible = sd < 120; } if (waypoint) wpBeam.visible = Math.hypot(waypoint.x - player.x, waypoint.y - player.y) < 60; saveT -= dt; if (saveT <= 0) { saveT = 10; saveGame(); }
+    updatePolice(dt); updatePickups(dt); updateFx(dt); for (const g of signs) { const a = now / 500 + g.ph; g.sp.position.y = g.y0 + Math.sin(a) * 0.3; const k = 1 + Math.sin(a * 2) * 0.05; g.sp.scale.set(8 * k, 2 * k, 1); const sd = Math.hypot(g.s.x - player.x, g.s.y - player.y); g.s.beam.visible = sd < 30; g.s.beam.material.opacity = (0.28 + Math.sin(a * 1.5) * 0.12) * clamp((30 - sd) / 12, 0, 1); g.sp.visible = sd < 120; } if (waypoint) wpBeam.visible = Math.hypot(waypoint.x - player.x, waypoint.y - player.y) < 60; saveT -= dt; if (saveT <= 0) { saveT = 10; saveGame(); }
     if ((fireHeld || keys.KeyX) && (curW().auto || (TOUCH && fireHeld))) fire();
     updatePlayer(dt); updateTraffic(dt); for (const n of npcs) updateNPC(n, dt); updateRoute(dt);
     for (let i = tracers.length - 1; i >= 0; i--) { const t = tracers[i]; t.t -= dt; if (t.t <= 0) { scene.remove(t.l); t.l.geometry.dispose(); tracers.splice(i, 1); } }
@@ -1522,7 +1639,7 @@ window.__game = { renderer, WALK, findPath, nearestNode, spots, player, cars, np
   get hour() { return hour; }, set hour(v) { hour = v; }, get wanted() { return wanted; }, set wanted(v) { wanted = v; }, get route() { return route; }, get waypoint() { return waypoint; },
   start() { started = true; $('start').hidden = true; } };
 $('go').disabled = false; $('go').textContent = 'התחל לשחק';
-$('go').addEventListener('click', () => { started = true; $('start').hidden = true; canvas.focus(); toast('אתה ליד ארבל 27. הרכב שלך חונה לידך. H לחוקים, M למפה.'); });
+$('go').addEventListener('click', () => { started = true; $('start').hidden = true; canvas.focus(); toast('שלו רודן, ארבל 27. הרכב שלך חונה לידך. H לחוקים, M למפה.'); });
 requestAnimationFrame(frame);
 })().catch(e => { document.getElementById('go').textContent = 'שגיאה בטעינה: ' + e.message; console.error(e); });
 </script>
