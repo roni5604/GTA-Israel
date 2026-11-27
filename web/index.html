@@ -199,6 +199,17 @@ body.touch #clock{left:calc(12px + var(--xl,0px))}
 body.touch #btns{left:calc(98px + var(--xl,0px))}
 body.touch #joy{left:calc(104px + var(--sl))}
 body.touch #map,body.touch #sign{margin-top:2px}
+#start{background:linear-gradient(180deg,rgba(11,10,42,.86),rgba(74,22,80,.93))}
+#logo{align-self:center;max-height:34vh;max-width:100%;width:auto;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#logo+h1{display:none}
+#go:disabled{background:linear-gradient(90deg,#8a6a25,#ffc145,#8a6a25);background-size:200% 100%;animation:ld 1.3s linear infinite;opacity:1}
+@keyframes ld{to{background-position:-200% 0}}
+body.touch #start{background:linear-gradient(180deg,#0b0a2a,#4a1650)}
+body.touch #logo{max-height:168px}
+body.touch #card{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;max-width:640px;gap:10px 18px}
+body.touch #go{flex:1 1 220px;font-size:22px;padding:16px 20px;border-radius:14px}
+body.touch #rulesBtn{flex:0 0 auto;padding:12px 16px}
+body.touch #credit{flex-basis:100%;text-align:center;font-size:10px}
 </style>
 <canvas id="game"></canvas>
 <div class="hud" id="sign"><b id="street">אלפי מנשה</b><span id="hood">אלפי מנשה</span></div>
@@ -247,7 +258,7 @@ body.touch #map,body.touch #sign{margin-top:2px}
   <canvas id="bigmap"></canvas>
 </div>
 <div id="start"><div id="card">
-  <h1>GTA<br><em>אלפי מנשה</em></h1>
+  <img id="logo" src="img/cover.jpg" alt="GTA ישראל: אלפי מנשה" onerror="this.remove()"><h1>GTA<br><em>אלפי מנשה</em></h1>
   <p>עולם פתוח של אלפי מנשה, בנוי מנתוני מפה אמיתיים. אתה שלו רודן, בן 20, ומתחיל ליד ארבל 27. כל התושבים בדויים.</p>
   <div id="keys">
     <kbd>W A S D</kbd><span>הליכה או נהיגה, Shift לריצה</span>
@@ -265,6 +276,12 @@ body.touch #map,body.touch #sign{margin-top:2px}
   <button id="go" disabled>טוען את הישוב…</button>
   <div id="credit">נתוני מפה © תורמי OpenStreetMap (ODbL). גבהים: Mapzen / SRTM. דמויות ואנימציות: Quaternius ו-Kenney (CC0). גובה הבתים וצורת הגגות מנוחשים, העצים מפוזרים אקראית.</div>
 </div></div>
+<script>
+// runs before anything heavy loads, so a phone shows the landscape layout from the very first frame
+(function () { var T = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; if (!T) return; var b = document.body, d = document.documentElement; b.classList.add('touch');
+  function fit() { var R = innerHeight > innerWidth, L = R && navigator.standalone ? Math.max(innerHeight, screen.height) : innerHeight; b.classList.toggle('rot', R); b.style.width = R ? L + 'px' : ''; b.style.height = R ? innerWidth + 'px' : ''; d.style.height = R ? L + 'px' : ''; }
+  fit(); addEventListener('resize', fit); })();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
