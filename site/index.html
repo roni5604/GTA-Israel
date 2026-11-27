@@ -178,7 +178,7 @@ body.touch #cross{pointer-events:none}
 <div class="ov" id="rules" hidden><div class="box">
   <header><h2>חוקי המשחק</h2><button id="qBtn"></button><button id="resetBtn">התחל מחדש מאפס</button><button id="rulesClose" class="pri">סגור <kbd>Esc</kbd></button></header>
   <div class="rg">
-    <section><h3>מה עושים כאן</h3><ul><li>אין משימות. מסתובבים באלפי מנשה ועושים מה שרוצים.</li><li>מתחילים ליד ארבל 27 עם 1500 ₪, אגרופים ואקדח עם 24 כדורים.</li><li>כל התושבים בדויים.</li></ul></section>
+    <section><h3>מה עושים כאן</h3><ul><li>אין משימות. מסתובבים באלפי מנשה ועושים מה שרוצים.</li><li>מתחילים ליד ארבל 27 עם 1500 ₪, אגרופים ואקדח עם 24 כדורים.</li><li>כל התושבים בדויים. שמות העסקים והמקומות אמיתיים, ומיקומם מקורב.</li></ul></section>
     <section><h3>תנועה ורכבים</h3><ul><li><kbd>W A S D</kbd> הליכה או נהיגה, <kbd>Shift</kbd> ריצה, <kbd>Space</kbd> קפיצה או בלם יד.</li><li><kbd>C</kbd> התכופפות, <kbd>Z</kbd> שכיבה, <kbd>J</kbd> גלגול שמתחמק מיריות, <kbd>N</kbd> נעילת ריצה. כפוף או שוכב קשה יותר לפגוע בך והירי שלך מדויק יותר, אבל אתה איטי. קפיצה מחזירה לעמידה.</li><li>בטלפון: דחיפת הג׳ויסטיק עד הסוף היא ריצה, ומשיכה רחוק למעלה ושחרור נועלים ריצה.</li><li><kbd>E</kbd> ליד רכב: כניסה, פריצה לרכב חונה או גניבת רכב נוסע.</li><li>עכבר מסובב את המצלמה. לחיצה ראשונה נועלת את העכבר.</li></ul></section>
     <section><h3>מכות</h3><ul><li><kbd>F</kbd> אגרוף מהיר. שלושה ברצף נותנים קומבו חזק.</li><li><kbd>V</kbd> אגרוף כבד: איטי ומזיק מאוד.</li><li><kbd>G</kbd> בעיטה שמעיפה אחורה.</li><li><kbd>B</kbd> הדיפה של כל מי שמולך.</li><li>אלה וסכין פועלים בלחיצת עכבר או <kbd>X</kbd>.</li></ul></section>
     <section><h3>נשק</h3><ul><li>כשבוחרים נשק חם המצלמה עוברת מעל הכתף. מכוונים את העיגול לכיוון האדם: כשהעיגול נהיה אדום ומופיע חץ מעל הראש, הירייה תפגע בו.</li><li>לחיצת עכבר או <kbd>X</kbd> יורה. <kbd>R</kbd> או לחצן ימני נועלים על המטרה הקרובה, ולחיצה נוספת עוברת לבאה.</li><li><kbd>1</kbd> עד <kbd>9</kbd> בוחרים נשק, <kbd>Q</kbd> או גלגלת עוברים לבא.</li><li>תת-מקלע ורובה סער יורים ברצף כשמחזיקים.</li><li>קירות עוצרים כדורים. אפשר לירות גם מתוך רכב.</li></ul></section>
@@ -388,6 +388,7 @@ const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeFac
 (function () {
   const wp = [], wc = [], wu = [], wi = [], pp = [], pc = [], pi = [];
   const walls = [[0.93, 0.90, 0.82], [0.88, 0.83, 0.72], [0.95, 0.94, 0.9], [0.82, 0.78, 0.7], [0.9, 0.86, 0.76], [0.86, 0.87, 0.84]];
+  for (const b of W.buildings) { let x = 0, y = 0; for (const q of b.poly) { x += q[0] / b.poly.length; y += q[1] / b.poly.length; } if (y < -400 && x > 200 && b.area > 180) { b.floors = 4 + (Math.abs(+b.id) % 5); b.height = b.floors * 3 + 0.4; b.roof = 'flat'; b.kind = 'public'; } }
   W.buildings.forEach((b, bi) => {
     const P = b.poly, n = P.length, c = walls[(Math.abs(+b.id) || bi) % walls.length], z0 = b.ground, z1 = b.ground + b.height, zb = b.ground_min - 0.6;
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, cx = 0, cy = 0, u = 0;
@@ -867,9 +868,11 @@ function beam(color) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 
   const gil = []; for (const r of W.roads) if (r.name === 'גלבוע') for (const q of r.pts) gil.push(q); gil.sort((a, b) => a[0] - b[0]);
   const on = t => { const q = gil.length ? gil[Math.min(gil.length - 1, Math.floor(t * gil.length))] : [-80, -40]; return at(q[0], q[1]); };
   // Business names come from public directories (b144, zips, the religious council list). Their exact positions on Gilboa street are approximate.
-  const fixed = [['kiosk', 'שרון וזיו סופר', on(0.55)], ['kiosk', 'סופר סופר', on(0.7)], ['food', 'דקליני פיצה', on(0.72)], ['food', 'יולק קפה', on(0.9)],
-    ['clinic', 'אורנים פארם', at(-80, -40)], ['clothes', 'בגדים במרכז המסחרי', at(-80, -40)], ['gun', 'חנות נשק', at(-80, -40)],
-    ['clinic', 'מכבי אלפי מנשה', at(-147, -12)], ['garage', 'מוסך דור אלון', at(-444, 277)], ['food', 'פיצת הכפר', at(-444, 277)]];
+  // Names and addresses from public directories (b144, d.co.il, the religious council's kosher list). The commercial centre is on Gilboa street:
+  // Gilboa 75-86 sits by the Maccabi clinic and Gilboa 116-118 by the council building, both of which OpenStreetMap places. Exact doors are approximate.
+  const fixed = [['kiosk', 'שרון וזיו סופר', at(-150, -28)], ['food', 'N&B גריל בר', at(-128, -22)], ['food', 'מאפיית לחם הכפר', at(-165, -5)], ['clinic', 'מכבי אלפי מנשה', at(-147, -12)],
+    ['clinic', 'כללית', at(-80, -40)], ['clinic', 'בית מרקחת', at(-62, -30)], ['food', 'יוליק', at(-95, -55)], ['clothes', 'בגדים במרכז המסחרי', at(-110, -30)], ['gun', 'חנות נשק', at(-50, -55)],
+    ['food', 'פיצה לייק', at(-117, -153)], ['garage', 'מוסך דור אלון', at(-444, 277)], ['food', 'פיצת הכפר', at(-444, 277)]];
   for (let k = cand.length - 1; k >= 0; k--) if (fixed.some(f => Math.hypot(f[2].x - cand[k].x, f[2].y - cand[k].y) < 90)) cand.splice(k, 1);
   const picked = fixed.map(f => f[2]), more = ['gun', 'garage', 'kiosk', 'clothes'];
   for (let i = 0; i < more.length && cand.length; i++) {      // spread the rest over the town: always take the spot farthest from the shops chosen so far
@@ -1102,7 +1105,7 @@ function use() {
 }
 
 // ---------- real landmarks (names and positions from OpenStreetMap) ----------
-const LANDMARKS = [['מרכז ספורט אלפי מנשה', -43, 100], ['בריכת השחייה', -18, 59], ['בי"ס צופה השרון', -225, 30], ['בית הכנסת המרכזי', -359, -66], ['ספריה ציבורית', -46, -17], ['בניין המועצה', -80, -40], ['מתנ"ס אלפי מנשה', -87, 200], ['בית כנסת ארזי הלבנון', -147, 222], ['חטיבת ביניים חצ"ב', -60, 182], ['מצפה השניים', -194, 241]];
+const LANDMARKS = [['מרכז ספורט אלפי מנשה', -43, 100], ['בריכת השחייה', -18, 59], ['בי"ס צופה השרון', -225, 30], ['בית הכנסת המרכזי', -359, -66], ['ספריה ציבורית', -46, -17], ['בניין המועצה', -80, -40], ['מתנ"ס אלפי מנשה', -87, 200], ['בית כנסת ארזי הלבנון', -147, 222], ['חטיבת ביניים חצ"ב', -60, 182], ['מצפה השניים', -194, 252], ['סניף דואר', -96, -36], ['גן ציבורי', -200, -96]];
 function textSprite(text, bg, fg, w) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
   x.fillStyle = bg; x.fillRect(0, 0, 512, 128); x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(4, 4, 504, 120); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -1141,6 +1144,59 @@ for (const L of LANDMARKS) { const sp = textSprite(L[0], '#f3efe6', '#1b3a57', 7
     } else if (p.kind === 'bench') { put(new THREE.BoxGeometry(1.7, 0.08, 0.45), wood, p.x, p.y, h + 0.48); put(new THREE.BoxGeometry(1.7, 0.45, 0.06), wood, p.x, p.y + 0.22, h + 0.75); for (const sx of [-0.7, 0.7]) put(new THREE.BoxGeometry(0.08, 0.45, 0.4), poleM, p.x + sx, p.y, h + 0.23); }
   }
 })();
+
+// ---------- town details: lookout with pergola, flags, hedges, dumpsters, street cats ----------
+const cats = [];
+(function () {
+  const M = c => new THREE.MeshLambertMaterial({ color: c }), stone = M(0xcdbf9f), woodM = M(0x7a5230), metal = M(0x6d7278);
+  const put = (ge, m, x, y, h, ry) => { const k = new THREE.Mesh(ge, m); k.position.set(x, h, -y); if (ry) k.rotation.y = ry; k.castShadow = k.receiveShadow = true; scene.add(k); return k; };
+  function bench(x, y, ang) { const g = new THREE.Group(); g.position.set(x, H(x, y), -y); g.rotation.y = ang; scene.add(g); const a = (w, h, d, px, py, pz, m) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || woodM); k.position.set(px, py, pz); k.castShadow = true; g.add(k); }; for (const z of [-0.14, 0, 0.14]) a(1.8, 0.05, 0.12, 0, 0.47, z); for (const yy of [0.68, 0.84]) a(1.8, 0.12, 0.04, 0, yy, -0.24); for (const sx of [-0.8, 0.8]) { a(0.07, 0.47, 0.42, sx, 0.235, 0, metal); a(0.07, 0.5, 0.05, sx, 0.7, -0.25, metal); } }
+  // the lookout (position and name from OpenStreetMap)
+  const LX = -194, LY = 241, lh = H(LX, LY);
+  put(new THREE.CylinderGeometry(9, 9.8, 1.4, 30), stone, LX, LY, lh - 0.62); put(new THREE.CylinderGeometry(3.2, 3.2, 0.06, 24), M(0xb5a684), LX, LY, lh + 0.1);
+  let prev = null; for (let k = 0; k <= 16; k++) { const a = Math.PI * 0.42 + k / 16 * Math.PI * 1.16, x = LX + Math.cos(a) * 8.6, y = LY + Math.sin(a) * 8.6; put(new THREE.BoxGeometry(0.22, 1.1, 0.22), stone, x, y, lh + 0.6); if (prev) { const l = Math.hypot(x - prev[0], y - prev[1]); for (const hh of [0.55, 1.05]) put(new THREE.BoxGeometry(l, 0.07, 0.07), metal, (x + prev[0]) / 2, (y + prev[1]) / 2, lh + hh, Math.atan2(y - prev[1], x - prev[0])); } prev = [x, y]; }
+  const PX = LX + 2.5, PW = 7, PD = 4.4;      // pergola: six posts, two beams, slats with overhang, climbing plant on one corner
+  for (const sx of [-PW / 2, 0, PW / 2]) for (const sy of [-PD / 2, PD / 2]) { put(new THREE.BoxGeometry(0.2, 2.8, 0.2), woodM, PX + sx, LY + sy, lh + 1.45); put(new THREE.BoxGeometry(0.34, 0.25, 0.34), stone, PX + sx, LY + sy, lh + 0.17); }
+  for (const sy of [-PD / 2, PD / 2]) put(new THREE.BoxGeometry(PW + 1, 0.2, 0.14), woodM, PX, LY + sy, lh + 2.9);
+  for (let k = 0; k <= 14; k++) put(new THREE.BoxGeometry(0.09, 0.14, PD + 1.2), woodM, PX - PW / 2 - 0.3 + k * (PW + 0.6) / 14, LY, lh + 3.06);
+  for (let k = 0; k < 9; k++) put(new THREE.IcosahedronGeometry(0.32 + (k % 3) * 0.1, 0), M(k % 4 ? 0x3d7a35 : 0xc94f9a), PX - PW / 2 + (k % 3) * 0.35, LY + PD / 2 - (k % 2) * 0.3, lh + 1 + k * 0.24);
+  for (const sx of [-2.2, 0, 2.2]) bench(PX + sx, LY - 0.6, Math.PI);
+  for (const a of [2.2, 3.14, 4.1]) bench(LX + Math.cos(a) * 6.6, LY + Math.sin(a) * 6.6, a + Math.PI);
+  put(new THREE.CylinderGeometry(0.05, 0.06, 1.3, 8), metal, LX - 7.2, LY + 1.5, lh + 0.7); const tel = put(new THREE.CylinderGeometry(0.09, 0.07, 0.6, 10), M(0x2f6db5), LX - 7.2, LY + 1.5, lh + 1.42); tel.rotation.z = Math.PI / 2 - 0.2;
+  const ls = textSprite('מצפה השניים', '#5a3a22', '#f3efe6', 4.2); ls.position.set(PX, lh + 4.3, -LY); scene.add(ls);
+  // flags of Israel at public buildings
+  const fc = document.createElement('canvas'); fc.width = 330; fc.height = 240; const fx = fc.getContext('2d'); fx.fillStyle = '#fff'; fx.fillRect(0, 0, 330, 240); fx.fillStyle = '#0038b8'; fx.fillRect(0, 26, 330, 32); fx.fillRect(0, 182, 330, 32); fx.strokeStyle = '#0038b8'; fx.lineWidth = 7;
+  for (const s of [1, -1]) { fx.beginPath(); for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 * s + k * 2 * Math.PI / 3; fx[k ? 'lineTo' : 'moveTo'](165 + Math.cos(a) * 42, 120 + Math.sin(a) * 42); } fx.closePath(); fx.stroke(); }
+  const flagM = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(fc), side: THREE.DoubleSide });
+  for (const [x, y] of [[-76, -46], [-222, 36], [-56, 186], [LX + 7, LY - 5], [-40, 96], [-150, -8]]) { if (inBuilding(x, y)) continue; const h = H(x, y); put(new THREE.CylinderGeometry(0.05, 0.07, 8, 8), metal, x, y, h + 4); put(new THREE.PlaneGeometry(1.9, 1.38), flagM, x + 1, y, h + 7.2).castShadow = false; }
+  // distance to the nearest road, for placing things in gardens and on kerbs
+  const RB = W.roads.map(r => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of r.pts) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } return [a - 12, b - 12, c + 12, d + 12]; });
+  function roadGap(x, y) { let best = 1e9; W.roads.forEach((r, i) => { const B = RB[i]; if (x < B[0] || x > B[2] || y < B[1] || y > B[3]) return; for (let k = 1; k < r.pts.length; k++) { const a = r.pts[k - 1], b = r.pts[k], ex = b[0] - a[0], ey = b[1] - a[1], t = clamp(((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1), 0, 1), d = Math.hypot(x - a[0] - ex * t, y - a[1] - ey * t) - r.width / 2; if (d < best) best = d; } }); return best; }
+  // garden hedges around private houses: three sides, the side facing the road stays open
+  const hedge = [], d3 = new THREE.Object3D();
+  for (const b of W.buildings) {
+    if (b.kind !== 'house' || !b.obb) continue; const [ox, oy, ux, uy, hl, hw] = b.obb, m = 3.2, sides = [];
+    for (const [su, sv, len] of [[1, 0, (hw + m) * 2], [-1, 0, (hw + m) * 2], [0, 1, (hl + m) * 2], [0, -1, (hl + m) * 2]]) { const x = ox + ux * su * (hl + m) - uy * sv * (hw + m), y = oy + uy * su * (hl + m) + ux * sv * (hw + m); sides.push({ x, y, len, ang: Math.atan2(uy, ux) + (su ? Math.PI / 2 : 0), gap: roadGap(x, y) }); }
+    const open = sides.reduce((a, c) => c.gap < a.gap ? c : a); for (const s of sides) if (s !== open && s.gap > 2.2 && !inBuilding(s.x, s.y)) hedge.push(s);
+  }
+  const hm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.95, 0.55), new THREE.MeshLambertMaterial({ color: 0xffffff }), hedge.length), col = new THREE.Color();
+  hedge.forEach((s, i) => { d3.position.set(s.x, H(s.x, s.y) + 0.45, -s.y); d3.rotation.set(0, s.ang, 0); d3.scale.set(s.len, 1, 1); d3.updateMatrix(); hm.setMatrixAt(i, d3.matrix); hm.setColorAt(i, col.setHSL(0.3 + rnd() * 0.05, 0.4, 0.2 + rnd() * 0.08)); }); hm.castShadow = hm.receiveShadow = true; scene.add(hm);
+  // green dumpsters on the kerb, and the street cats that live around them
+  const bins = []; for (const r of W.roads) { if (r.kind !== 'residential') continue; const p = densify(r.pts, 3); for (let k = 9 + ((rnd() * 10) | 0); k < p.length - 3; k += 24 + ((rnd() * 10) | 0)) { const a = p[k], b = p[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = a[0] + (b[1] - a[1]) / l * (r.width / 2 + 0.9), y = a[1] - (b[0] - a[0]) / l * (r.width / 2 + 0.9); if (!inBuilding(x, y)) bins.push([x, y, Math.atan2(b[1] - a[1], b[0] - a[0])]); } }
+  const bm = new THREE.InstancedMesh(new THREE.BoxGeometry(1.5, 1.1, 0.95), M(0x2c6b3a), bins.length), lid = new THREE.InstancedMesh(new THREE.BoxGeometry(1.56, 0.1, 1), M(0x1f4d2a), bins.length);
+  bins.forEach((q, i) => { const h = H(q[0], q[1]); d3.scale.set(1, 1, 1); d3.rotation.set(0, q[2], 0); d3.position.set(q[0], h + 0.7, -q[1]); d3.updateMatrix(); bm.setMatrixAt(i, d3.matrix); d3.position.y = h + 1.3; d3.updateMatrix(); lid.setMatrixAt(i, d3.matrix); }); bm.castShadow = true; scene.add(bm, lid);
+  const CATC = [0x2b2b2b, 0xd98a3a, 0xe8e2d4, 0x8a8f99, 0x6b4a2b];
+  for (let i = 0; i < Math.min(30, bins.length); i++) { const q = bins[(rnd() * bins.length) | 0], g = new THREE.Group(), m = M(CATC[i % CATC.length]); const a = (w, h, d, x, y, z) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); k.position.set(x, y, z); k.castShadow = true; g.add(k); return k; }; a(0.42, 0.16, 0.14, 0, 0.2, 0); a(0.14, 0.14, 0.15, 0.26, 0.28, 0); a(0.04, 0.07, 0.04, 0.3, 0.38, 0.05); a(0.04, 0.07, 0.04, 0.3, 0.38, -0.05); a(0.3, 0.04, 0.04, -0.32, 0.3, 0).rotation.z = -0.7; for (const lx of [-0.15, 0.15]) for (const lz of [-0.05, 0.05]) a(0.04, 0.14, 0.04, lx, 0.07, lz); scene.add(g); cats.push({ g, x: q[0] + 1.2, y: q[1] + 0.8, hx: q[0], hy: q[1], a: rnd() * 6.28, t: rnd() * 5, run: 0 }); }
+})();
+function updateCats(dt) {
+  for (const c of cats) {
+    const dx = c.x - player.x, dy = c.y - player.y, d = Math.hypot(dx, dy); if (d > 90) { c.g.visible = false; continue; } c.g.visible = true;
+    if (d < 5 && c.run <= 0) { c.run = 2; c.a = Math.atan2(dy, dx) + (rnd() - 0.5); } let sp = 0;
+    if (c.run > 0) { c.run -= dt; sp = 6; } else { c.t -= dt; if (c.t <= 0) { c.t = 2 + rnd() * 6; c.go = rnd() < 0.5; c.a = Math.hypot(c.x - c.hx, c.y - c.hy) > 5 ? Math.atan2(c.hy - c.y, c.hx - c.x) : rnd() * 6.28; } if (c.go) sp = 0.8; }
+    if (sp) { c.x += Math.cos(c.a) * sp * dt; c.y += Math.sin(c.a) * sp * dt; collide(c, 0.3); }
+    c.g.position.set(c.x, H(c.x, c.y) + 0.14 + (sp > 2 ? Math.abs(Math.sin(performance.now() / 60)) * 0.08 : 0), -c.y); c.g.rotation.y = c.a;
+  }
+}
 
 // ---------- floating pickups with a halo ----------
 const pickups = [];
@@ -1608,7 +1664,7 @@ function frame(now) {
     hour += dt / 60; if (hour >= 24) { hour -= 24; day++; }
     aimTgt = findTarget(); if (aimTgt) { tgtMark.position.set(aimTgt.x, H(aimTgt.x, aimTgt.y) + 2.25 * aimTgt.g.scale.y, -aimTgt.y); tgtMark.rotation.y += dt * 4; } tgtMark.visible = !!aimTgt;
     if (job) { job.t -= dt; if (job.t <= 0) { toast('הזמן נגמר, המשלוח נכשל'); clearWaypoint(); } }
-    updatePolice(dt); updatePickups(dt); updateFx(dt); for (const g of signs) { const a = now / 500 + g.ph; g.sp.position.y = g.y0 + Math.sin(a) * 0.3; const k = 1 + Math.sin(a * 2) * 0.05; g.sp.scale.set(8 * k, 2 * k, 1); const sd = Math.hypot(g.s.x - player.x, g.s.y - player.y); g.s.beam.visible = sd < 30; g.s.beam.material.opacity = (0.28 + Math.sin(a * 1.5) * 0.12) * clamp((30 - sd) / 12, 0, 1); g.sp.visible = sd < 120; } if (waypoint) wpBeam.visible = Math.hypot(waypoint.x - player.x, waypoint.y - player.y) < 60; saveT -= dt; if (saveT <= 0) { saveT = 10; saveGame(); }
+    updatePolice(dt); updatePickups(dt); updateFx(dt); updateCats(dt); for (const g of signs) { const a = now / 500 + g.ph; g.sp.position.y = g.y0 + Math.sin(a) * 0.3; const k = 1 + Math.sin(a * 2) * 0.05; g.sp.scale.set(8 * k, 2 * k, 1); const sd = Math.hypot(g.s.x - player.x, g.s.y - player.y); g.s.beam.visible = sd < 30; g.s.beam.material.opacity = (0.28 + Math.sin(a * 1.5) * 0.12) * clamp((30 - sd) / 12, 0, 1); g.sp.visible = sd < 120; } if (waypoint) wpBeam.visible = Math.hypot(waypoint.x - player.x, waypoint.y - player.y) < 60; saveT -= dt; if (saveT <= 0) { saveT = 10; saveGame(); }
     if ((fireHeld || keys.KeyX) && (curW().auto || (TOUCH && fireHeld))) fire();
     updatePlayer(dt); updateTraffic(dt); for (const n of npcs) updateNPC(n, dt); updateRoute(dt);
     for (let i = tracers.length - 1; i >= 0; i--) { const t = tracers[i]; t.t -= dt; if (t.t <= 0) { scene.remove(t.l); t.l.geometry.dispose(); tracers.splice(i, 1); } }
