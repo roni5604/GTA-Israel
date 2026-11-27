@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>אלפי מנשה: ארבל</title>
+<title>GTA אלפי מנשה</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
 <style>
@@ -85,25 +85,61 @@ select{font-family:var(--display);font-size:13px;background:var(--asphalt);color
 #mapbar .sp{flex:1}
 #bigmap{flex:1;min-height:0;width:100%;cursor:crosshair;display:block}
 @media (max-width:820px){#slots{display:none}}
-canvas,#touch,#touch *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas,#touch,#touch *,#slots,#hint{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+svg{vertical-align:middle;flex:none}
+#btns button{display:inline-flex;align-items:center;gap:6px}
+#btns button i{display:inline-flex;font-size:16px}
+#slots{pointer-events:auto}
+#slots span{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+#slots span svg{font-size:17px}
+#slots span small{font-size:11px;opacity:.85}
 #touch{position:fixed;inset:0;z-index:6;pointer-events:none}
-#joy{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto;display:flex;align-items:center;justify-content:center}
-#knob{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.55);display:block}
-#tbtns{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,58px);gap:8px;direction:ltr;pointer-events:auto}
-#tbtns button{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(16,20,26,.6);color:var(--ink);font-family:var(--display);font-size:13px;font-weight:700;padding:0}
-#tbtns button:active{background:var(--sun);color:var(--asphalt)}
-#tbtns button.fire{background:rgba(200,40,30,.75);grid-column:span 2;width:124px;border-radius:30px;font-size:17px}
-body.touch #map{top:calc(70px + env(safe-area-inset-top,0px));bottom:auto;left:auto;right:max(16px,env(safe-area-inset-right,0px));width:100px;height:100px}
-body.touch #status{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px));right:auto;left:50%;transform:translateX(-50%);min-width:150px;padding:6px 10px;gap:3px}
-body.touch #money{font-size:15px}body.touch #wname{font-size:12px}
-body.touch #slots,body.touch #bPeople,body.touch #pop{display:none}
-body.touch #btns{flex-direction:row;top:calc(64px + env(safe-area-inset-top,0px))}
-body.touch #speed{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px));right:auto;left:50%;transform:translateX(-50%);padding:4px 12px}
+#touch button{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(16,20,26,.5);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;font-size:27px}
+#touch button.down{background:rgba(255,193,69,.92);color:var(--asphalt);transform:scale(.93)}
+#tFire{width:94px;height:94px;right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));font-size:48px;background:rgba(255,255,255,.18)}
+#tFire.gun{background:rgba(205,45,32,.62);border-color:#ffb3ad}
+#tJump{width:58px;height:58px;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+#tKick{width:58px;height:58px;right:calc(136px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+#tHook{width:58px;height:58px;right:calc(124px + env(safe-area-inset-right,0px));bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+#tLock{width:52px;height:52px;right:calc(90px + env(safe-area-inset-right,0px));bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+#tCrouch{width:50px;height:50px;right:calc(200px + env(safe-area-inset-right,0px));bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+#tProne{width:50px;height:50px;right:calc(190px + env(safe-area-inset-right,0px));bottom:calc(126px + env(safe-area-inset-bottom,0px))}
+#tRoll{width:50px;height:50px;right:calc(256px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#tRun{width:46px;height:46px;left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(196px + env(safe-area-inset-bottom,0px))}
+#touch button.act{background:rgba(79,210,122,.85);color:var(--asphalt);border-color:#fff}
+#tMed{width:48px;height:48px;left:50%;margin-left:-178px;bottom:calc(56px + env(safe-area-inset-bottom,0px));font-size:22px;color:#ff8d85}
+#tMed b{position:absolute;top:-6px;right:-6px;background:var(--sun);color:var(--asphalt);border-radius:10px;font-size:12px;padding:0 5px;font-family:var(--display)}
+#joyzone{position:absolute;left:0;bottom:0;width:44%;height:70%;pointer-events:auto}
+#joy{position:absolute;width:128px;height:128px;margin:-64px 0 0 -64px;left:calc(100px + env(safe-area-inset-left,0px));top:calc(100% - 96px - env(safe-area-inset-bottom,0px));border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;opacity:.55;pointer-events:none}
+#joy.on{opacity:1}
+#joy.run{border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,193,69,.35)}
+#knob{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.6);display:block}
+#rotate{display:none;position:fixed;inset:0;z-index:50;background:var(--asphalt);align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:20px;font-weight:700;text-align:center;padding:24px}
+#rotate svg{font-size:76px;color:var(--sun)}
+@media (orientation:portrait){body.touch #rotate{display:flex}}
+body.touch #clock{top:calc(8px + env(safe-area-inset-top,0px));padding:4px 9px}
+body.touch #clock b{font-size:17px}
+body.touch #pop,body.touch #bPeople,body.touch #btns span{display:none}
+body.touch #btns{flex-direction:row;top:calc(8px + env(safe-area-inset-top,0px));left:calc(max(16px,env(safe-area-inset-left,0px)) + 86px)}
+body.touch #btns button{width:38px;height:38px;justify-content:center;padding:0}
+body.touch #btns button i{font-size:20px}
+body.touch #map{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;left:auto;right:max(12px,env(safe-area-inset-right,0px));width:112px;height:112px;pointer-events:auto}
+body.touch #sign{top:calc(126px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));padding:3px 9px}
+body.touch #sign b{font-size:14px}
+body.touch #sign span{font-size:11px}
+body.touch #status{bottom:calc(56px + env(safe-area-inset-bottom,0px));right:auto;left:50%;transform:translateX(-50%);width:250px;min-width:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;padding:6px 10px;background:rgba(16,20,26,.5)}
+body.touch #status .bar{grid-column:1/3;height:7px}
+body.touch #money{font-size:14px}
+body.touch #wname{font-size:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch #slots{display:flex;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:38%;flex-wrap:nowrap;overflow-x:auto}
+body.touch #slots span{font-size:13px;padding:5px 9px;min-width:48px;justify-content:center}
+body.touch #slots span svg{font-size:24px}
+body.touch #hint{bottom:auto;top:38%;pointer-events:auto;background:rgba(255,193,69,.94);color:var(--asphalt);font-weight:700;padding:9px 16px;font-size:14px;display:flex;gap:8px;align-items:center;border:0}
+body.touch #hint svg{font-size:20px}
+body.touch #speed{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px));right:auto;left:50%;transform:translateX(-50%);padding:3px 12px}
 body.touch #speed b{font-size:22px}
-body.touch #hint{bottom:calc(160px + env(safe-area-inset-bottom,0px));font-size:13px}
-body.touch #toast{top:calc(112px + env(safe-area-inset-top,0px));font-size:13px}
-body.touch #clock{padding:5px 9px}body.touch #clock b{font-size:18px}body.touch #sign{padding:5px 10px}body.touch #sign b{font-size:16px}
-@media (orientation:portrait){body.touch #tbtns{grid-template-columns:repeat(3,52px)}body.touch #tbtns button{width:52px;height:52px}body.touch #tbtns button.fire{width:112px}body.touch #joy{width:116px;height:116px}}
+body.touch #toast{top:calc(52px + env(safe-area-inset-top,0px));font-size:13px;max-width:56%}
+body.touch #cross{pointer-events:none}
 @media (max-width:520px){#map{width:120px;height:120px}#sign b{font-size:17px}#hint{font-size:13px}#status{min-width:130px}}
 </style>
 <canvas id="game"></canvas>
@@ -113,29 +149,30 @@ body.touch #clock{padding:5px 9px}body.touch #clock b{font-size:18px}body.touch 
 <div class="hud" id="speed" hidden><b id="kmh">0</b><span>קמ"ש</span></div>
 <div class="hud" id="hint" hidden></div>
 <div class="hud" id="toast"></div>
-<div class="hud" id="btns"><button id="bMap">מפה <kbd>M</kbd></button><button id="bRules">חוקים <kbd>H</kbd></button><button id="bPeople" aria-pressed="true">אנשים במפה <kbd>P</kbd></button><button id="bFull">מסך מלא</button></div>
+<div class="hud" id="btns"><button id="bMap" aria-label="מפה"><i data-ic="map"></i><span>מפה <kbd>M</kbd></span></button><button id="bRules" aria-label="חוקים"><i data-ic="rules"></i><span>חוקים <kbd>H</kbd></span></button><button id="bPeople" aria-pressed="true"><i data-ic="people"></i><span>אנשים במפה <kbd>P</kbd></span></button><button id="bFull" aria-label="מסך מלא"><i data-ic="full"></i><span>מסך מלא</span></button></div>
 <div class="hud" id="status"><div id="money">1500 ₪</div><div id="wname">אגרופים</div><div class="bar" title="חיים"><i id="hp"></i></div><div class="bar ar" title="מגן"><i id="ar"></i></div></div>
 <div class="hud" id="slots"></div>
 <div class="hud" id="cross" hidden></div>
 <div class="hud" id="tgt" hidden><span id="tgtName"></span><div class="bar"><i id="tgtHp"></i></div></div>
 <div id="hurt"></div>
-<div id="touch" hidden><div id="joy"><i id="knob"></i></div><div id="tbtns">
-  <button data-k="next" id="tNext">נשק</button><button data-k="lock" id="tLock">נעל</button><button data-k="med" id="tMed">ערכה</button>
-  <button data-k="jab" id="tJab">אגרוף</button><button data-k="kick" id="tKick">בעיטה</button><button data-k="hook" id="tHook">הוק</button>
-  <button data-k="jump" id="tJump">קפוץ</button><button data-k="use" id="tUse">E</button><span></span>
-  <button data-k="fire" id="tFire" class="fire">ירי</button>
-</div></div>
+<div id="touch" hidden><div id="joyzone"><div id="joy"><i id="knob"></i></div></div>
+  <button id="tFire" data-k="fire" aria-label="ירי או אגרוף"></button><button id="tJump" data-k="jump" aria-label="קפיצה"><i data-ic="jump"></i></button>
+  <button id="tKick" data-k="kick" aria-label="בעיטה"><i data-ic="kick"></i></button><button id="tHook" data-k="hook" aria-label="אגרוף כבד"><i data-ic="heavy"></i></button>
+  <button id="tCrouch" data-k="crouch" aria-label="התכופפות"><i data-ic="crouch"></i></button><button id="tProne" data-k="prone" aria-label="שכיבה"><i data-ic="prone"></i></button><button id="tRun" data-k="run" aria-label="נעילת ריצה"><i data-ic="run"></i></button>
+  <button id="tRoll" data-k="roll" aria-label="גלגול"><i data-ic="roll"></i></button><button id="tLock" data-k="lock" aria-label="נעילה על מטרה"><i data-ic="lock"></i></button><button id="tMed" data-k="med" aria-label="ערכת עזרה ראשונה" hidden><i data-ic="med"></i><b id="tMedN"></b></button>
+</div>
+<div id="rotate"><i data-ic="rot"></i><b>סובב את הטלפון לרוחב כדי לשחק</b></div>
 <div class="hud" id="deadmsg" hidden>נהרגת</div>
 <div class="ov" id="rules" hidden><div class="box">
-  <header><h2>חוקי המשחק</h2><button id="resetBtn">התחל מחדש מאפס</button><button id="rulesClose" class="pri">סגור <kbd>Esc</kbd></button></header>
+  <header><h2>חוקי המשחק</h2><button id="qBtn"></button><button id="resetBtn">התחל מחדש מאפס</button><button id="rulesClose" class="pri">סגור <kbd>Esc</kbd></button></header>
   <div class="rg">
     <section><h3>מה עושים כאן</h3><ul><li>אין משימות. מסתובבים באלפי מנשה ועושים מה שרוצים.</li><li>מתחילים ליד ארבל 27 עם 1500 ₪, אגרופים ואקדח עם 24 כדורים.</li><li>כל התושבים בדויים.</li></ul></section>
-    <section><h3>תנועה ורכבים</h3><ul><li><kbd>W A S D</kbd> הליכה או נהיגה, <kbd>Shift</kbd> ריצה, <kbd>Space</kbd> קפיצה או בלם יד.</li><li><kbd>E</kbd> ליד רכב: כניסה, פריצה לרכב חונה או גניבת רכב נוסע.</li><li>עכבר מסובב את המצלמה. לחיצה ראשונה נועלת את העכבר.</li></ul></section>
-    <section><h3>מכות</h3><ul><li><kbd>F</kbd> אגרוף מהיר. שלושה ברצף נותנים קומבו חזק.</li><li><kbd>V</kbd> אגרוף כבד: איטי ומזיק מאוד.</li><li><kbd>G</kbd> בעיטה שמעיפה אחורה.</li><li><kbd>C</kbd> הדיפה של כל מי שמולך.</li><li>אלה וסכין פועלים בלחיצת עכבר או <kbd>X</kbd>.</li></ul></section>
+    <section><h3>תנועה ורכבים</h3><ul><li><kbd>W A S D</kbd> הליכה או נהיגה, <kbd>Shift</kbd> ריצה, <kbd>Space</kbd> קפיצה או בלם יד.</li><li><kbd>C</kbd> התכופפות, <kbd>Z</kbd> שכיבה, <kbd>J</kbd> גלגול שמתחמק מיריות, <kbd>N</kbd> נעילת ריצה. כפוף או שוכב קשה יותר לפגוע בך והירי שלך מדויק יותר, אבל אתה איטי. קפיצה מחזירה לעמידה.</li><li>בטלפון: דחיפת הג׳ויסטיק עד הסוף היא ריצה, ומשיכה רחוק למעלה ושחרור נועלים ריצה.</li><li><kbd>E</kbd> ליד רכב: כניסה, פריצה לרכב חונה או גניבת רכב נוסע.</li><li>עכבר מסובב את המצלמה. לחיצה ראשונה נועלת את העכבר.</li></ul></section>
+    <section><h3>מכות</h3><ul><li><kbd>F</kbd> אגרוף מהיר. שלושה ברצף נותנים קומבו חזק.</li><li><kbd>V</kbd> אגרוף כבד: איטי ומזיק מאוד.</li><li><kbd>G</kbd> בעיטה שמעיפה אחורה.</li><li><kbd>B</kbd> הדיפה של כל מי שמולך.</li><li>אלה וסכין פועלים בלחיצת עכבר או <kbd>X</kbd>.</li></ul></section>
     <section><h3>נשק</h3><ul><li>כשבוחרים נשק חם המצלמה עוברת מעל הכתף. מכוונים את העיגול לכיוון האדם: כשהעיגול נהיה אדום ומופיע חץ מעל הראש, הירייה תפגע בו.</li><li>לחיצת עכבר או <kbd>X</kbd> יורה. <kbd>R</kbd> או לחצן ימני נועלים על המטרה הקרובה, ולחיצה נוספת עוברת לבאה.</li><li><kbd>1</kbd> עד <kbd>9</kbd> בוחרים נשק, <kbd>Q</kbd> או גלגלת עוברים לבא.</li><li>תת-מקלע ורובה סער יורים ברצף כשמחזיקים.</li><li>קירות עוצרים כדורים. אפשר לירות גם מתוך רכב.</li></ul></section>
     <section><h3>התושבים</h3><ul><li>רובם אזרחים שבורחים ממכות ומיריות.</li><li>חלק לוחמים: רחבים יותר, מחזירים מכות ורודפים אחריך.</li><li>חלק חמושים: מחזיקים נשק ביד ויורים בחזרה.</li><li>מי שנפגע קשה מפסיק להילחם ובורח.</li></ul></section>
     <section><h3>שלל</h3><ul><li>ליד גופה לוחצים <kbd>E</kbd> ולוקחים את הכסף.</li><li>נשק של חמוש שמת מרחף ליד הגופה עם הילה. עוברים דרכו כדי לאסוף.</li><li>ברחבי הישוב מרחפים חפצים עם הילה: נשקים (זהוב), כסף (ירוק), ערכות עזרה (אדום) ואפודים (כחול). הם חוזרים אחרי כמה דקות.</li><li>גופה נעלמת אחרי כשתי דקות וחצי.</li></ul></section>
-    <section><h3>חנויות</h3><ul><li>כל חנות מסומנת בשלט, ובמפה בריבוע בצבע שלה. עמוד האור שלה נראה רק מקרוב. ליד חנות לוחצים <kbd>E</kbd> ונכנסים פנימה. קונים ליד הקופה, ויוצאים בשטיח הירוק.</li><li>חנות נשק (אדום): נשקים, תחמושת ואפוד מגן.</li><li>פיצה וקפה (חום-אדום): אוכל שמוסיף חיים, קפה לריצה מהירה ועבודת משלוח.</li><li>מכולת (ירוק): אוכל שמוסיף חיים, משקה אנרגיה, ערכות עזרה ראשונה ועבודת משלוח.</li><li>מרפאה (תכלת): טיפול מלא וערכות. <kbd>Z</kbd> משתמש בערכה.</li><li>חנות בגדים (סגול): חולצה, מכנסיים וכובע. החלפת בגדים מוחקת כוכבים.</li><li>מוסך (כתום): הבאת הרכב שלך, שדרוג מנוע, שריון וצבע.</li></ul></section>
+    <section><h3>חנויות</h3><ul><li>כל חנות היא בניין עם חלון ראווה, סוכך ושלט על החזית, ובמפה ריבוע בצבע שלה. עומדים מול הדלת. ליד חנות לוחצים <kbd>E</kbd> ונכנסים פנימה. קונים ליד הקופה, ויוצאים בשטיח הירוק.</li><li>חנות נשק (אדום): נשקים, תחמושת ואפוד מגן.</li><li>פיצה וקפה (חום-אדום): אוכל שמוסיף חיים, קפה לריצה מהירה ועבודת משלוח.</li><li>מכולת (ירוק): אוכל שמוסיף חיים, משקה אנרגיה, ערכות עזרה ראשונה ועבודת משלוח.</li><li>מרפאה (תכלת): טיפול מלא וערכות. <kbd>K</kbd> משתמש בערכה.</li><li>חנות בגדים (סגול): חולצה, מכנסיים וכובע. החלפת בגדים מוחקת כוכבים.</li><li>מוסך (כתום): הבאת הרכב שלך, שדרוג מנוע, שריון וצבע.</li></ul></section>
     <section><h3>כסף ועבודה</h3><ul><li>במכולת לוקחים משלוח: מגיעים ליעד לפני שהזמן נגמר ומקבלים תשלום לפי המרחק.</li><li>כסף לוקחים גם מגופות.</li><li>הכסף, הנשקים, הבגדים ושדרוגי הרכב נשמרים בדפדפן הזה.</li></ul></section>
     <section><h3>חיים ומוות</h3><ul><li>הפס הירוק הוא חיים, הכחול הוא אפוד מגן.</li><li>החיים מתמלאים לאט אחרי 10 שניות בלי פגיעה.</li><li>אם מתים: חוזרים לארבל 27, מאבדים את כל הנשקים וחצי מהכסף, ומקבלים אקדח עם 12 כדורים.</li></ul></section>
     <section><h3>מפה וניווט</h3><ul><li><kbd>M</kbd> פותח מפה מלאה. לחיצה על נקודה קובעת יעד.</li><li>קו ורוד במפה הקטנה מוביל ליעד, ועמוד אור ורוד מסמן אותו כשמתקרבים.</li><li><kbd>P</kbd> מציג או מסתיר אנשים במפה. צהוב: תושב, אדום: תוקף אותך, ירוק: גופה עם שלל.</li></ul></section>
@@ -151,12 +188,13 @@ body.touch #clock{padding:5px 9px}body.touch #clock b{font-size:18px}body.touch 
   <canvas id="bigmap"></canvas>
 </div>
 <div id="start"><div id="card">
-  <h1>אלפי מנשה<br><em>רחוב ארבל</em></h1>
-  <p>אב-טיפוס בדפדפן של הרחוב שלך, בנוי מנתוני מפה אמיתיים. אתה מתחיל ליד ארבל 27. כל התושבים בדויים.</p>
+  <h1>GTA<br><em>אלפי מנשה</em></h1>
+  <p>עולם פתוח של אלפי מנשה, בנוי מנתוני מפה אמיתיים. אתה מתחיל ליד ארבל 27. כל התושבים בדויים.</p>
   <div id="keys">
     <kbd>W A S D</kbd><span>הליכה או נהיגה, Shift לריצה</span>
     <kbd>E</kbd><span>רכב, שלל מגופה, חנות הנשק</span>
-    <kbd>F G V C</kbd><span>אגרוף, בעיטה, אגרוף כבד, הדיפה</span>
+    <kbd>F G V B</kbd><span>אגרוף, בעיטה, אגרוף כבד, הדיפה</span>
+    <kbd>C / Z / J / N</kbd><span>התכופפות, שכיבה, גלגול, נעילת ריצה</span>
     <kbd>עכבר / X</kbd><span>ירי או מכה בנשק שנבחר</span>
     <kbd>R</kbd><span>נעילה על המטרה הקרובה</span>
     <kbd>1-9 / Q</kbd><span>בחירת נשק</span>
@@ -164,16 +202,45 @@ body.touch #clock{padding:5px 9px}body.touch #clock b{font-size:18px}body.touch 
     <kbd>H</kbd><span>חוקי המשחק</span>
   </div>
   <button id="rulesBtn" class="ghost">חוקי המשחק המלאים</button>
-  <p>בטלפון: מומלץ לסובב לרוחב. ג׳ויסטיק בצד שמאל, כפתורים בצד ימין, וגרירה על המסך מסובבת את המצלמה.</p>
+  <p>בטלפון משחקים לרוחב: אגודל שמאל מזיז את הדמות (עד הסוף לריצה), הכפתור הגדול מימין יורה או נותן אגרוף, וגרירה על המסך מכוונת.</p>
   <button id="go" disabled>טוען את הישוב…</button>
-  <div id="credit">נתוני מפה © תורמי OpenStreetMap (ODbL). גבהים: Mapzen / SRTM. גובה הבתים וצורת הגגות מנוחשים, העצים מפוזרים אקראית.</div>
+  <div id="credit">נתוני מפה © תורמי OpenStreetMap (ODbL). גבהים: Mapzen / SRTM. דמויות ואנימציות: Quaternius ו-Kenney (CC0). גובה הבתים וצורת הגגות מנוחשים, העצים מפוזרים אקראית.</div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script>
 'use strict';
 (async function () {
 const $ = id => document.getElementById(id);
 const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const svg = d => '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">' + d + '</svg>';
+const ICONS = {
+  fist: '<path d="M7 5h2.2v4H7zM10 4h2.2v5H10zM13 4h2.2v5H13zM16 5h2.2v5H16zM6 10h10.5a2.5 2.5 0 0 1 2.5 2.5V16a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z"/>',
+  bat: '<path d="M3.5 18.5 16 5l2.5-.8 1.3 1.3L19 8 5.5 20.5z"/><circle cx="4" cy="20" r="1.6"/>',
+  knife: '<path d="M10 13 20 3l1 6-8 8zM3 21l5.5-5.5 2 2L5 23z"/>',
+  pistol: '<path d="M2 7h18v2h2v3h-9l-1 2H9l-1 6H4l1-8H2z"/>',
+  revolver: '<path d="M2 7h19v2h1v2h-6a3 3 0 0 1-6 0H9l-1 9H4l1-9H2z"/><circle cx="13" cy="11" r="1.6" fill="#888"/>',
+  smg: '<path d="M2 8h17v2h3v2h-8v6h-3v-6H8l-1 4H4l1-4H2z"/>',
+  shotgun: '<path d="M1 9h22v2H1zM1 12h12l-2 3H7l-1 3H2z"/>',
+  rifle: '<path d="M1 9h14V7h3v2h5v2h-5l-1 2v4h-3v-5H9l-2 5H3l2-5H1z"/>',
+  sniper: '<path d="M1 11h22v2h-7l-1 2H9l-3 5H3l2-7H1zM8 6h9v3H8z"/>',
+  jump: '<path d="M12 3l8 8h-5v4H9v-4H4zM9 17h6v2H9zM9 20h6v1.5H9z"/>',
+  kick: '<path d="M8 2h6v9l6.5 3a2.5 2.5 0 0 1 1.5 2.3V19H6v-5l2-3z"/><path d="M6 20h16v2H6z"/>',
+  heavy: '<path d="M12 1.5l2.4 6 6.4.5-4.9 4.2 1.5 6.3L12 15.1l-5.4 3.4 1.5-6.3L3.2 8l6.4-.5z"/>',
+  lock: '<circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6z"/><circle cx="12" cy="12" r="1.6"/>',
+  med: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  use: '<path d="M8 11V4.5a1.5 1.5 0 0 1 3 0V10h1V3a1.5 1.5 0 0 1 3 0v7h1V5a1.5 1.5 0 0 1 3 0v10a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L3 13a1.6 1.6 0 0 1 2.6-1.8z"/>',
+  map: '<path d="M9 3l6 2 6-2v16l-6 2-6-2-6 2V5zm0 2.2v11.6l6 2V7.2z"/>',
+  rules: '<path d="M5 3h11l3 3v15H5zm3 5h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"/>',
+  people: '<circle cx="8" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2 20a6 6 0 0 1 12 0zM14.5 20a7 7 0 0 0-1.6-4.3A5 5 0 0 1 22 20z"/>',
+  full: '<path d="M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z"/>',
+  crouch: '<circle cx="12" cy="5.5" r="2.6"/><path d="M8 9.5h7.5v5.5l3.5 2-1.2 2-5.3-3v-2.5h-1.5V17l-3 4.5-2-1.2 2.5-4z"/>',
+  prone: '<circle cx="4.8" cy="12.5" r="2.4"/><path d="M8 11.5h12a2.2 2.2 0 0 1 0 4.4H8zM2 18h20v1.6H2z"/>',
+  run: '<circle cx="14.5" cy="4.3" r="2.3"/><path d="M10.5 8 15 9l2 3 3.2 1-.6 2.1-4.2-1.2-1.3-1.9-1.4 3 3 2.2V22h-2.2v-3.8l-3.6-2.1L8 20.5H4.2l.8-2h1.8l2-4.8 1-3-2 .9V14H5.6V9.9z"/>',
+  roll: '<path d="M12 3a9 9 0 1 1-8.5 12h2.2A7 7 0 1 0 12 5v3L7 4.5 12 1z"/><circle cx="12" cy="12" r="2.6"/>',
+  rot: '<path d="M7 2h10a2 2 0 0 1 2 2v9h-2V5H7v14h4v2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 13 4 3-4 3v-2h-2v-2h2z"/>'
+};
 const W = await (await fetch('world.json')).json();
 const T = W.terrain, CELL = T.cell;
 const rnd = (seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296)(12345);
@@ -327,12 +394,21 @@ const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeFac
       for (let k = 0; k < 4; k++) pc.push(0.55, 0.52, 0.47); pi.push(q, q + 1, q + 2, q, q + 2, q + 3);
     }
     const o = pp.length / 3;
+    // oriented bounding box: the long axis carries the roof ridge
+    let ba = 1e18, ux = 1, uy = 0, hl = 1, hw = 1, ox = cx, oy = cy;
+    for (let i = 0; i < n; i++) {
+      const a = P[i], d = P[(i + 1) % n], l = Math.hypot(d[0] - a[0], d[1] - a[1]); if (l < 0.5) continue; const ex = (d[0] - a[0]) / l, ey = (d[1] - a[1]) / l;
+      let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const q of P) { const pu = q[0] * ex + q[1] * ey, pv = -q[0] * ey + q[1] * ex; u0 = Math.min(u0, pu); u1 = Math.max(u1, pu); v0 = Math.min(v0, pv); v1 = Math.max(v1, pv); }
+      const ar = (u1 - u0) * (v1 - v0); if (ar < ba) { ba = ar; const lu = (u1 - u0) / 2, lv = (v1 - v0) / 2, mu = (u0 + u1) / 2, mv = (v0 + v1) / 2; ox = mu * ex - mv * ey; oy = mu * ey + mv * ex; if (lu >= lv) { ux = ex; uy = ey; hl = lu; hw = lv; } else { ux = -ey; uy = ex; hl = lv; hw = lu; } }
+    }
+    b.obb = [ox, oy, ux, uy, hl, hw];
     if (b.roof === 'tile') {
-      const v = 0.85 + 0.25 * rnd();
+      const v = 0.85 + 0.25 * rnd(), rh = Math.max(0, hl - hw), rz = z1 + clamp(hw * 0.5, 1.1, 2.6), ov = 1.07;
+      const ridge = q => { const t = clamp((q[0] - ox) * ux + (q[1] - oy) * uy, -rh, rh); return [ox + ux * t, oy + uy * t]; };
       for (let i = 0; i < n; i++) {
-        const a = P[i], d = P[(i + 1) % n], q = pp.length / 3;
-        pp.push(a[0], z1, -a[1], d[0], z1, -d[1], cx, z1 + 1.9, -cy);
-        for (let k = 0; k < 3; k++) pc.push(0.72 * v, 0.33 * v, 0.22 * v); pi.push(q, q + 1, q + 2);
+        const a0 = P[i], d0 = P[(i + 1) % n], a = [cx + (a0[0] - cx) * ov, cy + (a0[1] - cy) * ov], d = [cx + (d0[0] - cx) * ov, cy + (d0[1] - cy) * ov], ra = ridge(a0), rd = ridge(d0), sh = 0.8 + 0.2 * Math.abs((d0[0] - a0[0]) * ux + (d0[1] - a0[1]) * uy) / (Math.hypot(d0[0] - a0[0], d0[1] - a0[1]) || 1);
+        const tri = (p1, z_1, p2, z_2, p3, z_3) => { const q = pp.length / 3; pp.push(p1[0], z_1, -p1[1], p2[0], z_2, -p2[1], p3[0], z_3, -p3[1]); for (let k = 0; k < 3; k++) pc.push(0.72 * v * sh, 0.33 * v * sh, 0.22 * v * sh); pi.push(q, q + 1, q + 2); };
+        tri(a, z1 - 0.1, d, z1 - 0.1, rd, rz); if (Math.hypot(ra[0] - rd[0], ra[1] - rd[1]) > 0.05) tri(a, z1 - 0.1, rd, rz, ra, rz);
       }
     } else {
       for (const p of P) { pp.push(p[0], z1, -p[1]); pc.push(0.78, 0.77, 0.74); }
@@ -340,6 +416,17 @@ const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeFac
       for (const t of tri) pi.push(o + t[0], o + t[1], o + t[2]);
     }
   });
+  // solar water heaters (dud shemesh) on the roofs and a front door on the longest wall
+  const d3 = new THREE.Object3D(), hs = W.buildings.filter(b => b.kind === 'house' && (b.roof === 'flat' || (+b.id % 5) < 3));
+  const tank = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.28, 0.28, 1.2, 8), new THREE.MeshLambertMaterial({ color: 0xf2f2f2 }), hs.length), panel = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 0.06, 1.1), new THREE.MeshLambertMaterial({ color: 0x1b2a3f }), hs.length);
+  hs.forEach((b, i) => { const o = b.obb, ang = Math.atan2(o[3], o[2]), top = b.ground + b.height + (b.roof === 'tile' ? clamp(o[5] * 0.5, 1.1, 2.6) * 0.55 : 0.15), k = b.roof === 'tile' ? 0.45 : 0.3, x = o[0] - o[3] * o[5] * k, y = o[1] + o[2] * o[5] * k;
+    d3.position.set(x, top + 0.75, -y); d3.rotation.set(0, ang, Math.PI / 2); d3.updateMatrix(); tank.setMatrixAt(i, d3.matrix);
+    d3.position.set(x + o[3] * 0.9, top + 0.35, -(y - o[2] * 0.9)); d3.rotation.set(0.5, ang, 0); d3.updateMatrix(); panel.setMatrixAt(i, d3.matrix); });
+  const hh = W.buildings.filter(b => b.kind !== 'shed'), door = new THREE.InstancedMesh(new THREE.BoxGeometry(1.05, 2.1, 0.14), new THREE.MeshLambertMaterial({ color: 0x5a3a22 }), hh.length), step = new THREE.InstancedMesh(new THREE.BoxGeometry(1.8, 0.16, 1.1), new THREE.MeshLambertMaterial({ color: 0x9a968c }), hh.length);
+  hh.forEach((b, i) => { let bl = 0, e = 0; const P = b.poly; for (let k = 0; k < P.length; k++) { const a = P[k], d = P[(k + 1) % P.length], l = Math.hypot(d[0] - a[0], d[1] - a[1]) * (1 + 0.3 * ((+b.id + k) % 3)); if (l > bl) { bl = l; e = k; } }
+    const a = P[e], d = P[(e + 1) % P.length], mx = (a[0] + d[0]) / 2, my = (a[1] + d[1]) / 2, ang = Math.atan2(d[1] - a[1], d[0] - a[0]);
+    d3.position.set(mx, b.ground + 1.05, -my); d3.rotation.set(0, ang, 0); d3.updateMatrix(); door.setMatrixAt(i, d3.matrix); d3.position.y = b.ground + 0.04; d3.updateMatrix(); step.setMatrixAt(i, d3.matrix); });
+  tank.castShadow = panel.castShadow = true; scene.add(tank, panel, door, step);
   const a = new THREE.Mesh(geo(wp, wc, wu, wi), wallMat), b = new THREE.Mesh(geo(pp, pc, null, pi), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   a.castShadow = b.castShadow = a.receiveShadow = b.receiveShadow = true; scene.add(a, b);
 })();
@@ -451,7 +538,7 @@ const GEO = {
 };
 GEO.head.scale(0.95, 1.12, 0.92);
 const gunMat = new THREE.MeshLambertMaterial({ color: 0x1b1b1d });
-function makeHuman(o) {
+function makeBoxHuman(o) {
   o = o || {};
   const pick = a => a[(rnd() * a.length) | 0], M = c => new THREE.MeshLambertMaterial({ color: c });
   const skin = M(pick(SKIN)), shirt = M(o.shirt != null ? o.shirt : pick(SHIRT)), pants = M(o.pants != null ? o.pants : pick(PANTS)), shoe = M(pick(SHOE)), hairM = M(pick(HAIR));
@@ -486,7 +573,7 @@ function makeHuman(o) {
 const newAct = () => ({ k: '', t: 0, dur: 1 });
 function startAct(o, k, dur) { o.act.k = k; o.act.t = 1; o.act.dur = dur; }
 // st: { act, aim, long, guard, flinch }
-function animHuman(g, speed, dt, st) {
+function animBox(g, speed, dt, st) {
   const u = g.userData, k = Math.min(1, dt * 16), moving = speed > 0.1, run = speed > 5;
   if (moving) u.phase += dt * (3.3 + speed * 1.3); u.t += dt;
   const A = moving ? Math.min(1.05, 0.36 + speed * 0.09) : 0, s = Math.sin(u.phase), c = Math.cos(u.phase);
@@ -516,6 +603,105 @@ function animHuman(g, speed, dt, st) {
   u.tr.rotation.y += (twist - u.tr.rotation.y) * k; u.head.rotation.y += (headY - u.head.rotation.y) * Math.min(1, dt * 3);
   u.b.position.y += (bob - u.b.position.y) * k;
 }
+
+// ---------- character models ----------
+// 'high': Quaternius Universal Base Characters + Universal Animation Library (CC0): realistic bodies, 43 motion clips.
+// 'lite': Kenney Mini Characters (CC0): 12 small low-poly people, much lighter for phones.
+const MODEL_NAMES = ['male-a', 'male-b', 'male-c', 'male-d', 'male-e', 'male-f', 'female-a', 'female-b', 'female-c', 'female-d', 'female-e', 'female-f'];
+let QUALITY = TOUCH ? 'lite' : 'high'; try { QUALITY = localStorage.getItem('am_chars') || QUALITY; } catch (_) {}
+const CLIPSETS = {
+  k: { idle: 'idle', walk: 'walk', jog: 'walk', sprint: 'sprint', crouch: 'crouch', crouchWalk: 'crouch', air: 'jump', die: 'die', aim: 'holding-right', aimLong: 'holding-both', shoot: 'holding-right-shoot', shootLong: 'holding-both-shoot', guard: 'holding-both', roll: 'sprint',
+    jabR: 'attack-melee-right', jabL: 'attack-melee-left', hook: 'attack-melee-left', upper: 'attack-melee-right', kick: 'attack-kick-right', push: 'interact-left', swing: 'attack-melee-right', stab: 'attack-melee-right', walkRate: 1.7, jogRate: 1.7, sprintRate: 6.5 },
+  q: { idle: 'Idle_Loop', walk: 'Walk_Loop', jog: 'Jog_Fwd_Loop', sprint: 'Sprint_Loop', crouch: 'Crouch_Idle_Loop', crouchWalk: 'Crouch_Fwd_Loop', prone: 'Swim_Fwd_Loop', air: 'Jump_Loop', die: 'Death01', aim: 'Pistol_Aim_Neutral', aimLong: 'Pistol_Aim_Neutral', shoot: 'Pistol_Shoot', shootLong: 'Pistol_Shoot', guard: 'Sword_Idle', hit: 'Hit_Chest', roll: 'Roll',
+    jabR: 'Punch_Jab', jabL: 'Punch_Jab', hook: 'Punch_Cross', upper: 'Punch_Cross', kick: 'Idle_Loop', push: 'Interact', swing: 'Sword_Attack', stab: 'Sword_Attack', walkRate: 1.45, jogRate: 3.3, sprintRate: 6.2 }
+};
+const SKIN_TONES = [[1.55, 1.42, 1.36], [1.3, 1.2, 1.14], [1.05, 1, 0.97], [0.78, 0.72, 0.7]], OUTFIT_SHIRTS = [0x2f6db5, 0xb53a3a, 0xe9e4d6, 0x3d8a55, 0x24262b, 0xd9a428, 0x7b4ea3, 0xd7742c, 0x1f8a8a, 0xc94f7c, 0x8a8f99, 0xf2f2f2], OUTFIT_PANTS = [0x2d3550, 0x24262b, 0x6b5a45, 0x1f2a3a, 0x8a8f99, 0x3a3f2a, 0x4a5a78];
+function bodyMat(map, tone) {
+  const m = new THREE.MeshLambertMaterial({ map, skinning: true, vertexColors: true }); m.color.setRGB(tone[0], tone[1], tone[2]);
+  // vertex colour (0,0,0) keeps the skin texture; any other colour paints clothes over it
+  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#ifdef USE_COLOR\n float cm = step(0.02, max(vColor.r, max(vColor.g, vColor.b))); diffuseColor.rgb = mix(diffuseColor.rgb, vColor, cm);\n#endif'); };
+  return m;
+}
+function prepQ(scene, clips) {
+  let body = null;
+  scene.traverse(m => { if (m.isMesh) { const map = m.material.map; if (map) map.encoding = THREE.sRGBEncoding; m.material = new THREE.MeshLambertMaterial({ map, skinning: !!m.isSkinnedMesh }); if (m.isSkinnedMesh && (!body || m.geometry.attributes.position.count > body.geometry.attributes.position.count)) body = m; } });
+  const g = body.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bones = body.skeleton.bones, region = new Uint8Array(si.count);
+  for (let i = 0; i < si.count; i++) {
+    let bj = 0, bw = -1; for (let j = 0; j < 4; j++) { const w = sw.array[i * 4 + j]; if (w > bw) { bw = w; bj = j; } }
+    const nm = bones[si.array[i * 4 + bj]].name; region[i] = /^(thigh|pelvis)/.test(nm) ? 4 : /^calf/.test(nm) ? 5 : /^(foot|ball)/.test(nm) ? 6 : /^(spine|clavicle)/.test(nm) ? 1 : /^upperarm/.test(nm) ? 2 : /^lowerarm/.test(nm) ? 3 : 0;
+  }
+  body.name = 'BODY'; const map = body.material.map;
+  return { scene, clips, kind: 'q', scale: 1, hand: 'hand_r', region, bodyGeo: g, mats: SKIN_TONES.map(t => bodyMat(map, t)), outfits: [] };
+}
+function outfitGeo(M, shirt, pants, long, shorts, shoe) {
+  const src = M.bodyGeo, g = new THREE.BufferGeometry(); for (const k in src.attributes) g.setAttribute(k, src.attributes[k]); g.setIndex(src.index); g.boundingSphere = src.boundingSphere; g.boundingBox = src.boundingBox;
+  const lin = h => new THREE.Color(Math.max(h, 0x0d0d0d)).convertSRGBToLinear(), S = lin(shirt), P = lin(pants), F = lin(shoe), C = [null, S, S, long ? S : null, P, shorts ? null : P, F], col = new Float32Array(M.region.length * 3);
+  for (let i = 0; i < M.region.length; i++) { const c = C[M.region[i]]; if (c) { col[i * 3] = Math.max(c.r, 0.025); col[i * 3 + 1] = Math.max(c.g, 0.025); col[i * 3 + 2] = Math.max(c.b, 0.025); } }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
+}
+let MODELS = [];
+async function loadModels() {
+  const L = new THREE.GLTFLoader(), ld = u => new Promise((res, rej) => L.load(u, res, undefined, rej)), limit = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  if (QUALITY === 'high') {
+    try {
+      const [anim, male, female] = await limit(Promise.all([ld('models/q/ual1.glb'), ld('models/q/male.gltf'), ld('models/q/female.gltf')]), 60000);
+      const clips = {}; for (const c of anim.animations) clips[c.name] = c; return [male, female].map(g => prepQ(g.scene, clips));
+    } catch (e) { console.warn('high quality characters failed, trying lite', e); QUALITY = 'lite'; }
+  }
+  const got = await limit(Promise.all(MODEL_NAMES.map(n => ld('models/character-' + n + '.glb'))), 30000);
+  return got.map(g => {
+    g.scene.traverse(m => { if (m.isMesh) { const map = m.material.map; if (map) map.encoding = THREE.sRGBEncoding; m.material = new THREE.MeshLambertMaterial({ map, skinning: !!m.isSkinnedMesh }); } });
+    const clips = {}; for (const c of g.animations) clips[c.name] = c; return { scene: g.scene, clips, kind: 'k', scale: 2.25, hand: 'arm-right' };
+  });
+}
+try { if (THREE.GLTFLoader && THREE.SkeletonUtils) MODELS = await loadModels(); } catch (e) { console.warn('character models not loaded, using simple figures', e); MODELS = []; }
+const HIGH = MODELS.length > 0 && MODELS[0].kind === 'q';
+function setModel(g, idx, o) {
+  o = o || {}; const u = g.userData, M = MODELS[idx % MODELS.length]; if (u.inner) g.remove(u.inner);
+  const inner = THREE.SkeletonUtils.clone(M.scene); inner.scale.setScalar(M.scale); inner.rotation.y = Math.PI / 2;
+  inner.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; if (o.tint && M.kind === 'k') { m.material = m.material.clone(); m.material.color.setHex(o.tint); } } });
+  if (M.kind === 'q') {
+    const body = inner.getObjectByName('BODY'); let geo;
+    if (o.shirt != null) geo = outfitGeo(M, o.shirt, o.pants != null ? o.pants : 0x2d3550, !!o.long, false, 0x1a1a1c);
+    else { if (M.outfits.length < 12) M.outfits.push(outfitGeo(M, OUTFIT_SHIRTS[(rnd() * OUTFIT_SHIRTS.length) | 0], OUTFIT_PANTS[(rnd() * OUTFIT_PANTS.length) | 0], rnd() < 0.3, rnd() < 0.25, rnd() < 0.5 ? 0x1a1a1c : 0xe8e8e8)); geo = M.outfits[(rnd() * M.outfits.length) | 0]; }
+    body.geometry = geo; body.material = M.mats[o.tone != null ? o.tone : (rnd() * M.mats.length) | 0];
+  }
+  g.add(inner); Object.assign(u, { inner, b: inner, kind: M.kind, set: CLIPSETS[M.kind], mixer: new THREE.AnimationMixer(inner), clips: M.clips, actions: {}, cur: '', lastT: 0, lastFire: false, hand: inner.getObjectByName(M.hand), thigh: inner.getObjectByName('thigh_r'), calf: inner.getObjectByName('calf_r') });
+}
+function gunPose(mesh, M, len) { if (M === 'q') { mesh.scale.set(0.035, len, 0.05); mesh.position.set(0, 0.1 + len / 2 - 0.06, 0.03); } else { mesh.scale.set(len / 2.25, 0.035, 0.03); mesh.position.set(-0.36 - len / 4.5, 0, 0); } }
+function makeHuman(o) {
+  o = o || {}; if (!MODELS.length) return makeBoxHuman(o);
+  const g = new THREE.Group(); g.userData = { model: true };
+  setModel(g, o.model != null ? o.model : (rnd() * MODELS.length) | 0, { tint: o.police ? 0x7f9dff : 0, shirt: o.shirt, pants: o.pants, long: o.police, tone: o.tone });
+  if (o.gun) { const gun = new THREE.Mesh(GEO.item, gunMat); gunPose(gun, g.userData.kind, 0.26); g.userData.hand.add(gun); }
+  const k = HIGH ? 0.5 : 1; g.scale.set(1 + ((o.w || 1) - 1) * k, o.h || 1, 1 + ((o.w || 1) - 1) * k); scene.add(g); animHuman(g, 0, 0.05, {}); return g;
+}
+function animHuman(g, speed, dt, st) {
+  const u = g.userData; if (!u.model) return animBox(g, speed, dt, st);
+  const S = u.set, a = st.act; let key = 'idle', ts = 1, once = false, restart = false;
+  if (st.dead) { key = 'die'; once = true; }
+  else if (a && a.t > 0) { key = a.k; once = true; restart = a.t > u.lastT + 0.2; }
+  else if (st.flinch > 0.45 && S.hit) { key = 'hit'; once = true; }
+  else if (st.air && S.air) key = 'air';
+  else if (st.prone && S.prone) { key = 'prone'; ts = speed > 0.1 ? 1 : 0.2; }
+  else if (st.crouch) key = speed > 0.1 ? 'crouchWalk' : 'crouch';
+  else if (st.aim && (speed <= 0.1 || st.firing)) { key = st.firing ? (st.long ? 'shootLong' : 'shoot') : (st.long ? 'aimLong' : 'aim'); once = !!st.firing; restart = !!st.firing && !u.lastFire; }
+  else if (speed > 5) { key = 'sprint'; ts = clamp(speed / S.sprintRate, 0.8, 1.6); }
+  else if (speed > 2.6) { key = 'jog'; ts = clamp(speed / S.jogRate, 0.7, 2.2); }
+  else if (speed > 0.1) { key = 'walk'; ts = clamp(speed / S.walkRate, 0.6, 2.2); }
+  else if (st.guard) key = 'guard';
+  u.lastT = a ? a.t : 0; u.lastFire = !!st.firing;
+  let name = S[key]; if (!name || !u.clips[name]) name = S.idle;
+  if (once && a && a.t > 0 && key === a.k) ts = u.clips[name].duration / Math.max(0.2, a.dur);
+  if (name !== u.cur || restart) {
+    const next = u.actions[name] || (u.actions[name] = u.mixer.clipAction(u.clips[name])), prev = u.actions[u.cur];
+    next.reset(); next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity); next.clampWhenFinished = once; next.enabled = true; next.setEffectiveWeight(1);
+    if (prev && prev !== next) next.crossFadeFrom(prev, key === 'die' ? 0.1 : 0.16, false); next.play(); u.cur = name;
+  }
+  u.actions[u.cur].timeScale = ts; u.mixer.update(dt);
+  if (u.kind === 'q' && a && a.t > 0 && a.k === 'kick' && u.thigh) { const p = Math.sin(a.t * Math.PI); u.thigh.rotateX(KICK_SIGN * 1.7 * p); u.calf.rotateX(-KICK_SIGN * 1.3 * (1 - p) * p * 2); }      // the library has no kick clip: swing the leg by hand
+}
+const KICK_SIGN = -1;
 
 // ---------- cars ----------
 const CARCOL = [0xf2f2f2, 0xc8ccd2, 0x2a2d33, 0x8e1b1b, 0x1e4a8c, 0x6b7078, 0xe8e0c8, 0x2f5d3a, 0xd98a1f];
@@ -604,9 +790,12 @@ for (let i = 0; i < NPC_COUNT; i++) {
 function wantedPlace(n, h) { if (n.owl) h = (h + 12) % 24; let p = n.home; for (const [t, s] of n.plan) if (h >= t) p = s; return p; }
 
 // ---------- player ----------
-const player = { g: makeHuman({ h: 1.02, w: 1.02, shirt: 0x2f6db5, pants: 0x2d3550, hat: 0x1c1c20 }), medkits: 0, boostT: 0, look: { shirt: 0x2f6db5, pants: 0x2d3550, hat: false }, x: 0, y: 0, z: 0, vz: 0, heading: 0, car: null, speed: 0, act: newAct(), flinch: 0,
+let autoRun = false;
+const player = { stance: 0, g: makeHuman({ h: 1.02, w: 1.02, shirt: 0x2f6db5, pants: 0x2d3550, hat: 0x1c1c20, model: 0, tone: 0 }), medkits: 0, boostT: 0, look: { shirt: 0x2f6db5, pants: 0x2d3550, hat: false, model: 0 }, x: 0, y: 0, z: 0, vz: 0, heading: 0, car: null, speed: 0, act: newAct(), flinch: 0,
   hp: 100, armor: 0, money: 1500, owned: { fist: true, pistol: true }, ammo: { pistol: 24 }, cur: 'fist', cool: 0, aimT: 0, sinceHit: 99, dead: 0, combo: 0, comboT: 0, jabSide: 0 };
-const held = new THREE.Mesh(GEO.item, new THREE.MeshLambertMaterial({ color: 0x1b1b1d })); held.visible = false; player.g.userData.elR.add(held);
+const held = new THREE.Mesh(GEO.item, new THREE.MeshLambertMaterial({ color: 0x1b1b1d })); held.visible = false;
+function attachHeld() { const u = player.g.userData; (u.hand || u.elR).add(held); }
+attachHeld();
 collide(player, 0.6);
 let myCar = makeCar(4, -3, 0, null);
 (function () { const n = nearestNode(DRIVE, 0, 0), e = n.e[0]; if (e) { const l = e.d, dx = (e.to.x - n.x) / l, dy = (e.to.y - n.y) / l; myCar.x = n.x + dy * (e.r.width / 2 - 1); myCar.y = n.y - dx * (e.r.width / 2 - 1); myCar.heading = Math.atan2(dy, dx); placeCar(myCar); player.x = myCar.x + dy * 2.2; player.y = myCar.y - dx * 2.2; collide(player, 0.6); } })();
@@ -643,15 +832,35 @@ function beam(color) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 
     let bi = 0, bd = -1; cand.forEach((c, k) => { const d = Math.min.apply(null, picked.map(p => Math.hypot(p.x - c.x, p.y - c.y))); if (d > bd) { bd = d; bi = k; } }); picked.push(cand.splice(bi, 1)[0]);
   }
   fixed.map(f => f[0]).concat(more).forEach((type, i) => { if (picked[i]) SHOPS.push({ type: fixed[i] ? fixed[i][0] : type, x: picked[i].x, y: picked[i].y, name: fixed[i] ? fixed[i][1] : SHOP_TYPES[type].name, css: SHOP_TYPES[fixed[i] ? fixed[i][0] : type].css }); });
-  for (const s of SHOPS) {
-    const T = SHOP_TYPES[s.type], h = H(s.x, s.y); s.beam = beam(T.col); s.beam.visible = false; s.beam.position.set(s.x, h + 6, -s.y);
-    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
-    x.fillStyle = T.css; x.fillRect(0, 0, 512, 128); x.strokeStyle = '#fff'; x.lineWidth = 8; x.strokeRect(4, 4, 504, 120);
-    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = 80; do { fs -= 4; x.font = 'bold ' + fs + 'px Rubik, Arial, sans-serif'; } while (x.measureText(s.name).width > 460 && fs > 26); x.fillText(s.name, 256, 68);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) })); sp.scale.set(8, 2, 1); sp.position.set(s.x, h + 5.5, -s.y); scene.add(sp); signs.push({ sp, s, y0: h + 5.5, ph: s.x });
-  }
+  // every shop is a real storefront building beside the road: plastered box, glass front, door, awning and a sign board on the facade
+  const SIGN_ICON = { gun: 'M2 7h18v2h2v3h-9l-1 2H9l-1 6H4l1-8H2z', kiosk: 'M4 9h16l-2 11H6zM8.5 9 12 3l3.5 6h-2.2L12 6.6 10.7 9z', food: 'M12 2 3 20q9 4 18 0z', clinic: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', clothes: 'M8 3l4 2 4-2 5 4-3 3-2-1.5V21H8V8.5L6 10 3 7z', garage: 'M21 6.5a5 5 0 0 1-6.6 4.7L6 19.6a2 2 0 0 1-2.8-2.8l8.4-8.4A5 5 0 0 1 17.5 2l-3 3 1 3 3 1 3-3z' };
+  const plaster = [0xf1ece0, 0xe6dfd0, 0xf5f3ee, 0xe9e2d2], glassM = new THREE.MeshLambertMaterial({ color: 0x24384a, emissive: 0xffe2a8, emissiveIntensity: 0.12 }), doorM = new THREE.MeshLambertMaterial({ color: 0x3a2a1c }), trimM = new THREE.MeshLambertMaterial({ color: 0x8f8a80 });
+  SHOPS.forEach((s, si) => {
+    const T = SHOP_TYPES[s.type], nd = nearestNode(WALKM, s.x, s.y), e = nd.e[0], big = s.type === 'kiosk' || s.type === 'garage', Wd = big ? 13 : 9.5, Dp = big ? 8 : 6.5, Ht = 4;
+    let dx = e ? (e.to.x - nd.x) / e.d : 1, dy = e ? (e.to.y - nd.y) / e.d : 0, off = (e ? e.r.width / 2 : 3) + 2.6;
+    const fits = sg => { const cx = nd.x - dy * sg * (off + Dp / 2), cy = nd.y + dx * sg * (off + Dp / 2); for (const a of [-0.5, 0, 0.5]) for (const b of [-0.5, 0, 0.5]) if (inBuilding(cx + dx * a * Wd - dy * sg * b * Dp, cy + dy * a * Wd + dx * sg * b * Dp)) return false; return true; };
+    const sg = fits(1) ? 1 : fits(-1) ? -1 : 1, nx = -dy * sg, ny = dx * sg, cx = nd.x + nx * (off + Dp / 2), cy = nd.y + ny * (off + Dp / 2), h = Math.max(H(cx, cy), H(nd.x + nx * off, nd.y + ny * off));
+    const g = new THREE.Group(); g.position.set(cx, h, -cy); g.rotation.y = Math.atan2(-ny, -nx); scene.add(g);      // local +x faces the road
+    const add = (ge, m, x, y, z) => { const k = new THREE.Mesh(ge, m); k.position.set(x, y, z); k.castShadow = k.receiveShadow = true; g.add(k); return k; };
+    add(new THREE.BoxGeometry(Dp, Ht + 2, Wd), new THREE.MeshLambertMaterial({ color: plaster[si % plaster.length] }), 0, Ht / 2 - 1, 0);
+    add(new THREE.BoxGeometry(Dp + 0.5, 0.3, Wd + 0.5), trimM, 0, Ht + 0.15, 0);
+    add(new THREE.BoxGeometry(0.1, 2.3, Wd - 2.4), glassM, Dp / 2 + 0.03, 1.35, 0); add(new THREE.BoxGeometry(0.16, 2.35, 1.5), doorM, Dp / 2 + 0.05, 1.18, 0);
+    for (const z of [-Wd / 2 + 0.6, Wd / 2 - 0.6]) add(new THREE.BoxGeometry(0.35, Ht, 0.5), trimM, Dp / 2 + 0.05, Ht / 2, z);
+    const aw = add(new THREE.BoxGeometry(1.5, 0.12, Wd - 0.6), new THREE.MeshLambertMaterial({ color: T.col }), Dp / 2 + 0.7, 2.75, 0); aw.rotation.z = -0.22;
+    add(new THREE.BoxGeometry(2.2, 0.14, Wd), trimM, Dp / 2 + 1.1, 0.07, 0);
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 192; const x = c.getContext('2d');
+    x.fillStyle = T.css; x.fillRect(0, 0, 1024, 192); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, 168, 1024, 24); x.strokeStyle = '#fff'; x.lineWidth = 6; x.strokeRect(8, 8, 1008, 152);
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(930, 84, 60, 0, 7); x.fill(); x.save(); x.translate(930 - 42, 84 - 42); x.scale(3.5, 3.5); x.fillStyle = T.css; x.fill(new Path2D(SIGN_ICON[s.type])); x.restore();
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = 112; do { fs -= 4; x.font = '900 ' + fs + 'px Rubik, Arial, sans-serif'; } while (x.measureText(s.name).width > 800 && fs > 30); x.fillText(s.name, 440, 88);
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+    const sign = add(new THREE.PlaneGeometry(Wd - 0.8, (Wd - 0.8) * 192 / 1024), new THREE.MeshBasicMaterial({ map: tex }), Dp / 2 + 0.12, Ht - 0.55 - ((Wd - 0.8) * 192 / 1024 - 1.2) / 2, 0); sign.rotation.y = Math.PI / 2; sign.castShadow = false;
+    // collision + map footprint
+    const P = [[-Dp / 2, -Wd / 2], [Dp / 2, -Wd / 2], [Dp / 2, Wd / 2], [-Dp / 2, Wd / 2]].map(q => [cx - nx * q[0] + dx * q[1], cy - ny * q[0] + dy * q[1]]), b = { id: 'shop' + si, kind: 'shop', poly: P, c: [cx, cy], bb: [Math.min(...P.map(q => q[0])), Math.min(...P.map(q => q[1])), Math.max(...P.map(q => q[0])), Math.max(...P.map(q => q[1]))] };
+    W.buildings.push(b); for (let i = Math.floor(b.bb[0] / BC); i <= Math.floor(b.bb[2] / BC); i++) for (let j = Math.floor(b.bb[1] / BC); j <= Math.floor(b.bb[3] / BC); j++) { const k = bkey(i + 2048, j + 2048); if (!BGRID.has(k)) BGRID.set(k, []); BGRID.get(k).push(b); }
+    s.x = nd.x + nx * (off - 1.1); s.y = nd.y + ny * (off - 1.1);      // the door
+  });
 })();
-const shopNear = () => SHOPS.find(s => Math.hypot(s.x - player.x, s.y - player.y) < 7);
+const shopNear = () => SHOPS.find(s => Math.hypot(s.x - player.x, s.y - player.y) < 3.2);
 let curShop = null;
 function openShop(s) { curShop = s; openOv('shop'); }
 const wpBeam = beam(0xff3df0); wpBeam.visible = false;
@@ -659,7 +868,7 @@ const tgtMark = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.38, 8), new THREE.
 
 // ---------- overlays ----------
 const OV = ['rules', 'shop', 'mapov'];
-const paused = () => OV.some(id => !$(id).hidden);
+const paused = () => OV.some(id => !$(id).hidden) || (TOUCH && innerHeight > innerWidth);
 function openOv(id) { for (const o of OV) $(o).hidden = o !== id; try { document.exitPointerLock(); } catch (_) {} for (const k in keys) keys[k] = false; fireHeld = false; if (id === 'shop') renderShop(); if (id === 'mapov') drawBig(); }
 function closeOv() { for (const o of OV) $(o).hidden = true; }
 const toggleOv = id => { $(id).hidden ? openOv(id) : closeOv(); };
@@ -668,10 +877,10 @@ function setPeople(v) { showPeople = v; $('bPeople').setAttribute('aria-pressed'
 // ---------- weapons in hand ----------
 let slotsHtml = '';
 function renderSlots() {
-  const h = WEAPONS.map((w, i) => player.owned[w.id] ? '<span class="' + (w.id === player.cur ? 'on' : '') + '">' + (i + 1) + ' ' + w.name + (w.kind === 'gun' ? ' ' + (player.ammo[w.id] || 0) : '') + '</span>' : '').join('');
+  const h = WEAPONS.map((w, i) => player.owned[w.id] ? '<span data-w="' + w.id + '" class="' + (w.id === player.cur ? 'on' : '') + '">' + svg(ICONS[w.id]) + (TOUCH ? '' : '<b>' + (i + 1) + ' ' + w.name + '</b>') + (w.kind === 'gun' ? '<small>' + (player.ammo[w.id] || 0) + '</small>' : '') + '</span>' : '').join('');
   if (h !== slotsHtml) { slotsHtml = h; $('slots').innerHTML = h; }
 }
-function setHeld() { const w = curW(); held.visible = !!w.look; if (w.look) { held.scale.set(w.look[0], w.look[1], w.look[2]); held.material.color.setHex(w.look[3]); held.position.set(0.02, -0.34 - w.look[1] / 2 + 0.08, 0); } renderSlots(); }
+function setHeld() { const w = curW(); held.visible = !!w.look; if (w.look) { held.material.color.setHex(w.look[3]); if (player.g.userData.model) gunPose(held, player.g.userData.kind, w.look[1]); else { held.scale.set(w.look[0], w.look[1], w.look[2]); held.position.set(0.02, -0.34 - w.look[1] / 2 + 0.08, 0); } } renderSlots(); }
 function selectWeapon(id) { if (!player.owned[id] || player.dead) return; player.cur = id; setHeld(); }
 function cycleWeapon(dir) { const own = WEAPONS.filter(w => player.owned[w.id]), i = own.findIndex(w => w.id === player.cur); selectWeapon(own[(i + dir + own.length) % own.length].id); }
 
@@ -744,7 +953,7 @@ function lockOn() {
   if (b) { cam.yaw = Math.atan2(b.y - player.y, b.x - player.x); cam.free = 3; } else if (!aimTgt) toast('אין מטרה בטווח');
 }
 function move(kind) {
-  if (!started || player.car || player.dead || player.cool > 0 || paused()) return;
+  if (!started || player.car || player.dead || player.cool > 0 || paused()) return; player.stance = 0;
   if (kind === 'jab') { player.combo = player.comboT > 0 ? player.combo + 1 : 1; player.comboT = 0.9; if (player.combo >= 3) { kind = 'upper'; player.combo = 0; } }
   const m = MOVES[kind]; player.cool = m.cool; player.aimT = 0;
   if (kind === 'jab') { player.jabSide ^= 1; startAct(player, player.jabSide ? 'jabR' : 'jabL', m.dur); } else startAct(player, m.act, m.dur);
@@ -757,7 +966,7 @@ function fire() {
   player.ammo[w.id]--; player.cool = w.rate; player.aimT = 0.9; const base = aimTgt && alive(aimTgt) ? Math.atan2(aimTgt.y - player.y, aimTgt.x - player.x) : cam.yaw; if (!player.car) player.heading = base; sfx('shot');
   const ox = player.x, oy = player.y, oz = player.z + (player.car ? 0.5 : 1.4);
   for (let p = 0; p < (w.pellets || 1); p++) {
-    const a = base + (rnd() - 0.5) * 2 * w.spread * (aimTgt ? 0.6 : 1), dx = Math.cos(a), dy = Math.sin(a); let best = null, end = w.range;
+    const a = base + (rnd() - 0.5) * 2 * w.spread * (aimTgt ? 0.6 : 1) * [1, 0.7, 0.45][player.stance], dx = Math.cos(a), dy = Math.sin(a); let best = null, end = w.range;
     for (const n of npcs) { if (!alive(n)) continue; const rx = n.x - ox, ry = n.y - oy, al = rx * dx + ry * dy; if (al < 0.3 || al > end) continue; if (Math.abs(-rx * dy + ry * dx) < 0.45 + al * 0.012) { best = n; end = al; } }
     for (let t = 1.5; t < end; t += 1.5) if (inBuilding(ox + dx * t, oy + dy * t)) { end = t; best = null; break; }
     const ex = ox + dx * end, ey = oy + dy * end; tracer(ox + dx * 0.8, oy + dy * 0.8, oz, ex, ey, H(ex, ey) + 1.2);
@@ -774,10 +983,10 @@ function hitPlayer(dmg, kx, ky) {
 function die() {
   player.hp = 0; player.dead = 4; fireHeld = false;
   if (player.car) { player.car.v = 0; player.car = null; player.g.visible = true; player.z = H(player.x, player.y) + 0.14; }
-  player.g.position.set(player.x, player.z + 0.15, -player.y); player.g.rotation.z = Math.PI / 2; $('deadmsg').hidden = false;
+  player.g.position.set(player.x, player.z + 0.02, -player.y); player.stance = 0; player.g.rotation.z = player.g.userData.model ? 0 : Math.PI / 2; $('deadmsg').hidden = false;
 }
 function respawn() {
-  Object.assign(player, { x: spawn.x, y: spawn.y, vz: 0, hp: 100, armor: 0, money: Math.floor(player.money / 2), owned: { fist: true, pistol: true }, ammo: { pistol: 12 }, cur: 'fist', dead: 0, sinceHit: 99, medkits: 0, boostT: 0 });
+  Object.assign(player, { x: spawn.x, y: spawn.y, vz: 0, hp: 100, armor: 0, money: Math.floor(player.money / 2), owned: { fist: true, pistol: true }, ammo: { pistol: 12 }, cur: 'fist', dead: 0, sinceHit: 99, medkits: 0, boostT: 0, stance: 0 }); autoRun = false;
   inside = null; player.z = H(player.x, player.y) + 0.14; player.g.rotation.z = 0; wanted = 0;
   for (const n of npcs) if (n.state === 'fight' || n.state === 'shoot') { n.state = 'idle'; n.at = null; n.path = null; }
   $('deadmsg').hidden = true; clearWaypoint(); setHeld(); saveGame(); toast('חזרת לארבל 27. איבדת את הנשקים וחצי מהכסף.');
@@ -799,7 +1008,7 @@ function useCar() {
     const n = npcs.find(n => n.state === 'home' && !n.police); if (n) { n.x = best.x + Math.sin(best.heading) * 2; n.y = best.y - Math.cos(best.heading) * 2; n.g.visible = true; n.state = 'idle'; n.at = null; n.path = null; provoke(n); }
     alarm(best.x, best.y, 20, false); toast('גנבת רכב נוסע');
   } else if (best !== myCar && !best.stolen) { best.stolen = true; toast('פרצת לרכב חונה'); }
-  player.car = best; player.g.visible = false; cam.free = 0;
+  player.car = best; player.g.visible = false; cam.free = 0; player.stance = 0; autoRun = false;
 }
 function use() {
   if (!started || player.dead || paused()) return; if (player.car) return useCar();
@@ -846,7 +1055,7 @@ for (let i = 0; i < 36; i++) { const n = WALKM[(rnd() * WALKM.length) | 0], p = 
 function takePickup(p) {
   const d = p.data;
   if (p.kind === 'cash') { player.money += d.amt; toast('מצאת ' + d.amt + ' ₪'); }
-  else if (p.kind === 'medkit') { player.medkits++; toast('אספת ערכת עזרה ראשונה. Z כדי להשתמש.'); }
+  else if (p.kind === 'medkit') { player.medkits++; toast('אספת ערכת עזרה ראשונה. K כדי להשתמש.'); }
   else if (p.kind === 'armor') { player.armor = 100; toast('אספת אפוד מגן'); }
   else { const w = WBY[d.id], had = player.owned[w.id]; player.owned[w.id] = true; if (d.ammo) player.ammo[w.id] = (player.ammo[w.id] || 0) + d.ammo; toast((had ? 'אספת ' : 'נשק חדש: ') + w.name + (d.ammo ? ' עם ' + d.ammo + ' כדורים' : '')); if (!had) player.cur = w.id; setHeld(); }
   sfx('hit'); saveGame();
@@ -875,7 +1084,7 @@ function buildRoom(s, i) {
   const sign = textSprite(s.name, s.css, '#ffffff', 6); sign.position.set(ox, 2.9, -(oy + Dp / 2 - 0.3)); scene.add(sign);
   const solid = (x, y, w, d, h, c) => { put(new THREE.BoxGeometry(w, h, d), M(c), x, y, h / 2).castShadow = true; rects.push([x - w / 2, y - d / 2, x + w / 2, y + d / 2]); };
   const cx = ox + Wd / 2 - 3, cy = oy + Dp / 2 - 2.6; solid(cx, cy, 3.2, 0.8, 1.05, 0x6b5a45); put(new THREE.BoxGeometry(0.5, 0.35, 0.4), M(0x1c1c20), cx - 0.9, cy, 1.23);
-  const clerk = makeHuman({ shirt: SHOP_TYPES[s.type].col }); clerk.position.set(cx, 0.02, -(cy + 1)); clerk.rotation.y = -Math.PI / 2;
+  const clerk = makeHuman({ shirt: SHOP_TYPES[s.type].col }); clerk.position.set(cx, 0.02, -(cy + 1)); clerk.rotation.y = -Math.PI / 2; animHuman(clerk, 0, 0.1, {});
   const rows = big ? 4 : 2, len = Wd - 8;
   for (let r = 0; r < rows; r++) {
     const y = oy - Dp / 2 + 3 + r * 2.5, x = ox - 2; solid(x, y, len, 0.7, 1.7, 0x8a8f99);
@@ -900,7 +1109,7 @@ const mapX = () => inside ? inside.rx : player.x, mapY = () => inside ? inside.r
 // ---------- police ----------
 const cops = [];
 for (let i = 0; i < 6; i++) {
-  const n = { g: makeHuman({ gun: true, h: 1.03, w: 1.06, shirt: 0x1f3a6e, pants: 0x16233f, hat: 0x16233f }), type: 'armed', police: true, wp: WBY.pistol, owl: false, name: 'שוטר', home: { x: 0, y: 0, node: WALKM[0], isHome: true }, plan: [],
+  const n = { g: makeHuman({ gun: true, h: 1.05, w: 1.05, shirt: 0x1f3a6e, pants: 0x16233f, hat: 0x16233f, police: true, model: i, tone: i % 4 }), type: 'armed', police: true, wp: WBY.pistol, owl: false, name: 'שוטר', home: { x: 0, y: 0, node: WALKM[0], isHome: true }, plan: [],
     x: 0, y: 0, heading: 0, at: null, path: null, pi: 0, speed: 1.6, side: 1, hp: 140, money: 120, ammo: 24, loot: null, cool: 0, act: newAct(), flinch: 0, fall: 0, state: 'home', timer: 0, idleA: 0 };
   n.plan = [[0, n.home]]; n.at = n.home; n.g.visible = false; npcs.push(n); cops.push(n);
 }
@@ -917,7 +1126,7 @@ function updatePolice(dt) {
 function calmPolice() { for (const c of cops) if (c.state === 'shoot' || c.state === 'fight') { c.state = 'idle'; c.at = null; c.path = null; } }
 
 // ---------- save ----------
-function applyLook() { const u = player.g.userData; u.mats.shirt.color.setHex(player.look.shirt); u.mats.pants.color.setHex(player.look.pants); u.hat.visible = !!player.look.hat; }
+function applyLook() { const u = player.g.userData; if (u.model) { setModel(player.g, player.look.model || 0, HIGH ? { shirt: player.look.shirt, pants: player.look.pants, tone: 0 } : {}); attachHeld(); return; } u.mats.shirt.color.setHex(player.look.shirt); u.mats.pants.color.setHex(player.look.pants); u.hat.visible = !!player.look.hat; }
 function saveGame() { try { localStorage.setItem('am_save', JSON.stringify({ money: player.money, owned: player.owned, ammo: player.ammo, armor: player.armor, medkits: player.medkits, look: player.look, boost: myCar.boost || 0, armored: !!myCar.armored })); } catch (_) {} }
 function loadGame() {
   try { const s = JSON.parse(localStorage.getItem('am_save') || 'null'); if (!s || typeof s.money !== 'number') return;
@@ -925,7 +1134,7 @@ function loadGame() {
   } catch (_) {}
 }
 function resetGame() {
-  Object.assign(player, { money: 1500, owned: { fist: true, pistol: true }, ammo: { pistol: 24 }, armor: 0, medkits: 0, hp: 100, cur: 'fist', look: { shirt: 0x2f6db5, pants: 0x2d3550, hat: false } });
+  Object.assign(player, { money: 1500, owned: { fist: true, pistol: true }, ammo: { pistol: 24 }, armor: 0, medkits: 0, hp: 100, cur: 'fist', look: { shirt: 0x2f6db5, pants: 0x2d3550, hat: false, model: 0 } });
   myCar.boost = 0; myCar.armored = false; wanted = 0; calmPolice(); applyLook(); setHeld(); saveGame(); closeOv(); toast('המשחק אופס');
 }
 
@@ -935,6 +1144,9 @@ function startJob() {
   const n = nearestNode(WALKM, b.c[0], b.c[1]), d = Math.hypot(n.x - mapX(), n.y - mapY()); closeOv(); setWaypoint(n.x, n.y, 'כתובת המשלוח');
   job = { reward: Math.round(60 + d * 0.5), t: Math.round(50 + d / 2.5) }; toast('משלוח: הגע ליעד תוך ' + job.t + ' שניות וקבל ' + job.reward + ' ₪');
 }
+function setStance(v) { if (player.dead || player.car) return; player.stance = player.stance === v ? 0 : v; if (player.stance) autoRun = false; }
+function toggleRun() { autoRun = !autoRun; if (autoRun) player.stance = 0; toast(autoRun ? 'ריצה נעולה. משיכה אחורה או לחיצה נוספת מבטלת.' : 'נעילת הריצה בוטלה'); }
+function roll() { if (!started || player.car || player.dead || player.cool > 0 || paused()) return; player.stance = 0; player.cool = 0.85; player.aimT = 0; startAct(player, 'roll', 0.8); }
 function useMedkit() { if (player.dead || !player.medkits) return; if (player.hp >= 100) { toast('החיים מלאים'); return; } player.medkits--; player.hp = Math.min(100, player.hp + 60); toast('השתמשת בערכת עזרה ראשונה. נשארו ' + player.medkits); }
 
 // ---------- shop ----------
@@ -953,7 +1165,7 @@ function shopItems(t) {
     add('falafel', 'פלאפל', 'מוסיף 40 חיים', 35, () => { P.hp = Math.min(100, P.hp + 40); }, false, P.hp >= 100);
     add('meal', 'ארוחה מלאה', 'ממלאת את החיים ל-100', 80, () => { P.hp = 100; }, false, P.hp >= 100);
     add('energy', 'משקה אנרגיה', 'ריצה מהירה יותר למשך 90 שניות', 30, () => { P.boostT = 90; });
-    add('medkit', 'ערכת עזרה ראשונה', 'לנשיאה. Z משתמש בה ומוסיף 60 חיים. יש לך ' + P.medkits, 150, () => { P.medkits++; });
+    add('medkit', 'ערכת עזרה ראשונה', 'לנשיאה. K משתמש בה ומוסיף 60 חיים. יש לך ' + P.medkits, 150, () => { P.medkits++; });
   } else if (t === 'food') {
     add('slice', 'מנה קטנה', 'מוסיפה 35 חיים', 20, () => { P.hp = Math.min(100, P.hp + 35); }, false, P.hp >= 100);
     add('tray', 'ארוחה גדולה', 'ממלאת את החיים ל-100', 60, () => { P.hp = 100; }, false, P.hp >= 100);
@@ -961,13 +1173,15 @@ function shopItems(t) {
     add('job', 'עבודת משלוח', 'קח משלוח לכתובת בישוב לפני שהזמן נגמר וקבל תשלום.', 0, startJob);
   } else if (t === 'clinic') {
     add('heal', 'טיפול מלא', 'ממלא את החיים ל-100', 120, () => { P.hp = 100; }, false, P.hp >= 100);
-    add('medkit', 'ערכת עזרה ראשונה', 'לנשיאה. Z משתמש בה ומוסיף 60 חיים. יש לך ' + P.medkits, 150, () => { P.medkits++; });
+    add('medkit', 'ערכת עזרה ראשונה', 'לנשיאה. K משתמש בה ומוסיף 60 חיים. יש לך ' + P.medkits, 150, () => { P.medkits++; });
     add('medkit3', 'שלוש ערכות עזרה ראשונה', 'מחיר מוזל', 380, () => { P.medkits += 3; });
   } else if (t === 'clothes') {
     const fresh = () => { if (wanted > 0) { wanted = 0; calmPolice(); toast('החלפת מראה. כוכבי המבוקש נמחקו.'); } applyLook(); };
+    if (HIGH) { add('g-0', 'דמות גבר', 'החלפת דמות מוחקת כוכבי מבוקש', 150, () => { P.look.model = 0; fresh(); }, (P.look.model || 0) % 2 === 0); add('g-1', 'דמות אישה', 'החלפת דמות מוחקת כוכבי מבוקש', 150, () => { P.look.model = 1; fresh(); }, (P.look.model || 0) % 2 === 1); }
+    if (MODELS.length && !HIGH) { MODEL_NAMES.forEach((m, i) => add('m-' + i, (i < 6 ? 'דמות גבר ' : 'דמות אישה ') + (i % 6 + 1), 'החלפת דמות מוחקת כוכבי מבוקש', 150, () => { P.look.model = i; fresh(); }, (P.look.model || 0) === i)); return it; }
     for (const [n, c] of SHIRTS) add('s-' + c, 'חולצה ' + n, 'החלפת בגדים מוחקת כוכבי מבוקש', 80, () => { P.look.shirt = c; fresh(); }, P.look.shirt === c);
     for (const [n, c] of TROUSERS) add('p-' + c, 'מכנסיים ' + n, 'החלפת בגדים מוחקת כוכבי מבוקש', 80, () => { P.look.pants = c; fresh(); }, P.look.pants === c);
-    add('hat', P.look.hat ? 'להוריד את הכובע' : 'כובע מצחייה', 'החלפת מראה מוחקת כוכבי מבוקש', 60, () => { P.look.hat = !P.look.hat; fresh(); });
+    if (!MODELS.length) add('hat', P.look.hat ? 'להוריד את הכובע' : 'כובע מצחייה', 'החלפת מראה מוחקת כוכבי מבוקש', 60, () => { P.look.hat = !P.look.hat; fresh(); });
   } else if (t === 'garage') {
     add('bring', 'הבא את הרכב שלי לכאן', 'הרכב שלך יחכה ליד המוסך', 50, () => { if (P.car === myCar) return; const n = nearestNode(DRIVEM, P.x, P.y); myCar.x = n.x; myCar.y = n.y; myCar.v = 0; myCar.ai = null; placeCar(myCar); });
     add('engine', 'שדרוג מנוע', 'הרכב שלך מאיץ מהר יותר ומגיע למהירות גבוהה יותר', 1500, () => { myCar.boost = 1.45; }, !!myCar.boost);
@@ -1010,8 +1224,8 @@ addEventListener('keydown', e => {
   if (paused()) return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (!e.repeat) {
-    if (e.code === 'KeyE') use(); else if (e.code === 'KeyF') move('jab'); else if (e.code === 'KeyG') move('kick'); else if (e.code === 'KeyV') move('hook'); else if (e.code === 'KeyC') move('push');
-    else if (e.code === 'KeyX') fire(); else if (e.code === 'KeyR') lockOn(); else if (e.code === 'KeyZ') useMedkit(); else if (e.code === 'KeyQ') cycleWeapon(1); else if (e.code === 'KeyT') { hour += 1; toast('השעון קודם בשעה'); }
+    if (e.code === 'KeyE') use(); else if (e.code === 'KeyF') move('jab'); else if (e.code === 'KeyG') move('kick'); else if (e.code === 'KeyV') move('hook'); else if (e.code === 'KeyB') move('push'); else if (e.code === 'KeyC') setStance(1); else if (e.code === 'KeyN') toggleRun(); else if (e.code === 'KeyJ') roll();
+    else if (e.code === 'KeyX') fire(); else if (e.code === 'KeyR') lockOn(); else if (e.code === 'KeyZ') setStance(2); else if (e.code === 'KeyK') useMedkit(); else if (e.code === 'KeyQ') cycleWeapon(1); else if (e.code === 'KeyT') { hour += 1; toast('השעון קודם בשעה'); }
     else if (/^Digit[1-9]$/.test(e.code)) selectWeapon(WEAPONS[+e.code[5] - 1].id);
   }
   keys[e.code] = true;
@@ -1037,6 +1251,8 @@ click('bMap', () => { if (started) toggleOv('mapov'); }); click('bRules', () => 
 click('bFull', () => { try { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (_) {} });
 click('rulesClose', closeOv); click('shopClose', closeOv); click('mapClose', closeOv);
 click('resetBtn', resetGame);
+$('qBtn').textContent = 'דמויות: ' + (HIGH ? 'איכות גבוהה' : 'גרסה קלה') + ' (החלף)';
+click('qBtn', () => { try { localStorage.setItem('am_chars', HIGH ? 'lite' : 'high'); } catch (_) {} location.reload(); });
 $('wpSel').innerHTML = '<option value="">בחר יעד</option><option value="home">ארבל 27</option>' + SHOPS.map((s, i) => '<option value="' + i + '">' + s.name + ' (' + (streetAt(s.x, s.y) || 'ללא רחוב') + ')</option>').join('');
 $('wpSel').addEventListener('change', e => { const v = e.target.value; if (v === 'home') setWaypoint(spawn.x, spawn.y, 'ארבל 27'); else if (v !== '') setWaypoint(SHOPS[+v].x, SHOPS[+v].y, SHOPS[+v].name); e.target.value = ''; drawBig(); }); click('wpClear', () => { clearWaypoint(); drawBig(); });
 $('chkPeople').addEventListener('change', e => setPeople(e.target.checked));
@@ -1045,13 +1261,15 @@ $('chkPeople').addEventListener('change', e => setPeople(e.target.checked));
 function updatePlayer(dt) {
   player.cool = Math.max(0, player.cool - dt); player.boostT -= dt; player.aimT -= dt; player.comboT -= dt; player.sinceHit += dt;
   player.act.t = Math.max(0, player.act.t - dt / player.act.dur); player.flinch = Math.max(0, player.flinch - dt * 4);
-  if (player.dead > 0) { player.dead -= dt; if (player.dead <= 0) respawn(); return; }
+  if (player.dead > 0) { player.dead -= dt; if (player.g.userData.model) animHuman(player.g, 0, dt, { dead: true }); if (player.dead <= 0) respawn(); return; }
   if (player.sinceHit > 10 && player.hp < 100) player.hp = Math.min(100, player.hp + 3 * dt);
   if (player.car) return updateDriving(player.car, dt);
-  const f = joyX || joyY ? -joyY : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = joyX || joyY ? joyX : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-  const w = curW(), shift = keys.ShiftLeft || keys.ShiftRight || Math.hypot(joyX, joyY) > 0.93, aiming = w.kind === 'gun' && (player.aimT > 0 || (!!aimTgt && !shift)); let sp = 0;
-  if (f || s) {
-    const a = cam.yaw + Math.atan2(-s, f); sp = aiming ? 3 : shift ? (player.boostT > 0 ? 9.6 : 7.2) : 3.6; if (player.act.t > 0) sp *= 0.5;
+  let f = joyX || joyY ? -joyY : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = joyX || joyY ? joyX : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  const w = curW(), shift = !player.stance && (autoRun || keys.ShiftLeft || keys.ShiftRight || Math.hypot(joyX, joyY) > 0.93), aiming = w.kind === 'gun' && (player.aimT > 0 || (!!aimTgt && !shift)); let sp = 0;
+  if (autoRun) { if (f < -0.3) autoRun = false; else if (!f && !s) f = 1; }
+  if (player.act.k === 'roll' && player.act.t > 0) { sp = 7; player.x += Math.cos(player.heading) * sp * dt; player.y += Math.sin(player.heading) * sp * dt; }
+  else if (f || s) {
+    const a = cam.yaw + Math.atan2(-s, f); sp = player.stance === 2 ? 0.9 : player.stance === 1 ? 1.9 : aiming ? 3 : shift ? (player.boostT > 0 ? 9.6 : 7.2) : 3.6; if (player.act.t > 0) sp *= 0.5;
     if (!aiming) player.heading += angDiff(player.heading, a) * Math.min(1, dt * 12);
     player.x += Math.cos(a) * sp * dt; player.y += Math.sin(a) * sp * dt;
   }
@@ -1060,11 +1278,12 @@ function updatePlayer(dt) {
   for (const c of cars) { const dx = player.x - c.x, dy = player.y - c.y, d = Math.hypot(dx, dy); if (d < 1.5 && d > 0.01) { player.x = c.x + dx / d * 1.5; player.y = c.y + dy / d * 1.5; } }
   if (inside) roomCollide(); else { player.x = clamp(player.x, XMIN, XMAX); player.y = clamp(player.y, YMIN, YMAX); }
   const ground = H(player.x, player.y) + 0.14;
-  if (keys.Space && player.z <= ground + 0.02) player.vz = 5.2;
+  if (keys.Space && player.stance) { player.stance = 0; keys.Space = false; } else if (keys.Space && player.z <= ground + 0.02) player.vz = 5.2;
   player.vz -= 14 * dt; player.z += player.vz * dt; if (player.z < ground) { player.z = ground; player.vz = 0; }
   player.speed = sp;
-  player.g.position.set(player.x, player.z, -player.y); player.g.rotation.y = player.heading;
-  animHuman(player.g, sp, dt, { act: player.act, aim: aiming, long: w.long, flinch: player.flinch });
+  const pr = player.stance === 2 && !(player.g.userData.set && player.g.userData.set.prone) ? -1.42 : 0; player.g.rotation.z += (pr - player.g.rotation.z) * Math.min(1, dt * 9);
+  player.g.position.set(player.x, player.z - player.g.rotation.z * 0.2 + (HIGH && player.stance === 2 ? 0.4 : 0), -player.y); player.g.rotation.y = player.heading;
+  animHuman(player.g, sp, dt, { crouch: player.stance === 1, prone: player.stance === 2, air: player.z > ground + 0.2, act: player.act, aim: aiming, long: w.long, flinch: player.flinch, firing: player.aimT > 0.6 });
 }
 function updateDriving(c, dt) {
   const thr = joyX || joyY ? (joyY < -0.3 ? 1 : joyY > 0.3 ? -1 : 0) : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), st = joyX || joyY ? -joyX : (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0), hb = keys.Space;
@@ -1105,7 +1324,7 @@ function updateTraffic(dt) {
 const NPC_HITS = [['jabR', 7, 0.7, 0.3, 0], ['jabL', 7, 0.7, 0.3, 0], ['hook', 12, 1.1, 0.5, 0.4], ['kick', 13, 1.2, 0.5, 1.4], ['upper', 16, 1.3, 0.45, 0.5]];
 function updateNPC(n, dt) {
   if (n.state === 'dead') {
-    if (n.fall < 1) { n.fall = Math.min(1, n.fall + dt * 3); n.g.rotation.z = n.fall * Math.PI / 2; n.g.position.y = H(n.x, n.y) + 0.14 + n.fall * 0.14; }
+    if (n.fall < 1) { if (n.g.userData.model) { n.fall = Math.min(1, n.fall + dt * 0.35); animHuman(n.g, 0, dt, { dead: true }); } else { n.fall = Math.min(1, n.fall + dt * 3); n.g.rotation.z = n.fall * Math.PI / 2; n.g.position.y = H(n.x, n.y) + 0.14 + n.fall * 0.14; } }
     n.timer -= dt;
     if (n.timer <= 0) { n.state = 'home'; n.g.visible = false; n.g.rotation.z = 0; n.fall = 0; n.hp = 100; n.money = rollMoney(n.type); n.loot = null; n.x = n.home.x; n.y = n.home.y; n.at = n.home; n.path = null; }
     return;
@@ -1125,7 +1344,7 @@ function updateNPC(n, dt) {
         else if (pd < 6) { sp = 2.6; n.x -= pdx / pd * sp * dt; n.y -= pdy / pd * sp * dt; collide(n, 0.4); }
         if (n.cool <= 0 && pd < n.wp.range * 0.8 && clearLine(n.x, n.y, player.x, player.y)) {
           n.cool = Math.max(0.4, n.wp.rate * 2.5) + rnd() * 0.6; n.timer = Math.max(n.timer, 12); if (pd < 90) sfx('shot');
-          const chance = clamp(0.7 - pd / n.wp.range * 0.6, 0.1, 0.7) * (player.car ? 0.6 : 1) * (player.speed > 5 ? 0.7 : 1), hit = rnd() < chance, mx = hit ? 0 : (rnd() - 0.5) * 3;
+          const chance = clamp(0.7 - pd / n.wp.range * 0.6, 0.1, 0.7) * (player.car ? 0.6 : 1) * (player.speed > 5 ? 0.7 : 1) * [1, 0.7, 0.45][player.stance], hit = rnd() < chance, mx = hit ? 0 : (rnd() - 0.5) * 3;
           tracer(n.x, n.y, H(n.x, n.y) + 1.4, player.x + mx, player.y + mx, player.z + 1.1);
           if (hit) hitPlayer(n.wp.dmg * (n.wp.pellets ? 2.5 : 1) * 0.35, 0, 0);
         }
@@ -1177,23 +1396,29 @@ function updateSky() {
   headMat.color.setRGB(1, 0.96, 0.82);
 }
 
-// ---------- touch controls (phones and tablets) ----------
+// ---------- touch controls: floating stick on the left, fire cluster on the right, contextual action button ----------
 let joyX = 0, joyY = 0;
+document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = svg(ICONS[e.dataset.ic]); });
+$('slots').addEventListener('pointerdown', e => { const t = e.target.closest('[data-w]'); if (t && started && !paused()) { e.preventDefault(); selectWeapon(t.dataset.w); } });
 if (TOUCH) {
   $('touch').hidden = false; document.body.classList.add('touch');
-  const joy = $('joy'), knob = $('knob'); let jid = null;
-  const jmove = e => { const r = joy.getBoundingClientRect(), R = r.width / 2; let dx = (e.clientX - r.left - R) / (R * 0.75), dy = (e.clientY - r.top - R) / (R * 0.75); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joyX = Math.abs(dx) < 0.12 ? 0 : dx; joyY = Math.abs(dy) < 0.12 ? 0 : dy; knob.style.transform = 'translate(' + dx * R * 0.6 + 'px,' + dy * R * 0.6 + 'px)'; };
-  joy.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; try { joy.setPointerCapture(jid); } catch (_) {} jmove(e); });
-  joy.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); });
-  const jend = e => { if (e.pointerId !== jid) return; jid = null; joyX = joyY = 0; knob.style.transform = ''; };
-  joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
-  const ACT = { use, jab: () => move('jab'), kick: () => move('kick'), hook: () => move('hook'), next: () => cycleWeapon(1), lock: lockOn, med: useMedkit };
-  for (const b of document.querySelectorAll('#tbtns button')) {
-    const k = b.dataset.k;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); if (!started || paused()) return; if (k === 'fire') { fireHeld = true; fire(); } else if (k === 'jump') keys.Space = true; else ACT[k](); });
-    const up = () => { if (k === 'fire') fireHeld = false; else if (k === 'jump') keys.Space = false; };
-    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); b.addEventListener('contextmenu', e => e.preventDefault());
+  const zone = $('joyzone'), joy = $('joy'), knob = $('knob'), R = 64; let jid = null, bx = 0, by = 0, pendRun = false;
+  const jmove = e => { let dx = (e.clientX - bx) / (R * 0.8), dy = (e.clientY - by) / (R * 0.8); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joyX = Math.abs(dx) < 0.1 ? 0 : dx; joyY = Math.abs(dy) < 0.1 ? 0 : dy; knob.style.transform = 'translate(' + dx * R * 0.62 + 'px,' + dy * R * 0.62 + 'px)'; joy.classList.toggle('run', Math.min(1, l) > 0.93); if (l > 2.1 && dy < -0.8 && !player.stance) pendRun = true; else if (l < 1.6) pendRun = false; };
+  zone.addEventListener('pointerdown', e => { if (jid !== null) return; e.preventDefault(); autoRun = false; jid = e.pointerId; try { zone.setPointerCapture(jid); } catch (_) {} const r = zone.getBoundingClientRect(); bx = e.clientX; by = e.clientY; joy.style.left = (bx - r.left) + 'px'; joy.style.top = (by - r.top) + 'px'; joy.classList.add('on'); jmove(e); });
+  zone.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); });
+  const jend = e => { if (e.pointerId !== jid) return; if (pendRun) { autoRun = true; pendRun = false; toast('ריצה נעולה'); } jid = null; joyX = joyY = 0; knob.style.transform = ''; joy.classList.remove('on', 'run'); joy.style.left = ''; joy.style.top = ''; };
+  zone.addEventListener('pointerup', jend); zone.addEventListener('pointercancel', jend);
+  const ACT = { roll, crouch: () => setStance(1), prone: () => setStance(2), run: toggleRun, jab: () => move('jab'), kick: () => move('kick'), hook: () => move('hook'), lock: lockOn, med: useMedkit };
+  for (const b of document.querySelectorAll('#touch button')) {
+    const k = b.dataset.k; let lx = 0, ly = 0, pid = null;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; lx = e.clientX; ly = e.clientY; try { b.setPointerCapture(pid); } catch (_) {} b.classList.add('down'); if (!started || paused()) return; if (k === 'fire') { fireHeld = true; fire(); } else if (k === 'jump') keys.Space = true; else ACT[k](); });
+    b.addEventListener('pointermove', e => { if (e.pointerId !== pid || k !== 'fire') return; cam.yaw -= (e.clientX - lx) * 0.006; cam.pitch = clamp(cam.pitch + (e.clientY - ly) * 0.005, -0.15, 1.25); cam.free = 2.5; lx = e.clientX; ly = e.clientY; });      // keep aiming while the fire button is held
+    const up = e => { if (e.pointerId !== pid) return; pid = null; b.classList.remove('down'); if (k === 'fire') fireHeld = false; else if (k === 'jump') keys.Space = false; };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault());
   }
+  $('hint').addEventListener('pointerdown', e => { e.preventDefault(); use(); });
+  $('map').addEventListener('pointerdown', e => { e.preventDefault(); if (started) toggleOv('mapov'); });
+  $('go').addEventListener('click', () => { try { const r = document.documentElement.requestFullscreen(); const lock = () => { try { const q = screen.orientation.lock('landscape'); if (q && q.catch) q.catch(() => {}); } catch (_) {} }; if (r && r.then) r.then(lock, () => {}); else lock(); } catch (_) {} });
 }
 
 // ---------- maps ----------
@@ -1242,7 +1467,7 @@ bigC.addEventListener('click', e => {
 addEventListener('resize', () => { if (!$('mapov').hidden) drawBig(); });
 
 // ---------- main loop ----------
-let last = performance.now(), hudT = 0;
+let last = performance.now(), hudT = 0, lastHint = null, fireIc = '';
 const camPos = new THREE.Vector3();
 const INDOOR = new THREE.Color(0x15181d);
 function frame(now) {
@@ -1252,7 +1477,7 @@ function frame(now) {
     aimTgt = findTarget(); if (aimTgt) { tgtMark.position.set(aimTgt.x, H(aimTgt.x, aimTgt.y) + 2.25 * aimTgt.g.scale.y, -aimTgt.y); tgtMark.rotation.y += dt * 4; } tgtMark.visible = !!aimTgt;
     if (job) { job.t -= dt; if (job.t <= 0) { toast('הזמן נגמר, המשלוח נכשל'); clearWaypoint(); } }
     updatePolice(dt); updatePickups(dt); for (const g of signs) { const a = now / 500 + g.ph; g.sp.position.y = g.y0 + Math.sin(a) * 0.3; const k = 1 + Math.sin(a * 2) * 0.05; g.sp.scale.set(8 * k, 2 * k, 1); const sd = Math.hypot(g.s.x - player.x, g.s.y - player.y); g.s.beam.visible = sd < 30; g.s.beam.material.opacity = (0.28 + Math.sin(a * 1.5) * 0.12) * clamp((30 - sd) / 12, 0, 1); g.sp.visible = sd < 120; } if (waypoint) wpBeam.visible = Math.hypot(waypoint.x - player.x, waypoint.y - player.y) < 60; saveT -= dt; if (saveT <= 0) { saveT = 10; saveGame(); }
-    if ((fireHeld || keys.KeyX) && curW().auto) fire();
+    if ((fireHeld || keys.KeyX) && (curW().auto || (TOUCH && fireHeld))) fire();
     updatePlayer(dt); updateTraffic(dt); for (const n of npcs) updateNPC(n, dt); updateRoute(dt);
     for (let i = tracers.length - 1; i >= 0; i--) { const t = tracers[i]; t.t -= dt; if (t.t <= 0) { scene.remove(t.l); t.l.geometry.dispose(); tracers.splice(i, 1); } }
     if (wanted > 0) wanted = Math.max(0, wanted - dt / 40);
@@ -1261,7 +1486,7 @@ function frame(now) {
   cam.free -= dt;
   const c = player.car; cam.dist = lerp(cam.dist, c ? 9 + Math.abs(c.v) * 0.12 : inside ? 4.4 : 6, Math.min(1, dt * 3));
   if (c && cam.free <= 0 && Math.abs(c.v) > 1) cam.yaw += angDiff(cam.yaw, c.heading + (c.v < -1 ? Math.PI : 0)) * Math.min(1, dt * 2.2);
-  const ty = player.z + (c ? 1.5 : 1.55), cp = Math.cos(cam.pitch);
+  const ty = player.z + (c ? 1.5 : [1.55, 1.05, 0.55][player.stance]), cp = Math.cos(cam.pitch);
   aimK = lerp(aimK, started && !c && !player.dead && curW().kind === 'gun' ? 1 : 0, Math.min(1, dt * 8));      // over-the-shoulder camera while a gun is out
   const fx = Math.cos(cam.yaw), fy = Math.sin(cam.yaw), sx = player.x + fy * 0.75 * aimK, sy = player.y - fx * 0.75 * aimK, cd = cam.dist * (1 - 0.45 * aimK), la = 9 * aimK;
   let gx = sx - fx * cd * cp, gy = sy - fy * cd * cp, gz = ty + Math.sin(cam.pitch) * cd * (1 - 0.5 * aimK) + 0.2 * aimK;
@@ -1275,7 +1500,7 @@ function frame(now) {
     $('stars').textContent = '★'.repeat(Math.ceil(wanted)); $('pop').textContent = 'יום ' + day + ' · ' + npcs.filter(alive).length + ' תושבים בחוץ' + (kills ? ' · ' + kills + ' הרוגים' : '');
     $('street').textContent = inside ? inside.shop.name : streetAt(player.x, player.y) || 'שטח פתוח';
     $('hood').textContent = waypoint ? (job ? 'משלוח: ' + Math.ceil(job.t) + ' שנ׳ · ' : 'יעד בעוד ') + Math.round(Math.hypot(waypoint.x - player.x, waypoint.y - player.y)) + ' מ׳' : 'אלפי מנשה';
-    const w = curW(); $('money').textContent = player.money + ' ₪'; $('wname').textContent = w.name + (w.kind === 'gun' ? ' · ' + (player.ammo[w.id] || 0) + ' כדורים' : '') + (player.medkits ? ' · ' + player.medkits + ' ערכות (Z)' : '');
+    const w = curW(); $('money').textContent = player.money + ' ₪'; $('wname').textContent = w.name + (w.kind === 'gun' ? ' · ' + (player.ammo[w.id] || 0) + ' כדורים' : '') + (player.medkits ? ' · ' + player.medkits + ' ערכות (K)' : '') + (player.stance === 1 ? ' · כפוף' : player.stance === 2 ? ' · שוכב' : '') + (autoRun ? ' · ריצה נעולה' : '');
     $('cross').classList.toggle('hot', !!aimTgt); $('tgt').hidden = !aimTgt; if (aimTgt) { $('tgtName').textContent = aimTgt.name + ' · ' + (aimTgt.police ? 'שוטר' : TYPE_HE[aimTgt.type]); $('tgtHp').style.width = clamp(aimTgt.hp, 0, 100) + '%'; }
     $('hp').style.width = Math.max(0, player.hp) + '%'; $('ar').style.width = Math.max(0, player.armor) + '%'; $('cross').hidden = !started || w.kind !== 'gun';
     $('speed').hidden = !c; if (c) $('kmh').textContent = Math.round(Math.abs(c.v) * 3.6);
@@ -1287,7 +1512,7 @@ function frame(now) {
       if (!hint) for (const o of cars) if (Math.hypot(o.x - player.x, o.y - player.y) < 3.6) { hint = o.ai ? 'E לגנוב את הרכב' : o === myCar ? 'E להיכנס לרכב שלך' : 'E לפרוץ לרכב'; break; }
     }
     if (started && c && Math.abs(c.v) < 4) hint = 'E לצאת מהרכב';
-    $('hint').hidden = !hint; $('hint').textContent = hint;
+    $('hint').hidden = !hint; if (TOUCH) { if (hint !== lastHint) $('hint').innerHTML = svg(ICONS.use) + '<span>' + hint.replace(/^E /, '') + '</span>'; const ic = w.id; if (ic !== fireIc) { fireIc = ic; $('tFire').innerHTML = svg(ICONS[ic]); $('tFire').classList.toggle('gun', w.kind === 'gun'); } $('tCrouch').classList.toggle('act', player.stance === 1); $('tProne').classList.toggle('act', player.stance === 2); $('tRun').classList.toggle('act', autoRun); $('tMed').hidden = !player.medkits; $('tMedN').textContent = player.medkits; } else $('hint').textContent = hint; lastHint = hint;
     if (toastT > 0) { toastT -= 0.12; if (toastT <= 0) $('toast').style.opacity = 0; }
   }
   requestAnimationFrame(frame);

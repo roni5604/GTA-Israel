@@ -14,4 +14,5 @@ html = ('<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n'
 out = root / "site"; out.mkdir(exist_ok=True)
 (out / "index.html").write_text(html, encoding="utf-8")
 shutil.copy(root / "web" / "world.json", out / "world.json")
-print("site built:", sum(f.stat().st_size for f in out.iterdir()) // 1024, "KB")
+shutil.rmtree(out / "models", ignore_errors=True); shutil.copytree(root / "web" / "models", out / "models")
+print("site built:", sum(f.stat().st_size for f in out.rglob("*") if f.is_file()) // 1024, "KB")

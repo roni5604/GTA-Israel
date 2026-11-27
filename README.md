@@ -1,4 +1,4 @@
-# GTA Israel - Alfei Menashe, Arbel street
+# GTA אלפי מנשה (GTA Alfei Menashe)
 
 A GTA-like sandbox of a real Israeli town, built from OpenStreetMap data. Browser prototype (Three.js) plus the data pipeline and plan for an Unreal Engine 5 version.
 
