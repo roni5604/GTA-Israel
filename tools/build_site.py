@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Build the standalone website into site/ from web/index.html (which is written as an HTML fragment).
+Usage: python tools/build_site.py   then serve site/ with any static host (Vercel uses vercel.json)."""
+import pathlib, shutil
+root = pathlib.Path(__file__).resolve().parent.parent
+src = (root / "web" / "index.html").read_text(encoding="utf-8")
+cut = src.index('<canvas id="game">')
+head, body = src[:cut], src[cut:]
+html = ('<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">\n'
+        '<meta name="theme-color" content="#14171c">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
+        '<style>*{box-sizing:border-box}body{margin:0;font-size:14px}img{max-width:100%}</style>\n'
+        + head + '</head>\n<body>\n' + body + '\n</body>\n</html>\n')
+out = root / "site"; out.mkdir(exist_ok=True)
+(out / "index.html").write_text(html, encoding="utf-8")
+shutil.copy(root / "web" / "world.json", out / "world.json")
+print("site built:", sum(f.stat().st_size for f in out.iterdir()) // 1024, "KB")

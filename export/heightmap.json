@@ -1,0 +1,14 @@
+{
+  "size": 1009,
+  "metres_per_pixel": 2.0,
+  "centre_local_m": [
+    -248.0,
+    8.0
+  ],
+  "unreal": {
+    "scale_xy": 200.0,
+    "scale_z": 100,
+    "note": "height_cm = (value-32768)*100/128; landscape actor location = centre, in cm, Y flipped (UE Y = -north)"
+  },
+  "elevation_at_origin_m_asl": 259.48
+}
