@@ -388,7 +388,8 @@ const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeFac
 (function () {
   const wp = [], wc = [], wu = [], wi = [], pp = [], pc = [], pi = [];
   const walls = [[0.93, 0.90, 0.82], [0.88, 0.83, 0.72], [0.95, 0.94, 0.9], [0.82, 0.78, 0.7], [0.9, 0.86, 0.76], [0.86, 0.87, 0.84]];
-  for (const b of W.buildings) { let x = 0, y = 0; for (const q of b.poly) { x += q[0] / b.poly.length; y += q[1] / b.poly.length; } if (y < -400 && x > 200 && b.area > 180) { b.floors = 4 + (Math.abs(+b.id) % 5); b.height = b.floors * 3 + 0.4; b.roof = 'flat'; b.kind = 'public'; } }
+  for (const b of W.buildings) { let x = 0, y = 0; for (const q of b.poly) { x += q[0] / b.poly.length; y += q[1] / b.poly.length; } let per = 0; for (let k = 0; k < b.poly.length; k++) { const a = b.poly[k], d = b.poly[(k + 1) % b.poly.length]; per += Math.hypot(d[0] - a[0], d[1] - a[1]); } if (2 * b.area / per < 2.4 && b.kind !== 'public') { b.floors = 1; b.height = 3.1; b.roof = 'flat'; b.kind = 'shed'; }
+    if (y < -400 && x > 200 && b.area > 180) { b.floors = 4 + (Math.abs(+b.id) % 5); b.height = b.floors * 3 + 0.4; b.roof = 'flat'; b.kind = 'public'; } }
   W.buildings.forEach((b, bi) => {
     const P = b.poly, n = P.length, c = walls[(Math.abs(+b.id) || bi) % walls.length], z0 = b.ground, z1 = b.ground + b.height, zb = b.ground_min - 0.6;
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, cx = 0, cy = 0, u = 0;
@@ -1655,7 +1656,7 @@ bigC.addEventListener('click', e => {
 addEventListener('resize', () => { if (!$('mapov').hidden) drawBig(); });
 
 // ---------- main loop ----------
-let last = performance.now(), hudT = 0, lastHint = null, fireIc = '';
+let camSnap = false, last = performance.now(), hudT = 0, lastHint = null, fireIc = '';
 const camPos = new THREE.Vector3();
 const INDOOR = new THREE.Color(0x15181d);
 function frame(now) {
@@ -1678,8 +1679,13 @@ function frame(now) {
   aimK = lerp(aimK, started && !c && !player.dead && curW().kind === 'gun' ? 1 : 0, Math.min(1, dt * 8));      // over-the-shoulder camera while a gun is out
   const fx = Math.cos(cam.yaw), fy = Math.sin(cam.yaw), sx = player.x + fy * 0.75 * aimK, sy = player.y - fx * 0.75 * aimK, cd = cam.dist * (1 - 0.45 * aimK), la = 9 * aimK;
   let gx = sx - fx * cd * cp, gy = sy - fy * cd * cp, gz = ty + Math.sin(cam.pitch) * cd * (1 - 0.5 * aimK) + 0.2 * aimK;
+  if (!inside) {            // keep the camera out of buildings: pull it toward the player until the line between them is clear
+    const steps = Math.ceil(cd / 0.4); let t = 1;
+    for (let i = 1; i <= steps; i++) { const k = i / steps; if (inBuilding(sx + (gx - sx) * k, sy + (gy - sy) * k)) { t = Math.max(0.16, (i - 1.5) / steps); break; } }
+    if (t < 1) { gx = sx + (gx - sx) * t; gy = sy + (gy - sy) * t; gz = ty + (gz - ty) * t + 0.95 * (1 - t); camSnap = true; }
+  }
   gz = Math.max(gz, H(gx, gy) + 0.6);
-  camPos.set(gx, gz, -gy); camera.position.lerp(camPos, started ? Math.min(1, dt * 14) : 1); camera.lookAt(sx + fx * la, ty + 0.1 * aimK - Math.tan(cam.pitch) * la * 0.35, -(sy + fy * la));
+  camPos.set(gx, gz, -gy); camera.position.lerp(camPos, started && !camSnap ? Math.min(1, dt * 14) : 1); camSnap = false; camera.lookAt(sx + fx * la, ty + 0.1 * aimK - Math.tan(cam.pitch) * la * 0.35, -(sy + fy * la));
   updateSky(); if (inside) scene.background = INDOOR; renderer.render(scene, camera);
   hudT -= dt;
   if (hudT <= 0) {
