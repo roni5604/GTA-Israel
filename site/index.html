@@ -342,7 +342,7 @@ function geo(pos, col, uv, idx) {
       for (let i = Math.max(0, Math.floor((x0 - T.x0) / CELL)); i <= Math.min(T.nx - 1, Math.ceil((x1 - T.x0) / CELL)); i++)
         if (pointInPoly(T.x0 + i * CELL, T.y0 + j * CELL, a.poly)) kind[j * T.nx + i] = code;
   }
-  const pal = [[0.50, 0.47, 0.30], [0.30, 0.48, 0.22], [0.40, 0.40, 0.41], [0.22, 0.52, 0.27]];
+  const pal = [[0.62, 0.55, 0.37], [0.30, 0.48, 0.22], [0.40, 0.40, 0.41], [0.22, 0.52, 0.27]];
   for (let j = 0; j < T.ny; j++) for (let i = 0; i < T.nx; i++) {
     const k = j * T.nx + i, c = pal[kind[k]], v = 0.9 + 0.2 * rnd();
     pos[k * 3] = T.x0 + i * CELL; pos[k * 3 + 1] = HM[k]; pos[k * 3 + 2] = -(T.y0 + j * CELL);
@@ -411,8 +411,8 @@ function makeFacade(lit) {
 const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeFacade(false), emissiveMap: makeFacade(true), emissive: 0xffffff, emissiveIntensity: 0 });
 (function () {
   const wp = [], wc = [], wu = [], wi = [], pp = [], pc = [], pi = [];
-  const walls = [[0.93, 0.90, 0.82], [0.88, 0.83, 0.72], [0.95, 0.94, 0.9], [0.82, 0.78, 0.7], [0.9, 0.86, 0.76], [0.86, 0.87, 0.84]];
-  for (const b of W.buildings) { let x = 0, y = 0; for (const q of b.poly) { x += q[0] / b.poly.length; y += q[1] / b.poly.length; } let per = 0; for (let k = 0; k < b.poly.length; k++) { const a = b.poly[k], d = b.poly[(k + 1) % b.poly.length]; per += Math.hypot(d[0] - a[0], d[1] - a[1]); } if (2 * b.area / per < 2.4 && b.kind !== 'public') { b.floors = 1; b.height = 3.1; b.roof = 'flat'; b.kind = 'shed'; }
+  const walls = [[0.97, 0.96, 0.93], [0.96, 0.92, 0.82], [0.97, 0.88, 0.8], [0.95, 0.95, 0.95], [0.93, 0.87, 0.74], [0.98, 0.93, 0.87]];      // white, cream and pale peach plaster, as in photos of the town
+  for (const b of W.buildings) { if (b.kind === 'house' && b.roof === 'flat' && Math.abs(+b.id) % 10 < 6) b.roof = 'tile'; let x = 0, y = 0; for (const q of b.poly) { x += q[0] / b.poly.length; y += q[1] / b.poly.length; } let per = 0; for (let k = 0; k < b.poly.length; k++) { const a = b.poly[k], d = b.poly[(k + 1) % b.poly.length]; per += Math.hypot(d[0] - a[0], d[1] - a[1]); } if (2 * b.area / per < 2.4 && b.kind !== 'public') { b.floors = 1; b.height = 3.1; b.roof = 'flat'; b.kind = 'shed'; }
     if (y < -400 && x > 200 && b.area > 180) { b.floors = 4 + (Math.abs(+b.id) % 5); b.height = b.floors * 3 + 0.4; b.roof = 'flat'; b.kind = 'public'; } }
   W.buildings.forEach((b, bi) => {
     const P = b.poly, n = P.length, c = walls[(Math.abs(+b.id) || bi) % walls.length], z0 = b.ground, z1 = b.ground + b.height, zb = b.ground_min - 0.6;
@@ -445,7 +445,7 @@ const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeFac
       const ridge = q => { const t = clamp((q[0] - ox) * ux + (q[1] - oy) * uy, -rh, rh); return [ox + ux * t, oy + uy * t]; };
       for (let i = 0; i < n; i++) {
         const a0 = P[i], d0 = P[(i + 1) % n], a = [cx + (a0[0] - cx) * ov, cy + (a0[1] - cy) * ov], d = [cx + (d0[0] - cx) * ov, cy + (d0[1] - cy) * ov], ra = ridge(a0), rd = ridge(d0), sh = 0.8 + 0.2 * Math.abs((d0[0] - a0[0]) * ux + (d0[1] - a0[1]) * uy) / (Math.hypot(d0[0] - a0[0], d0[1] - a0[1]) || 1);
-        const tri = (p1, z_1, p2, z_2, p3, z_3) => { const q = pp.length / 3; pp.push(p1[0], z_1, -p1[1], p2[0], z_2, -p2[1], p3[0], z_3, -p3[1]); for (let k = 0; k < 3; k++) pc.push(0.72 * v * sh, 0.33 * v * sh, 0.22 * v * sh); pi.push(q, q + 1, q + 2); };
+        const tri = (p1, z_1, p2, z_2, p3, z_3) => { const q = pp.length / 3; pp.push(p1[0], z_1, -p1[1], p2[0], z_2, -p2[1], p3[0], z_3, -p3[1]); for (let k = 0; k < 3; k++) pc.push(0.84 * v * sh, 0.43 * v * sh, 0.27 * v * sh); pi.push(q, q + 1, q + 2); };
         tri(a, z1 - 0.1, d, z1 - 0.1, rd, rz); if (Math.hypot(ra[0] - rd[0], ra[1] - rd[1]) > 0.05) tri(a, z1 - 0.1, rd, rz, ra, rz);
       }
     } else {
@@ -508,7 +508,7 @@ const lampMat = new THREE.MeshBasicMaterial({ color: 0x555555 });
     const p = densify(r.pts, 3);
     for (let k = 4; k < p.length - 1; k += 11) { const a = p[k], b = p[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; spots.push([a[0] - (b[1] - a[1]) / l * (r.width / 2 + 1.2), a[1] + (b[0] - a[0]) / l * (r.width / 2 + 1.2)]); }
   }
-  const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.09, 6, 5), new THREE.MeshLambertMaterial({ color: 0x6d7075 }), spots.length);
+  const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.09, 6, 5), new THREE.MeshLambertMaterial({ color: 0x2f5d4a }), spots.length);
   const bulb = new THREE.InstancedMesh(new THREE.SphereGeometry(0.28, 6, 5), lampMat, spots.length);
   spots.forEach((s, i) => { const h = H(s[0], s[1]); d.scale.setScalar(1); d.rotation.set(0, 0, 0); d.position.set(s[0], h + 3, -s[1]); d.updateMatrix(); pole.setMatrixAt(i, d.matrix); d.position.y = h + 6.1; d.updateMatrix(); bulb.setMatrixAt(i, d.matrix); });
   scene.add(pole, bulb);
@@ -1181,9 +1181,10 @@ for (const L of LANDMARKS) { const sp = textSprite(L[0], '#f3efe6', '#1b3a57', 7
 // ---------- town details: lookout with pergola, flags, hedges, dumpsters, street cats ----------
 const cats = [];
 (function () {
-  const M = c => new THREE.MeshLambertMaterial({ color: c }), stone = M(0xcdbf9f), woodM = M(0x7a5230), metal = M(0x6d7278);
+  const M = c => new THREE.MeshLambertMaterial({ color: c }), stone = M(0xcdbf9f), woodM = M(0x7a5230), metal = M(0x2f5d4a), benchM = M(0x2f6b52);
   const put = (ge, m, x, y, h, ry) => { const k = new THREE.Mesh(ge, m); k.position.set(x, h, -y); if (ry) k.rotation.y = ry; k.castShadow = k.receiveShadow = true; scene.add(k); return k; };
-  function bench(x, y, ang) { const g = new THREE.Group(); g.position.set(x, H(x, y), -y); g.rotation.y = ang; scene.add(g); const a = (w, h, d, px, py, pz, m) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || woodM); k.position.set(px, py, pz); k.castShadow = true; g.add(k); }; for (const z of [-0.14, 0, 0.14]) a(1.8, 0.05, 0.12, 0, 0.47, z); for (const yy of [0.68, 0.84]) a(1.8, 0.12, 0.04, 0, yy, -0.24); for (const sx of [-0.8, 0.8]) { a(0.07, 0.47, 0.42, sx, 0.235, 0, metal); a(0.07, 0.5, 0.05, sx, 0.7, -0.25, metal); } }
+  function bench(x, y, ang) { const g = new THREE.Group(); g.position.set(x, H(x, y), -y); g.rotation.y = ang; scene.add(g); const a = (w, h, d, px, py, pz, m) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || woodM); k.position.set(px, py, pz); k.castShadow = true; g.add(k); }; const woodM = benchM; for (const z of [-0.14, 0, 0.14]) a(1.8, 0.05, 0.12, 0, 0.47, z); for (const yy of [0.68, 0.84]) a(1.8, 0.12, 0.04, 0, yy, -0.24); for (const sx of [-0.8, 0.8]) { a(0.07, 0.47, 0.42, sx, 0.235, 0, metal); a(0.07, 0.5, 0.05, sx, 0.7, -0.25, metal); } }
+
   // the lookout (position and name from OpenStreetMap)
   const LX = -194, LY = 241, lh = H(LX, LY);
   put(new THREE.CylinderGeometry(9, 9.8, 1.4, 30), stone, LX, LY, lh - 0.62); put(new THREE.CylinderGeometry(3.2, 3.2, 0.06, 24), M(0xb5a684), LX, LY, lh + 0.1);
@@ -1197,6 +1198,18 @@ const cats = [];
   for (const a of [2.2, 3.14, 4.1]) bench(LX + Math.cos(a) * 6.6, LY + Math.sin(a) * 6.6, a + Math.PI);
   put(new THREE.CylinderGeometry(0.05, 0.06, 1.3, 8), metal, LX - 7.2, LY + 1.5, lh + 0.7); const tel = put(new THREE.CylinderGeometry(0.09, 0.07, 0.6, 10), M(0x2f6db5), LX - 7.2, LY + 1.5, lh + 1.42); tel.rotation.z = Math.PI / 2 - 0.2;
   const ls = textSprite('מצפה השניים', '#5a3a22', '#f3efe6', 4.2); ls.position.set(PX, lh + 4.3, -LY); scene.add(ls);
+  // details taken from freely licensed photos of the town (see docs/research_images.md): the real lookout has white posts under brown slatted canopies,
+  // green metal benches and lamp posts, a memorial stone and limestone planters; a red-and-white mast stands on the ridge; slopes are stony.
+  const whiteM = M(0xf4f4f0), greenM = M(0x2f6b52), lime = M(0xd9cfb4);
+  for (const bxo of [-2.33, 0, 2.33]) { const cn = put(new THREE.ConeGeometry(2.1, 0.95, 4, 1, true), new THREE.MeshLambertMaterial({ color: 0x7a4a30, side: THREE.DoubleSide, transparent: true, opacity: 0.82 }), PX + bxo, LY, lh + 3.6); cn.rotation.y = Math.PI / 4; }
+  for (const sx of [-PW / 2, 0, PW / 2]) for (const sy of [-PD / 2, PD / 2]) put(new THREE.BoxGeometry(0.24, 2.85, 0.24), whiteM, PX + sx, LY + sy, lh + 1.45);
+  for (const [ax, ay] of [[6, 5], [5.5, -5.5]]) { const x = LX + ax, y = LY + ay, h = H(x, y); put(new THREE.CylinderGeometry(0.07, 0.1, 4.6, 8), greenM, x, y, h + 2.3); put(new THREE.BoxGeometry(0.9, 0.07, 0.07), greenM, x - 0.4, y, h + 4.55); put(new THREE.ConeGeometry(0.34, 0.3, 10), greenM, x - 0.85, y, h + 4.42); put(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff1c9 }), x - 0.85, y, h + 4.25); }
+  put(new THREE.BoxGeometry(0.9, 1.5, 0.5), lime, LX + 7.5, LY + 1.5, lh + 0.8).rotation.z = 0.06; put(new THREE.BoxGeometry(0.5, 0.6, 0.04), M(0x2f5d4a), LX + 7.5, LY + 1.22, lh + 1.05);
+  for (let k = 0; k < 7; k++) { const a = 0.2 + k * 0.17; put(new THREE.BoxGeometry(1.5, 0.6, 0.5), lime, LX + Math.cos(a) * 9.6, LY + Math.sin(a) * 9.6 - 3, lh + 0.3, a + Math.PI / 2); }
+  put(new THREE.CylinderGeometry(0.09, 0.11, 0.8, 8), M(0xb3261e), LX + 4, LY - 7, H(LX + 4, LY - 7) + 0.4); put(new THREE.CylinderGeometry(0.3, 0.3, 0.8, 10), lime, LX + 3, LY + 6.5, H(LX + 3, LY + 6.5) + 0.4);
+  let mi = 0; for (let i = 1; i < HM.length; i++) if (HM[i] > HM[mi]) mi = i; const mxx = clamp(T.x0 + (mi % T.nx) * CELL, XMIN + 20, XMAX - 20), myy = clamp(T.y0 + Math.floor(mi / T.nx) * CELL, YMIN + 20, YMAX - 20);
+  if (!inBuilding(mxx, myy)) for (let k = 0; k < 11; k++) put(new THREE.CylinderGeometry(0.22, 0.22, 5.5, 8), M(k % 2 ? 0xf2f2f2 : 0xc8281e), mxx, myy, H(mxx, myy) + 2.75 + k * 5.5).castShadow = false;
+
   // flags of Israel at public buildings
   const fc = document.createElement('canvas'); fc.width = 330; fc.height = 240; const fx = fc.getContext('2d'); fx.fillStyle = '#fff'; fx.fillRect(0, 0, 330, 240); fx.fillStyle = '#0038b8'; fx.fillRect(0, 26, 330, 32); fx.fillRect(0, 182, 330, 32); fx.strokeStyle = '#0038b8'; fx.lineWidth = 7;
   for (const s of [1, -1]) { fx.beginPath(); for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 * s + k * 2 * Math.PI / 3; fx[k ? 'lineTo' : 'moveTo'](165 + Math.cos(a) * 42, 120 + Math.sin(a) * 42); } fx.closePath(); fx.stroke(); }
@@ -1213,7 +1226,9 @@ const cats = [];
     const open = sides.reduce((a, c) => c.gap < a.gap ? c : a); for (const s of sides) if (s !== open && s.gap > 2.2 && !inBuilding(s.x, s.y)) hedge.push(s);
   }
   const hm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.95, 0.55), new THREE.MeshLambertMaterial({ color: 0xffffff }), hedge.length), col = new THREE.Color();
-  hedge.forEach((s, i) => { d3.position.set(s.x, H(s.x, s.y) + 0.45, -s.y); d3.rotation.set(0, s.ang, 0); d3.scale.set(s.len, 1, 1); d3.updateMatrix(); hm.setMatrixAt(i, d3.matrix); hm.setColorAt(i, col.setHSL(0.3 + rnd() * 0.05, 0.4, 0.2 + rnd() * 0.08)); }); hm.castShadow = hm.receiveShadow = true; scene.add(hm);
+  hedge.forEach((s, i) => { d3.position.set(s.x, H(s.x, s.y) + 0.45, -s.y); d3.rotation.set(0, s.ang, 0); d3.scale.set(s.len, 1, 1); d3.updateMatrix(); hm.setMatrixAt(i, d3.matrix); const hr = rnd(); if (hr < 0.4) col.setRGB(0.76, 0.7, 0.57).multiplyScalar(0.85 + rnd() * 0.2); else if (hr < 0.58) col.setRGB(0.95, 0.94, 0.9); else if (hr < 0.7) col.setHSL(0.89, 0.6, 0.42); else col.setHSL(0.3 + rnd() * 0.05, 0.4, 0.2 + rnd() * 0.08); hm.setColorAt(i, col); }); hm.castShadow = hm.receiveShadow = true; scene.add(hm);
+  const rocks = []; for (let k = 0; k < 2600 && rocks.length < 420; k++) { const x = XMIN + rnd() * (XMAX - XMIN), y = YMIN + rnd() * (YMAX - YMIN); if (!inBuilding(x, y) && roadGap(x, y) > 9) rocks.push([x, y]); }
+  const rk = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.6, 0), M(0xd8d0bb), rocks.length); rocks.forEach((q, i) => { d3.position.set(q[0], H(q[0], q[1]) + 0.1, -q[1]); d3.rotation.set(rnd() * 3, rnd() * 3, 0); d3.scale.set(0.6 + rnd() * 1.6, 0.4 + rnd() * 0.7, 0.6 + rnd() * 1.4); d3.updateMatrix(); rk.setMatrixAt(i, d3.matrix); }); rk.castShadow = true; scene.add(rk);
   // green dumpsters on the kerb, and the street cats that live around them
   const bins = []; for (const r of W.roads) { if (r.kind !== 'residential') continue; const p = densify(r.pts, 3); for (let k = 9 + ((rnd() * 10) | 0); k < p.length - 3; k += 24 + ((rnd() * 10) | 0)) { const a = p[k], b = p[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = a[0] + (b[1] - a[1]) / l * (r.width / 2 + 0.9), y = a[1] - (b[0] - a[0]) / l * (r.width / 2 + 0.9); if (!inBuilding(x, y)) bins.push([x, y, Math.atan2(b[1] - a[1], b[0] - a[0])]); } }
   const bm = new THREE.InstancedMesh(new THREE.BoxGeometry(1.5, 1.1, 0.95), M(0x2c6b3a), bins.length), lid = new THREE.InstancedMesh(new THREE.BoxGeometry(1.56, 0.1, 1), M(0x1f4d2a), bins.length);
