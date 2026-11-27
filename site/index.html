@@ -126,7 +126,28 @@ svg{vertical-align:middle;flex:none}
 #knob{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.6);display:block}
 #rotate{display:none;position:fixed;inset:0;z-index:50;background:var(--asphalt);align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:20px;font-weight:700;text-align:center;padding:24px}
 #rotate svg{font-size:76px;color:var(--sun)}
-@media (orientation:portrait){body.touch #rotate{display:flex}}
+body.rot{position:fixed;top:0;left:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%);overflow:hidden}
+body:not(.started) .hud,body:not(.started) #touch{visibility:hidden}
+.pnav{display:flex;gap:14px;justify-content:center;align-items:center;font-size:14px}
+body.touch #start{align-items:center;overflow:hidden;padding-block:10px}
+body.touch #keys,body.touch #card p{display:none}
+body.touch #card{gap:10px;max-width:520px}
+body.touch #card h1{font-size:clamp(30px,7vw,46px)}
+body.touch #go{padding:12px 20px}
+body.touch .ov{padding-block:8px;overflow:hidden}
+body.touch .box{gap:8px;max-width:none}
+body.touch .box h2{font-size:20px}
+body.touch .box header span{font-size:15px}
+body.touch .rg{grid-template-columns:repeat(3,1fr);gap:8px}
+body.touch .rg section{padding:8px 10px}
+body.touch .rg h3{font-size:14px;margin-bottom:3px}
+body.touch .rg ul{font-size:12px;line-height:1.45;padding-right:14px}
+body.touch #shoplist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+body.touch .row{padding:6px 10px;gap:6px}
+body.touch .row b{font-size:14px}
+body.touch .row span{font-size:11px}
+body.touch #mapbar{padding-block:5px;font-size:12px}
+body.touch #mapbar b{display:none}
 body.touch #clock{top:calc(8px + env(safe-area-inset-top,0px));padding:4px 9px}
 body.touch #clock b{font-size:17px}
 body.touch #pop,body.touch #bPeople,body.touch #btns span{display:none}
@@ -285,7 +306,10 @@ const sun = new THREE.DirectionalLight(0xfff1d6, 1.15); scene.add(sun, sun.targe
 sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 10, far: 700 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+let ROT = false;            // phone held upright: the whole page is turned 90 degrees so the game is always landscape
+const rd = (dx, dy) => ROT ? [dy, -dx] : [dx, dy];
+function resize() { ROT = TOUCH && innerHeight > innerWidth; const w = ROT ? innerHeight : innerWidth, h = ROT ? innerWidth : innerHeight; document.body.classList.toggle('rot', ROT); document.body.style.width = ROT ? w + 'px' : ''; document.body.style.height = ROT ? h + 'px' : ''; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('orientationchange', () => setTimeout(resize, 250));
 addEventListener('resize', resize); resize();
 
 // ---------- helpers ----------
@@ -622,7 +646,7 @@ function animBox(g, speed, dt, st) {
 // 'high': Quaternius Universal Base Characters + Universal Animation Library (CC0): realistic bodies, 43 motion clips.
 // 'lite': Kenney Mini Characters (CC0): 12 small low-poly people, much lighter for phones.
 const MODEL_NAMES = ['male-a', 'male-b', 'male-c', 'male-d', 'male-e', 'male-f', 'female-a', 'female-b', 'female-c', 'female-d', 'female-e', 'female-f'];
-let QUALITY = TOUCH ? 'lite' : 'high'; try { QUALITY = localStorage.getItem('am_chars') || QUALITY; } catch (_) {}
+let QUALITY = 'high'; try { QUALITY = localStorage.getItem('am_chars') || QUALITY; } catch (_) {}
 const CLIPSETS = {
   k: { idle: 'idle', walk: 'walk', jog: 'walk', sprint: 'sprint', crouch: 'crouch', crouchWalk: 'crouch', air: 'jump', die: 'die', aim: 'holding-right', aimLong: 'holding-both', shoot: 'holding-right-shoot', shootLong: 'holding-both-shoot', guard: 'holding-both', roll: 'sprint',
     jabR: 'attack-melee-right', jabL: 'attack-melee-left', hook: 'attack-melee-left', upper: 'attack-melee-right', kick: 'attack-kick-right', push: 'interact-left', swing: 'attack-melee-right', stab: 'attack-melee-right', walkRate: 1.7, jogRate: 1.7, sprintRate: 6.5 },
@@ -819,7 +843,7 @@ for (const b of W.buildings) if (b.kind === 'public') spots.push({ x: b.c[0], y:
 for (const s of spots) s.node = nearestNode(WALK, s.x, s.y);
 const FIRST = ['נועה', 'איתי', 'יעל', 'עומר', 'תמר', 'דניאל', 'שירה', 'יונתן', 'מיכל', 'אורי', 'רוני', 'גיל', 'הדס', 'עידו', 'ליאת', 'אסף', 'מאיה', 'ניר', 'טל', 'אלון', 'עדי', 'שחר', 'ליאור', 'נדב', 'קרן', 'אביב', 'דנה', 'יובל'], LAST = ['ברק', 'שחר', 'גולן', 'אורן', 'נחום', 'פלד', 'רגב', 'שגיא', 'דרור', 'אלמוג', 'כרמי', 'צור', 'שדה', 'נוי', 'גפן', 'סלע'];
 const npcs = [];
-const NPC_COUNT = TOUCH ? 110 : 220, NPC_GUNS = ['pistol', 'pistol', 'pistol', 'revolver', 'smg', 'shotgun'];
+const NPC_COUNT = TOUCH ? 80 : 220, NPC_GUNS = ['pistol', 'pistol', 'pistol', 'revolver', 'smg', 'shotgun'];
 const rollMoney = type => Math.round(type === 'armed' ? 150 + rnd() * 550 : 20 + rnd() * 260);
 for (let i = 0; i < NPC_COUNT; i++) {
   const r = rnd(), type = r < 0.6 ? 'civil' : r < 0.84 ? 'fighter' : 'armed', wp = type === 'armed' ? WBY[NPC_GUNS[(rnd() * NPC_GUNS.length) | 0]] : null;
@@ -916,8 +940,16 @@ const wpBeam = beam(0xff3df0); wpBeam.visible = false;
 const tgtMark = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.38, 8), new THREE.MeshBasicMaterial({ color: 0xff3b30 })); tgtMark.rotation.x = Math.PI; tgtMark.visible = false; scene.add(tgtMark);
 
 // ---------- overlays ----------
+function pager(box, per, key) {
+  if (!TOUCH) return; const kids = Array.from(box.children), n = Math.ceil(kids.length / per); let nav = box.nextElementSibling;
+  if (!nav || !nav.classList.contains('pnav')) { nav = document.createElement('div'); nav.className = 'pnav'; box.after(nav); }
+  let pg = Math.min(pager.state[key] || 0, Math.max(0, n - 1));
+  const show = () => { kids.forEach((k, i) => { k.hidden = Math.floor(i / per) !== pg; }); nav.innerHTML = n > 1 ? '<button data-d="-1">הקודם</button><span>' + (pg + 1) + ' / ' + n + '</span><button data-d="1">הבא</button>' : ''; pager.state[key] = pg; };
+  nav.onclick = e => { const b = e.target.closest('button'); if (b) { pg = clamp(pg + +b.dataset.d, 0, n - 1); show(); } }; show();
+}
+pager.state = {};
 const OV = ['rules', 'shop', 'mapov'];
-const paused = () => OV.some(id => !$(id).hidden) || (TOUCH && innerHeight > innerWidth);
+const paused = () => OV.some(id => !$(id).hidden);
 function openOv(id) { for (const o of OV) $(o).hidden = o !== id; try { document.exitPointerLock(); } catch (_) {} for (const k in keys) keys[k] = false; fireHeld = false; if (id === 'shop') renderShop(); if (id === 'mapov') drawBig(); }
 function closeOv() { for (const o of OV) $(o).hidden = true; }
 const toggleOv = id => { $(id).hidden ? openOv(id) : closeOv(); };
@@ -1373,7 +1405,7 @@ function renderShop() {
   if (!curShop) return; let h = '';
   for (const x of shopItems(curShop.type)) h += '<div class="row"><div><b>' + x.name + '</b><span>' + x.desc + '</span></div><div class="buy">' +
     (x.owned ? '<em>יש לך</em>' : '<button id="it-' + x.id + '" data-it="' + x.id + '"' + (x.blocked || player.money < x.price ? ' disabled' : '') + '>' + (x.price ? 'קנה ב-' + x.price + ' ₪' : 'התחל') + '</button>') + '</div></div>';
-  $('shoplist').innerHTML = h; $('shoptitle').textContent = curShop.name; $('shopmoney').textContent = 'יש לך ' + player.money + ' ₪';
+  $('shoplist').innerHTML = h; pager($('shoplist'), 6, 'shop:' + curShop.type); $('shoptitle').textContent = curShop.name; $('shopmoney').textContent = 'יש לך ' + player.money + ' ₪';
 }
 $('shoplist').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled || !curShop) return;
@@ -1424,12 +1456,13 @@ canvas.addEventListener('wheel', e => { if (started && !paused()) cycleWeapon(e.
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 let touch = null;
 canvas.addEventListener('touchstart', e => { e.preventDefault(); touch = e.targetTouches[0]; }, { passive: false });
-canvas.addEventListener('touchmove', e => { e.preventDefault(); const t = e.targetTouches[0]; if (touch && t) { cam.yaw -= (t.clientX - touch.clientX) * 0.006; cam.pitch = clamp(cam.pitch + (t.clientY - touch.clientY) * 0.005, -0.15, 1.25); cam.free = 2.5; } touch = t; }, { passive: false });
+canvas.addEventListener('touchmove', e => { e.preventDefault(); const t = e.targetTouches[0]; if (touch && t) { const q = rd(t.clientX - touch.clientX, t.clientY - touch.clientY); cam.yaw -= q[0] * 0.006; cam.pitch = clamp(cam.pitch + q[1] * 0.005, -0.15, 1.25); cam.free = 2.5; } touch = t; }, { passive: false });
 const click = (id, fn) => $(id).addEventListener('click', e => { fn(); e.currentTarget.blur(); });
 click('bMap', () => { if (started) toggleOv('mapov'); }); click('bRules', () => toggleOv('rules')); click('rulesBtn', () => openOv('rules')); click('bPeople', () => setPeople(!showPeople));
 click('bFull', () => { try { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (_) {} });
 click('rulesClose', closeOv); click('shopClose', closeOv); click('mapClose', closeOv);
 click('resetBtn', resetGame);
+pager(document.querySelector('#rules .rg'), 3, 'rules');
 $('qBtn').textContent = 'דמויות: ' + (HIGH ? 'איכות גבוהה' : 'גרסה קלה') + ' (החלף)';
 click('qBtn', () => { try { localStorage.setItem('am_chars', HIGH ? 'lite' : 'high'); } catch (_) {} location.reload(); });
 $('wpSel').innerHTML = '<option value="">בחר יעד</option><option value="home">ארבל 27</option>' + SHOPS.map((s, i) => '<option value="' + i + '">' + s.name + ' (' + (streetAt(s.x, s.y) || 'ללא רחוב') + ')</option>').join('');
@@ -1567,7 +1600,7 @@ function updateNPC(n, dt) {
     }
   }
   if (!n.g.visible) return;
-  const far = pd > 230; n.g.userData.b.visible = !far;
+  const far = pd > (TOUCH ? 110 : 230); n.g.userData.b.visible = !far;
   n.g.position.set(n.x, H(n.x, n.y) + 0.14 + n.zoff, -n.y); n.g.rotation.y = n.heading;
   if (!far) animHuman(n.g, sp, dt, { act: n.act, aim: n.state === 'shoot', guard: n.state === 'fight', flinch: n.flinch });
 }
@@ -1592,8 +1625,8 @@ $('slots').addEventListener('pointerdown', e => { const t = e.target.closest('[d
 if (TOUCH) {
   $('touch').hidden = false; document.body.classList.add('touch');
   const zone = $('joyzone'), joy = $('joy'), knob = $('knob'), R = 64; let jid = null, bx = 0, by = 0, pendRun = false;
-  const jmove = e => { let dx = (e.clientX - bx) / (R * 0.8), dy = (e.clientY - by) / (R * 0.8); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joyX = Math.abs(dx) < 0.1 ? 0 : dx; joyY = Math.abs(dy) < 0.1 ? 0 : dy; knob.style.transform = 'translate(' + dx * R * 0.62 + 'px,' + dy * R * 0.62 + 'px)'; joy.classList.toggle('run', Math.min(1, l) > 0.93); if (l > 2.1 && dy < -0.8 && !player.stance) pendRun = true; else if (l < 1.6) pendRun = false; };
-  zone.addEventListener('pointerdown', e => { if (jid !== null) return; e.preventDefault(); autoRun = false; jid = e.pointerId; try { zone.setPointerCapture(jid); } catch (_) {} const r = zone.getBoundingClientRect(); bx = e.clientX; by = e.clientY; joy.style.left = (bx - r.left) + 'px'; joy.style.top = (by - r.top) + 'px'; joy.classList.add('on'); jmove(e); });
+  const jmove = e => { let [dx, dy] = rd((e.clientX - bx) / (R * 0.8), (e.clientY - by) / (R * 0.8)); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joyX = Math.abs(dx) < 0.1 ? 0 : dx; joyY = Math.abs(dy) < 0.1 ? 0 : dy; knob.style.transform = 'translate(' + dx * R * 0.62 + 'px,' + dy * R * 0.62 + 'px)'; joy.classList.toggle('run', Math.min(1, l) > 0.93); if (l > 2.1 && dy < -0.8 && !player.stance) pendRun = true; else if (l < 1.6) pendRun = false; };
+  zone.addEventListener('pointerdown', e => { if (jid !== null) return; e.preventDefault(); autoRun = false; jid = e.pointerId; try { zone.setPointerCapture(jid); } catch (_) {} const r = zone.getBoundingClientRect(); bx = e.clientX; by = e.clientY; joy.style.left = (ROT ? by - r.top : bx - r.left) + 'px'; joy.style.top = (ROT ? r.right - bx : by - r.top) + 'px'; joy.classList.add('on'); jmove(e); });
   zone.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); });
   const jend = e => { if (e.pointerId !== jid) return; if (pendRun) { autoRun = true; pendRun = false; toast('ריצה נעולה'); } jid = null; joyX = joyY = 0; knob.style.transform = ''; joy.classList.remove('on', 'run'); joy.style.left = ''; joy.style.top = ''; };
   zone.addEventListener('pointerup', jend); zone.addEventListener('pointercancel', jend);
@@ -1601,7 +1634,7 @@ if (TOUCH) {
   for (const b of document.querySelectorAll('#touch button')) {
     const k = b.dataset.k; let lx = 0, ly = 0, pid = null;
     b.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; lx = e.clientX; ly = e.clientY; try { b.setPointerCapture(pid); } catch (_) {} b.classList.add('down'); if (!started || paused()) return; if (k === 'fire') { fireHeld = true; fire(); } else if (k === 'jump') keys.Space = true; else ACT[k](); });
-    b.addEventListener('pointermove', e => { if (e.pointerId !== pid || k !== 'fire') return; cam.yaw -= (e.clientX - lx) * 0.006; cam.pitch = clamp(cam.pitch + (e.clientY - ly) * 0.005, -0.15, 1.25); cam.free = 2.5; lx = e.clientX; ly = e.clientY; });      // keep aiming while the fire button is held
+    b.addEventListener('pointermove', e => { if (e.pointerId !== pid || k !== 'fire') return; const q = rd(e.clientX - lx, e.clientY - ly); cam.yaw -= q[0] * 0.006; cam.pitch = clamp(cam.pitch + q[1] * 0.005, -0.15, 1.25); cam.free = 2.5; lx = e.clientX; ly = e.clientY; });      // keep aiming while the fire button is held
     const up = e => { if (e.pointerId !== pid) return; pid = null; b.classList.remove('down'); if (k === 'fire') fireHeld = false; else if (k === 'jump') keys.Space = false; };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault());
   }
@@ -1649,7 +1682,7 @@ function drawBig() {
   bigS = Math.min(w / WW, h / WH) * 0.98; drawWorld(bx, w, h, bigS, WCX, WCY, true);
 }
 bigC.addEventListener('click', e => {
-  const r = bigC.getBoundingClientRect(), x = WCX + ((e.clientX - r.left) / r.width * bigC.width - bigC.width / 2) / bigS, y = WCY - ((e.clientY - r.top) / r.height * bigC.height - bigC.height / 2) / bigS;
+  const r = bigC.getBoundingClientRect(), fx = ROT ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width, fy = ROT ? (r.right - e.clientX) / r.width : (e.clientY - r.top) / r.height, x = WCX + (fx * bigC.width - bigC.width / 2) / bigS, y = WCY - (fy * bigC.height - bigC.height / 2) / bigS;
   if (x < XMIN || x > XMAX || y < YMIN || y > YMAX) return;
   const sh = SHOPS.find(q => Math.hypot(x - q.x, y - q.y) < 22); if (sh) setWaypoint(sh.x, sh.y, sh.name); else setWaypoint(x, y); drawBig();
 });
@@ -1714,9 +1747,9 @@ function frame(now) {
 loadGame(); applyLook(); setPeople(showPeople); setHeld();
 window.__game = { renderer, WALK, findPath, nearestNode, spots, player, cars, npcs, W, H, SHOPS, LANDMARKS, pickups, enterShop, get inside() { return inside; }, cops, lockOn, startJob, get aimTgt() { return aimTgt; }, get job() { return job; }, WEAPONS, keys, cam, fire, move, use, hurt, hitPlayer, openOv, closeOv, setWaypoint, selectWeapon,
   get hour() { return hour; }, set hour(v) { hour = v; }, get wanted() { return wanted; }, set wanted(v) { wanted = v; }, get route() { return route; }, get waypoint() { return waypoint; },
-  start() { started = true; $('start').hidden = true; } };
+  start() { started = true; document.body.classList.add('started'); $('start').hidden = true; } };
 $('go').disabled = false; $('go').textContent = 'התחל לשחק';
-$('go').addEventListener('click', () => { started = true; $('start').hidden = true; canvas.focus(); toast('שלו רודן, ארבל 27. הרכב שלך חונה לידך. H לחוקים, M למפה.'); });
+$('go').addEventListener('click', () => { started = true; document.body.classList.add('started'); $('start').hidden = true; canvas.focus(); toast('שלו רודן, ארבל 27. הרכב שלך חונה לידך. H לחוקים, M למפה.'); });
 requestAnimationFrame(frame);
 })().catch(e => { document.getElementById('go').textContent = 'שגיאה בטעינה: ' + e.message; console.error(e); });
 </script>
