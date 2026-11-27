@@ -640,6 +640,11 @@ function outfitGeo(M, shirt, pants, long, shorts, shoe, stripe) {
   const lin = h => new THREE.Color(Math.max(h, 0x0d0d0d)).convertSRGBToLinear(), S = lin(shirt), P = lin(pants), F = lin(shoe), C = [null, S, S, long ? S : null, P, shorts ? null : P, F], col = new Float32Array(M.region.length * 3);
   for (let i = 0; i < M.region.length; i++) { const c = C[M.region[i]]; if (c) { col[i * 3] = Math.max(c.r, 0.025); col[i * 3 + 1] = Math.max(c.g, 0.025); col[i * 3 + 2] = Math.max(c.b, 0.025); } }
   if (stripe != null) { const T = lin(stripe), pa = src.attributes.position.array; for (let i = 0; i < M.region.length; i++) if ((M.region[i] === 4 || M.region[i] === 5) && Math.abs(pa[i * 3]) > 0.168 && pa[i * 3 + 1] < 0.93) { col[i * 3] = T.r; col[i * 3 + 1] = T.g; col[i * 3 + 2] = T.b; } }
+  if (stripe != null) { const T = lin(stripe), pa = src.attributes.position.array;      // an original sportswear mark (not a real brand): a white double chevron on the chest and a band on each sleeve
+    for (let i = 0; i < M.region.length; i++) { const x = pa[i * 3], y = pa[i * 3 + 1], z = pa[i * 3 + 2], r = M.region[i];
+      const chest = r === 1 && z > 0.07 && x > 0.03 && x < 0.13 && y > 1.26 && y < 1.38 && (Math.abs((y - 1.32) - (0.1 - x) * 0.55) < 0.018 || Math.abs((y - 1.32) + (0.1 - x) * 0.55 + 0.03) < 0.018);
+      const sleeve = (r === 2 || r === 3) && Math.abs(Math.abs(x) - 0.42) < 0.05 && z < 0.04;
+      if (chest || sleeve) { col[i * 3] = T.r; col[i * 3 + 1] = T.g; col[i * 3 + 2] = T.b; } } }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
 }
 // ---------- hair and hats (the base bodies are bald): built from simple shapes on the head bone ----------
