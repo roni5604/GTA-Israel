@@ -44,6 +44,12 @@ kbd{font-family:var(--display);font-weight:700;background:var(--ink);color:var(-
 #btns button:focus-visible,.ov button:focus-visible,.ghost:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 #btns button[aria-pressed="false"]{opacity:.55}
 #status{bottom:calc(14px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:170px;display:flex;flex-direction:column;gap:6px}
+#money{transition:transform .2s;display:inline-block}
+#money.pop{transform:scale(1.3)}
+#hitm{top:50%;left:50%;width:30px;height:30px;margin:-15px 0 0 -15px;opacity:0;transition:opacity .08s}
+#hitm::before,#hitm::after{content:"";position:absolute;left:13px;top:0;width:4px;height:30px;background:#fff;border-radius:2px;transform:rotate(45deg);box-shadow:0 0 3px #000}
+#hitm::after{transform:rotate(-45deg)}
+#hitm.kill::before,#hitm.kill::after{background:var(--alert)}
 #pname{font-size:12px;color:var(--dim);letter-spacing:.04em}
 body.touch #pname{display:none}
 #money{font-size:20px;font-weight:700;color:var(--sun)}
@@ -203,12 +209,13 @@ body.touch #btns{left:calc(98px + var(--xl,0px))}
 <div class="hud" id="status"><div id="pname">שלו רודן</div><div id="money">1500 ₪</div><div id="wname">אגרופים</div><div class="bar" title="חיים"><i id="hp"></i></div><div class="bar ar" title="מגן"><i id="ar"></i></div></div>
 <div class="hud" id="slots"></div>
 <div class="hud" id="cross" hidden></div>
+<div class="hud" id="hitm"></div>
 <div class="hud" id="tgt" hidden><span id="tgtName"></span><div class="bar"><i id="tgtHp"></i></div></div>
 <div id="hurt"></div>
 <div id="touch" hidden><div id="joyzone"><div id="joy"><i id="knob"></i></div></div>
   <button id="tFire" data-k="fire" aria-label="ירי או אגרוף"></button><button id="tJump" data-k="jump" aria-label="קפיצה"><i data-ic="jump"></i></button>
   <button id="tKick" data-k="kick" aria-label="בעיטה"><i data-ic="kick"></i></button><button id="tHook" data-k="hook" aria-label="אגרוף כבד"><i data-ic="heavy"></i></button>
-  <button id="tCrouch" data-k="crouch" aria-label="התכופפות"><i data-ic="crouch"></i></button><button id="tProne" data-k="prone" aria-label="שכיבה"><i data-ic="prone"></i></button><button id="tRun" data-k="run" aria-label="נעילת ריצה"><i data-ic="run"></i></button>
+  <button id="tCrouch" data-k="crouch" aria-label="התכופפות"><i data-ic="crouch"></i></button><button id="tProne" data-k="prone" aria-label="שכיבה"><i data-ic="prone"></i></button><button id="tRun" data-k="run" aria-label="נעילת ריצה"><i data-ic="padlock"></i></button>
   <button id="tRoll" data-k="roll" aria-label="גלגול"><i data-ic="roll"></i></button><button id="tLock" data-k="lock" aria-label="נעילה על מטרה"><i data-ic="lock"></i></button><button id="tMed" data-k="med" aria-label="ערכת עזרה ראשונה" hidden><i data-ic="med"></i><b id="tMedN"></b></button>
 </div>
 <div id="rotate"><i data-ic="rot"></i><b>סובב את הטלפון לרוחב כדי לשחק</b></div>
@@ -217,11 +224,11 @@ body.touch #btns{left:calc(98px + var(--xl,0px))}
   <header><h2>חוקי המשחק</h2><button id="qBtn"></button><button id="resetBtn">התחל מחדש מאפס</button><button id="rulesClose" class="pri">סגור <kbd>Esc</kbd></button></header>
   <div class="rg">
     <section><h3>מה עושים כאן</h3><ul><li>אין משימות. מסתובבים באלפי מנשה ועושים מה שרוצים.</li><li>מתחילים ליד ארבל 27 עם 1500 ₪, אגרופים ואקדח עם 24 כדורים.</li><li>כל התושבים בדויים. שמות העסקים והמקומות אמיתיים, ומיקומם מקורב.</li></ul></section>
-    <section><h3>תנועה ורכבים</h3><ul><li><kbd>W A S D</kbd> הליכה או נהיגה, <kbd>Shift</kbd> ריצה, <kbd>Space</kbd> קפיצה או בלם יד.</li><li><kbd>C</kbd> התכופפות, <kbd>Z</kbd> שכיבה, <kbd>J</kbd> גלגול שמתחמק מיריות, <kbd>N</kbd> נעילת ריצה. כפוף או שוכב קשה יותר לפגוע בך והירי שלך מדויק יותר, אבל אתה איטי. קפיצה מחזירה לעמידה.</li><li>בטלפון: דחיפת הג׳ויסטיק עד הסוף היא ריצה, ומשיכה רחוק למעלה ושחרור נועלים ריצה.</li><li><kbd>E</kbd> ליד רכב: כניסה, פריצה לרכב חונה או גניבת רכב נוסע.</li><li>עכבר מסובב את המצלמה. לחיצה ראשונה נועלת את העכבר.</li></ul></section>
+    <section><h3>תנועה ורכבים</h3><ul><li><kbd>W A S D</kbd> הליכה או נהיגה, <kbd>Shift</kbd> ריצה, <kbd>Space</kbd> קפיצה או בלם יד.</li><li><kbd>C</kbd> התכופפות, <kbd>Z</kbd> שכיבה, <kbd>J</kbd> גלגול שמתחמק מיריות, <kbd>N</kbd> נעילת ריצה. כפוף או שוכב קשה יותר לפגוע בך והירי שלך מדויק יותר, אבל אתה איטי. קפיצה מחזירה לעמידה.</li><li>בטלפון: דחיפת הג׳ויסטיק עד הסוף היא ריצה. כפתור המנעול נועל ריצה קדימה, והג׳ויסטיק רק מכוון.</li><li><kbd>E</kbd> ליד רכב: כניסה, פריצה לרכב חונה או גניבת רכב נוסע.</li><li>עכבר מסובב את המצלמה. לחיצה ראשונה נועלת את העכבר.</li></ul></section>
     <section><h3>מכות</h3><ul><li><kbd>F</kbd> אגרוף מהיר. שלושה ברצף נותנים קומבו חזק.</li><li><kbd>V</kbd> אגרוף כבד: איטי ומזיק מאוד.</li><li><kbd>G</kbd> בעיטה שמעיפה אחורה.</li><li><kbd>B</kbd> הדיפה של כל מי שמולך.</li><li>אלה וסכין פועלים בלחיצת עכבר או <kbd>X</kbd>.</li></ul></section>
     <section><h3>נשק</h3><ul><li>כשבוחרים נשק חם המצלמה עוברת מעל הכתף. מכוונים את העיגול לכיוון האדם: כשהעיגול נהיה אדום ומופיע חץ מעל הראש, הירייה תפגע בו.</li><li>לחיצת עכבר או <kbd>X</kbd> יורה. <kbd>R</kbd> או לחצן ימני נועלים על המטרה הקרובה, ולחיצה נוספת עוברת לבאה.</li><li><kbd>1</kbd> עד <kbd>9</kbd> בוחרים נשק, <kbd>Q</kbd> או גלגלת עוברים לבא.</li><li>תת-מקלע ורובה סער יורים ברצף כשמחזיקים.</li><li>קירות עוצרים כדורים. אפשר לירות גם מתוך רכב.</li></ul></section>
     <section><h3>התושבים</h3><ul><li>רובם אזרחים שבורחים ממכות ומיריות.</li><li>חלק לוחמים: רחבים יותר, מחזירים מכות ורודפים אחריך.</li><li>חלק חמושים: מחזיקים נשק ביד ויורים בחזרה.</li><li>מי שנפגע קשה מפסיק להילחם ובורח.</li></ul></section>
-    <section><h3>שלל</h3><ul><li>פצועים מדממים, צולעים ובורחים לאט. מי שנדרס לאט נופל וקם, ומי שנדרס מהר עף.</li><li>ליד גופה לוחצים <kbd>E</kbd> ולוקחים את הכסף.</li><li>נשק של חמוש שמת מרחף ליד הגופה עם הילה. עוברים דרכו כדי לאסוף.</li><li>ברחבי הישוב מרחפים חפצים עם הילה: נשקים (זהוב), כסף (ירוק), ערכות עזרה (אדום) ואפודים (כחול). הם חוזרים אחרי כמה דקות.</li><li>גופה נעלמת אחרי כשתי דקות וחצי.</li></ul></section>
+    <section><h3>שלל</h3><ul><li>פצועים מדממים, צולעים ובורחים לאט. מי שנדרס לאט נופל וקם, ומי שנדרס מהר עף.</li><li>עוברים על גופה ולוקחים את הכסף אוטומטית.</li><li>נשק של חמוש שמת מרחף ליד הגופה עם הילה. עוברים דרכו כדי לאסוף.</li><li>ברחבי הישוב מרחפים חפצים עם הילה: נשקים (זהוב), כסף (ירוק), ערכות עזרה (אדום) ואפודים (כחול). הם חוזרים אחרי כמה דקות.</li><li>גופה נעלמת אחרי כשתי דקות וחצי.</li></ul></section>
     <section><h3>חנויות</h3><ul><li>כל חנות היא בניין עם חלון ראווה, סוכך ושלט על החזית, ובמפה ריבוע בצבע שלה. עומדים מול הדלת. ליד חנות לוחצים <kbd>E</kbd> ונכנסים פנימה. קונים ליד הקופה, ויוצאים בשטיח הירוק.</li><li>חנות נשק (אדום): נשקים, תחמושת ואפוד מגן.</li><li>פיצה וקפה (חום-אדום): אוכל שמוסיף חיים, קפה לריצה מהירה ועבודת משלוח.</li><li>מכולת (ירוק): אוכל שמוסיף חיים, משקה אנרגיה, ערכות עזרה ראשונה ועבודת משלוח.</li><li>מרפאה (תכלת): טיפול מלא וערכות. <kbd>K</kbd> משתמש בערכה.</li><li>חנות בגדים (סגול): חולצה, מכנסיים וכובע. החלפת בגדים מוחקת כוכבים.</li><li>מוסך (כתום): הבאת הרכב שלך, שדרוג מנוע, שריון וצבע.</li></ul></section>
     <section><h3>כסף ועבודה</h3><ul><li>במכולת לוקחים משלוח: מגיעים ליעד לפני שהזמן נגמר ומקבלים תשלום לפי המרחק.</li><li>כסף לוקחים גם מגופות.</li><li>הכסף, הנשקים, הבגדים ושדרוגי הרכב נשמרים בדפדפן הזה.</li></ul></section>
     <section><h3>חיים ומוות</h3><ul><li>הפס הירוק הוא חיים, הכחול הוא אפוד מגן.</li><li>החיים מתמלאים לאט אחרי 10 שניות בלי פגיעה.</li><li>אם מתים: חוזרים לארבל 27, מאבדים את כל הנשקים וחצי מהכסף, ומקבלים אקדח עם 12 כדורים.</li></ul></section>
@@ -288,6 +295,7 @@ const ICONS = {
   crouch: '<circle cx="12" cy="5.5" r="2.6"/><path d="M8 9.5h7.5v5.5l3.5 2-1.2 2-5.3-3v-2.5h-1.5V17l-3 4.5-2-1.2 2.5-4z"/>',
   prone: '<circle cx="4.8" cy="12.5" r="2.4"/><path d="M8 11.5h12a2.2 2.2 0 0 1 0 4.4H8zM2 18h20v1.6H2z"/>',
   run: '<circle cx="14.5" cy="4.3" r="2.3"/><path d="M10.5 8 15 9l2 3 3.2 1-.6 2.1-4.2-1.2-1.3-1.9-1.4 3 3 2.2V22h-2.2v-3.8l-3.6-2.1L8 20.5H4.2l.8-2h1.8l2-4.8 1-3-2 .9V14H5.6V9.9z"/>',
+  padlock: '<path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-8A1.5 1.5 0 0 1 5.5 10zm2 0h6V7a3 3 0 0 0-6 0zm3 3.2a1.6 1.6 0 0 0-.8 3v1.6h1.6v-1.6a1.6 1.6 0 0 0-.8-3z"/>',
   roll: '<path d="M12 3a9 9 0 1 1-8.5 12h2.2A7 7 0 1 0 12 5v3L7 4.5 12 1z"/><circle cx="12" cy="12" r="2.6"/>',
   rot: '<path d="M7 2h10a2 2 0 0 1 2 2v9h-2V5H7v14h4v2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 13 4 3-4 3v-2h-2v-2h2z"/>'
 };
@@ -983,6 +991,12 @@ function selectWeapon(id) { if (!player.owned[id] || player.dead) return; player
 function cycleWeapon(dir) { const own = WEAPONS.filter(w => player.owned[w.id]), i = own.findIndex(w => w.id === player.cur); selectWeapon(own[(i + dir + own.length) % own.length].id); }
 
 // ---------- sound and tracers ----------
+let hapEl = null, shake = 0, hitT = 0;
+function haptic(p) {            // Android: Vibration API. iPhone: toggling a hidden switch control gives a light tap on recent iOS.
+  try { if (navigator.vibrate) { navigator.vibrate(p); return; } if (!TOUCH) return;
+    if (!hapEl) { hapEl = document.createElement('label'); hapEl.style.cssText = 'position:fixed;left:-99px;top:-99px;opacity:0'; hapEl.innerHTML = '<input type="checkbox" switch>'; document.body.appendChild(hapEl); } hapEl.click(); } catch (_) {}
+}
+function pulseMoney() { const m = $('money'); m.classList.add('pop'); setTimeout(() => m.classList.remove('pop'), 260); }
 let AC = null;
 function sfx(kind) {
   try {
@@ -1014,7 +1028,7 @@ function alarm(x, y, r, gun) {
 }
 function killNpc(n) { n.state = 'dead'; n.timer = 150; n.fall = 0; if (!n.vz && !n.zoff) pool(n.x, n.y); n.loot = { money: n.money, w: null, ammo: 0 }; if (n.wp) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; wanted = Math.min(5, wanted + (n.police ? 2 : 1)); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
 function hurt(n, dmg, kx, ky) {
-  if (!alive(n)) return; n.hp -= dmg; n.flinch = 1; bleed(n.x, n.y, H(n.x, n.y) + 1.2, dmg > 60 ? 9 : 5);
+  if (!alive(n)) return; n.hp -= dmg; n.flinch = 1; hitT = n.hp <= 0 ? 0.4 : 0.16; $('hitm').classList.toggle('kill', n.hp <= 0); bleed(n.x, n.y, H(n.x, n.y) + 1.2, dmg > 60 ? 9 : 5);
   if (kx || ky) { n.x += kx; n.y += ky; collide(n, 0.4); }
   if (n.hp <= 0) { const l = Math.hypot(kx, ky) || 1, pw = clamp(dmg / 22, 1.5, 7); fling(n, kx / l * pw, ky / l * pw, 1.2 + pw * 0.35); killNpc(n); } else if (n.state !== 'stun') provoke(n);
 }
@@ -1046,7 +1060,7 @@ function physNpc(n, dt) {
   if (n.state === 'dead' || n.state === 'stun') n.g.position.set(n.x, H(n.x, n.y) + 0.14 + n.zoff, -n.y);
 }
 function runOver(n, c, cx, cy) {            // slow hit: knocked down and gets up. Fast hit: thrown over the car.
-  const sp = Math.abs(c.v), sg = Math.sign(c.v), side = (rnd() - 0.5) * 3, fast = sp >= 6; n.hitCd = 0.7; n.flinch = 1; sfx('hit'); bleed(n.x, n.y, H(n.x, n.y) + 1, fast ? 10 : 5);
+  const sp = Math.abs(c.v), sg = Math.sign(c.v), side = (rnd() - 0.5) * 3, fast = sp >= 6; n.hitCd = 0.7; n.flinch = 1; haptic(40); shake = Math.max(shake, 0.25); sfx('hit'); bleed(n.x, n.y, H(n.x, n.y) + 1, fast ? 10 : 5);
   n.hp -= fast ? 40 + sp * 8 : 15 + sp * 3; const k = fast ? 0.9 : 0.6;
   fling(n, cx * sg * sp * k - cy * side * (fast ? 1 : 0.3), cy * sg * sp * k + cx * side * (fast ? 1 : 0.3), fast ? 3.5 + sp * 0.25 : 2.5);
   if (n.hp <= 0) { killNpc(n); toast(n.name + ' נדרס ומת'); } else { stunNpc(n, fast ? 4 : 2.5); toast(n.name + ' נדרס ונפצע'); }
@@ -1065,7 +1079,7 @@ function strike(range, dmg, knock, arc, all) {
   if (b) player.heading = Math.atan2(b.y - player.y, b.x - player.x);
   const fx = Math.cos(player.heading), fy = Math.sin(player.heading); let hit = false;
   for (const n of npcs) { if (!alive(n)) continue; const dx = n.x - player.x, dy = n.y - player.y, d = Math.hypot(dx, dy); if (d < range && (dx * fx + dy * fy) / (d || 1) > arc) { hurt(n, dmg, fx * knock, fy * knock); hit = true; if (!all) break; } }
-  if (hit) { sfx('hit'); alarm(player.x, player.y, 22, false); wanted = Math.min(5, wanted + 0.25); }
+  if (hit) { haptic(18); sfx('hit'); alarm(player.x, player.y, 22, false); wanted = Math.min(5, wanted + 0.25); }
   return hit;
 }
 const TYPE_HE = { civil: 'אזרח', fighter: 'לוחם', armed: 'חמוש' };
@@ -1096,6 +1110,8 @@ function fire() {
   if (!started || player.dead || player.jack || player.cool > 0 || paused()) return; const w = curW();
   if (w.kind === 'melee') { if (player.car) return; if (w.id === 'fist') return move('jab'); player.cool = w.rate; startAct(player, w.act, w.rate * 0.9); strike(w.range, w.dmg, w.knock, 0.3, false); return; }
   if (!(player.ammo[w.id] > 0)) { toast('אין תחמושת ל' + w.name + '. קונים בחנות הנשק.'); player.cool = 0.5; return; }
+  if (TOUCH && !aimTgt) { let b = null, bd = 30; for (const n of npcs) if (alive(n) && (n.state === 'fight' || n.state === 'shoot')) { const d = Math.hypot(n.x - player.x, n.y - player.y); if (d < bd && clearLine(player.x, player.y, n.x, n.y)) { bd = d; b = n; } } if (b) { cam.yaw = Math.atan2(b.y - player.y, b.x - player.x); cam.free = 2; aimTgt = b; } }      // on phones the fire button turns to whoever is attacking you
+  haptic(w.auto ? 6 : 14); shake = Math.max(shake, w.dmg * (w.pellets || 1) > 70 ? 0.2 : 0.05);
   player.ammo[w.id]--; player.cool = w.rate; player.aimT = 0.9; const base = aimTgt && alive(aimTgt) ? Math.atan2(aimTgt.y - player.y, aimTgt.x - player.x) : cam.yaw; if (!player.car) player.heading = base; sfx('shot');
   const ox = player.x, oy = player.y, oz = player.z + (player.car ? 0.5 : 1.4);
   for (let p = 0; p < (w.pellets || 1); p++) {
@@ -1108,13 +1124,13 @@ function fire() {
   alarm(player.x, player.y, 60, true); wanted = Math.min(5, wanted + 0.12); renderSlots();
 }
 function hitPlayer(dmg, kx, ky) {
-  if (player.dead) return; if (player.car) dmg *= player.car.armored ? 0.15 : 0.5;
+  if (player.dead) return; dmg *= 0.75; haptic([25, 30, 25]); shake = Math.max(shake, 0.22); if (player.car) dmg *= player.car.armored ? 0.15 : 0.5;
   const a = Math.min(player.armor, dmg * 0.7); player.armor -= a; player.hp -= dmg - a; player.sinceHit = 0; hurtFlash = 1; player.flinch = 1;
   if (!player.car && (kx || ky)) { player.x += kx; player.y += ky; collide(player, 0.45); }
   if (player.hp <= 0) die();
 }
 function die() {
-  player.hp = 0; player.dead = 4; fireHeld = false; player.jack = null; bleed(player.x, player.y, player.z + 1.1, 10); pool(player.x, player.y);
+  player.hp = 0; player.dead = 4; fireHeld = false; haptic(250); player.jack = null; bleed(player.x, player.y, player.z + 1.1, 10); pool(player.x, player.y);
   if (player.car) { player.car.v = 0; player.car = null; player.g.visible = true; player.z = H(player.x, player.y) + 0.14; }
   player.g.position.set(player.x, player.z + 0.02, -player.y); player.stance = 0; player.g.rotation.z = player.g.userData.model ? 0 : Math.PI / 2; $('deadmsg').hidden = false;
 }
@@ -1127,7 +1143,7 @@ function respawn() {
 function loot(n) {
   const L = n.loot; n.loot = null; player.money += L.money; let msg = 'לקחת ' + L.money + ' ₪';
   if (L.w) { if (!player.owned[L.w.id]) { player.owned[L.w.id] = true; msg += ', ' + L.w.name; } player.ammo[L.w.id] = (player.ammo[L.w.id] || 0) + L.ammo; msg += ' ו-' + L.ammo + ' כדורים ל' + L.w.name; }
-  toast(msg); renderSlots(); saveGame();
+  toast(msg); renderSlots(); saveGame(); haptic([8, 25, 8]); pulseMoney();
 }
 function useCar() {
   if (player.car) {
@@ -1293,7 +1309,7 @@ function takePickup(p) {
   else if (p.kind === 'medkit') { player.medkits++; toast('אספת ערכת עזרה ראשונה. K כדי להשתמש.'); }
   else if (p.kind === 'armor') { player.armor = 100; toast('אספת אפוד מגן'); }
   else { const w = WBY[d.id], had = player.owned[w.id]; player.owned[w.id] = true; if (d.ammo) player.ammo[w.id] = (player.ammo[w.id] || 0) + d.ammo; toast((had ? 'אספת ' : 'נשק חדש: ') + w.name + (d.ammo ? ' עם ' + d.ammo + ' כדורים' : '')); if (!had) player.cur = w.id; setHeld(); }
-  sfx('hit'); saveGame();
+  sfx('hit'); saveGame(); haptic([8, 25, 8]); if (p.kind === 'cash') pulseMoney();
 }
 function updatePickups(dt) {
   for (let i = pickups.length - 1; i >= 0; i--) {
@@ -1388,7 +1404,7 @@ function startJob() {
   job = { reward: Math.round(60 + d * 0.5), t: Math.round(50 + d / 2.5) }; toast('משלוח: הגע ליעד תוך ' + job.t + ' שניות וקבל ' + job.reward + ' ₪');
 }
 function setStance(v) { if (player.dead || player.car) return; player.stance = player.stance === v ? 0 : v; if (player.stance) autoRun = false; }
-function toggleRun() { autoRun = !autoRun; if (autoRun) player.stance = 0; toast(autoRun ? 'ריצה נעולה. משיכה אחורה או לחיצה נוספת מבטלת.' : 'נעילת הריצה בוטלה'); }
+function toggleRun() { autoRun = !autoRun; if (autoRun) player.stance = 0; toast(autoRun ? 'ריצה נעולה. לחיצה נוספת על המנעול או משיכה אחורה מבטלת.' : 'נעילת הריצה בוטלה'); haptic(autoRun ? [10, 30, 10] : 8); }
 function roll() { if (!started || player.car || player.dead || player.cool > 0 || paused()) return; player.stance = 0; player.cool = 0.85; player.aimT = 0; startAct(player, 'roll', 0.8); }
 function useMedkit() { if (player.dead || !player.medkits) return; if (player.hp >= 100) { toast('החיים מלאים'); return; } player.medkits--; player.hp = Math.min(100, player.hp + 60); toast('השתמשת בערכת עזרה ראשונה. נשארו ' + player.medkits); }
 
@@ -1442,7 +1458,7 @@ function renderShop() {
 $('shoplist').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled || !curShop) return;
   const x = shopItems(curShop.type).find(i => i.id === b.dataset.it); if (!x || x.owned || x.blocked || player.money < x.price) return;
-  player.money -= x.price; x.act(); setHeld(); saveGame(); if (!$('shop').hidden) renderShop();
+  player.money -= x.price; x.act(); haptic(12); pulseMoney(); setHeld(); saveGame(); if (!$('shop').hidden) renderShop();
 });
 
 // ---------- navigation ----------
@@ -1517,7 +1533,7 @@ function updatePlayer(dt) {
   if (player.car) return updateDriving(player.car, dt);
   let f = joyX || joyY ? -joyY : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = joyX || joyY ? joyX : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   const w = curW(), shift = !player.stance && (autoRun || keys.ShiftLeft || keys.ShiftRight || Math.hypot(joyX, joyY) > 0.93), aiming = w.kind === 'gun' && (player.aimT > 0 || (!!aimTgt && !shift)); let sp = 0;
-  if (autoRun) { if (f < -0.3) autoRun = false; else if (!f && !s) f = 1; }
+  if (autoRun) { if (f < -0.3) autoRun = false; else f = 1; }      // locked run keeps going forward; the stick only steers, pulling back unlocks
   if (player.act.k === 'roll' && player.act.t > 0) { sp = 7; player.x += Math.cos(player.heading) * sp * dt; player.y += Math.sin(player.heading) * sp * dt; }
   else if (f || s) {
     const a = cam.yaw + Math.atan2(-s, f); sp = player.stance === 2 ? 0.9 : player.stance === 1 ? 1.9 : aiming ? 3 : shift ? (player.boostT > 0 ? 9.6 : 7.2) : 3.6; if (player.act.t > 0) sp *= 0.5;
@@ -1657,15 +1673,15 @@ $('slots').addEventListener('pointerdown', e => { const t = e.target.closest('[d
 if (TOUCH) {
   $('touch').hidden = false; document.body.classList.add('touch');
   const zone = $('joyzone'), joy = $('joy'), knob = $('knob'), R = 64; let jid = null, bx = 0, by = 0, pendRun = false;
-  const jmove = e => { let [dx, dy] = rd((e.clientX - bx) / (R * 0.8), (e.clientY - by) / (R * 0.8)); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joyX = Math.abs(dx) < 0.1 ? 0 : dx; joyY = Math.abs(dy) < 0.1 ? 0 : dy; knob.style.transform = 'translate(' + dx * R * 0.62 + 'px,' + dy * R * 0.62 + 'px)'; joy.classList.toggle('run', Math.min(1, l) > 0.93); if (l > 2.1 && dy < -0.8 && !player.stance) pendRun = true; else if (l < 1.6) pendRun = false; };
-  zone.addEventListener('pointerdown', e => { if (jid !== null) return; e.preventDefault(); autoRun = false; jid = e.pointerId; try { zone.setPointerCapture(jid); } catch (_) {} const r = zone.getBoundingClientRect(); bx = e.clientX; by = e.clientY; joy.style.left = (ROT ? by - r.top : bx - r.left) + 'px'; joy.style.top = (ROT ? r.right - bx : by - r.top) + 'px'; joy.classList.add('on'); jmove(e); });
+  const jmove = e => { let [dx, dy] = rd((e.clientX - bx) / (R * 0.8), (e.clientY - by) / (R * 0.8)); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joyX = Math.abs(dx) < 0.1 ? 0 : dx; joyY = Math.abs(dy) < 0.1 ? 0 : dy; knob.style.transform = 'translate(' + dx * R * 0.62 + 'px,' + dy * R * 0.62 + 'px)'; joy.classList.toggle('run', Math.min(1, l) > 0.93); };
+  zone.addEventListener('pointerdown', e => { if (jid !== null) return; e.preventDefault(); jid = e.pointerId; try { zone.setPointerCapture(jid); } catch (_) {} const r = zone.getBoundingClientRect(); bx = e.clientX; by = e.clientY; joy.style.left = (ROT ? by - r.top : bx - r.left) + 'px'; joy.style.top = (ROT ? r.right - bx : by - r.top) + 'px'; joy.classList.add('on'); jmove(e); });
   zone.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); });
-  const jend = e => { if (e.pointerId !== jid) return; if (pendRun) { autoRun = true; pendRun = false; toast('ריצה נעולה'); } jid = null; joyX = joyY = 0; knob.style.transform = ''; joy.classList.remove('on', 'run'); joy.style.left = ''; joy.style.top = ''; };
+  const jend = e => { if (e.pointerId !== jid) return; jid = null; joyX = joyY = 0; knob.style.transform = ''; joy.classList.remove('on', 'run'); joy.style.left = ''; joy.style.top = ''; };
   zone.addEventListener('pointerup', jend); zone.addEventListener('pointercancel', jend);
   const ACT = { roll, crouch: () => { if (player.dead || player.car) return; player.stance = (player.stance + 1) % 3; if (player.stance) autoRun = false; }, prone: () => setStance(2), run: toggleRun, jab: () => move('jab'), kick: () => move('kick'), hook: () => move('hook'), lock: lockOn, med: useMedkit };
   for (const b of document.querySelectorAll('#touch button')) {
     const k = b.dataset.k; let lx = 0, ly = 0, pid = null;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; lx = e.clientX; ly = e.clientY; try { b.setPointerCapture(pid); } catch (_) {} b.classList.add('down'); if (!started || paused()) return; if (k === 'fire') { fireHeld = true; fire(); } else if (k === 'jump') keys.Space = true; else ACT[k](); });
+    b.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; lx = e.clientX; ly = e.clientY; try { b.setPointerCapture(pid); } catch (_) {} b.classList.add('down'); haptic(8); if (!started || paused()) return; if (k === 'fire') { fireHeld = true; fire(); } else if (k === 'jump') keys.Space = true; else ACT[k](); });
     b.addEventListener('pointermove', e => { if (e.pointerId !== pid || k !== 'fire') return; const q = rd(e.clientX - lx, e.clientY - ly); cam.yaw -= q[0] * 0.006; cam.pitch = clamp(cam.pitch + q[1] * 0.005, -0.15, 1.25); cam.free = 2.5; lx = e.clientX; ly = e.clientY; });      // keep aiming while the fire button is held
     const up = e => { if (e.pointerId !== pid) return; pid = null; b.classList.remove('down'); if (k === 'fire') fireHeld = false; else if (k === 'jump') keys.Space = false; };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault());
@@ -1730,6 +1746,7 @@ function frame(now) {
     hour += dt / 60; if (hour >= 24) { hour -= 24; day++; }
     aimTgt = findTarget(); if (aimTgt) { tgtMark.position.set(aimTgt.x, H(aimTgt.x, aimTgt.y) + 2.25 * aimTgt.g.scale.y, -aimTgt.y); tgtMark.rotation.y += dt * 4; } tgtMark.visible = !!aimTgt;
     if (job) { job.t -= dt; if (job.t <= 0) { toast('הזמן נגמר, המשלוח נכשל'); clearWaypoint(); } }
+    if (!player.car && !player.dead) for (const n of npcs) if (n.state === 'dead' && n.loot && !n.zoff && Math.hypot(n.x - player.x, n.y - player.y) < 1.7) { loot(n); break; }
     updatePolice(dt); updatePickups(dt); updateFx(dt); updateCats(dt); for (const g of signs) { const a = now / 500 + g.ph; g.sp.position.y = g.y0 + Math.sin(a) * 0.3; const k = 1 + Math.sin(a * 2) * 0.05; g.sp.scale.set(8 * k, 2 * k, 1); const sd = Math.hypot(g.s.x - player.x, g.s.y - player.y); g.s.beam.visible = sd < 30; g.s.beam.material.opacity = (0.28 + Math.sin(a * 1.5) * 0.12) * clamp((30 - sd) / 12, 0, 1); g.sp.visible = sd < 120; } if (waypoint) wpBeam.visible = Math.hypot(waypoint.x - player.x, waypoint.y - player.y) < 60; saveT -= dt; if (saveT <= 0) { saveT = 10; saveGame(); }
     if ((fireHeld || keys.KeyX) && (curW().auto || (TOUCH && fireHeld))) fire();
     updatePlayer(dt); updateTraffic(dt); for (const n of npcs) updateNPC(n, dt); updateRoute(dt);
@@ -1750,7 +1767,8 @@ function frame(now) {
     if (t < 1) { gx = sx + (gx - sx) * t; gy = sy + (gy - sy) * t; gz = ty + (gz - ty) * t + 0.95 * (1 - t); camSnap = true; }
   }
   gz = Math.max(gz, H(gx, gy) + 0.6);
-  camPos.set(gx, gz, -gy); camera.position.lerp(camPos, started && !camSnap ? Math.min(1, dt * 14) : 1); camSnap = false; camera.lookAt(sx + fx * la, ty + 0.1 * aimK - Math.tan(cam.pitch) * la * 0.35, -(sy + fy * la));
+  camPos.set(gx, gz, -gy); if (shake > 0) { camPos.x += (Math.random() - 0.5) * shake; camPos.y += (Math.random() - 0.5) * shake; camPos.z += (Math.random() - 0.5) * shake; shake = Math.max(0, shake - dt * 1.3); }
+  if (hitT > 0) hitT -= dt; $('hitm').style.opacity = hitT > 0 ? 1 : 0; camera.position.lerp(camPos, started && !camSnap ? Math.min(1, dt * 14) : 1); camSnap = false; camera.lookAt(sx + fx * la, ty + 0.1 * aimK - Math.tan(cam.pitch) * la * 0.35, -(sy + fy * la));
   updateSky(); if (inside) scene.background = INDOOR; renderer.render(scene, camera);
   hudT -= dt;
   if (hudT <= 0) {
@@ -1781,7 +1799,9 @@ window.__game = { renderer, WALK, findPath, nearestNode, spots, player, cars, np
   get hour() { return hour; }, set hour(v) { hour = v; }, get wanted() { return wanted; }, set wanted(v) { wanted = v; }, get route() { return route; }, get waypoint() { return waypoint; },
   start() { started = true; document.body.classList.add('started'); $('start').hidden = true; } };
 $('go').disabled = false; $('go').textContent = 'התחל לשחק';
-$('go').addEventListener('click', () => { started = true; document.body.classList.add('started'); $('start').hidden = true; canvas.focus(); toast('שלו רודן, ארבל 27. הרכב שלך חונה לידך. H לחוקים, M למפה.'); });
+$('go').addEventListener('click', () => { started = true; document.body.classList.add('started'); $('start').hidden = true; canvas.focus(); toast('שלו רודן, ארבל 27. הרכב שלך חונה לידך.'); haptic(15);
+  let seen = false; try { seen = localStorage.getItem('am_tips') === '1'; localStorage.setItem('am_tips', '1'); } catch (_) {}
+  if (!seen) (TOUCH ? ['גרור על המסך כדי להסתכל מסביב', 'הכפתור הגדול נותן אגרוף, ועם נשק הוא יורה', 'המנעול נועל ריצה. לחיצה על המפה הקטנה פותחת מפה מלאה'] : ['לחיצה על המסך נועלת את העכבר. H לחוקים, M למפה', 'F אגרוף, G בעיטה, 4 שולף אקדח', 'E ליד רכב נכנס אליו. מרחפים זהובים הם נשקים']).forEach((t, i) => setTimeout(() => { if (!paused()) toast(t); }, 5000 + i * 6000)); });
 requestAnimationFrame(frame);
 })().catch(e => { document.getElementById('go').textContent = 'שגיאה בטעינה: ' + e.message; console.error(e); });
 </script>
