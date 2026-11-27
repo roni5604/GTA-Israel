@@ -3,6 +3,8 @@
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14171c">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>html{background:#14171c}</style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>*{box-sizing:border-box}body{margin:0;font-size:14px}img{max-width:100%}</style>
@@ -172,6 +174,33 @@ body.touch #speed b{font-size:22px}
 body.touch #toast{top:calc(52px + env(safe-area-inset-top,0px));font-size:13px;max-width:56%}
 body.touch #cross{pointer-events:none}
 @media (max-width:520px){#map{width:120px;height:120px}#sign b{font-size:17px}#hint{font-size:13px}#status{min-width:130px}}
+body.touch,body.touch *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body.touch{--xr:env(safe-area-inset-right,0px);--xl:env(safe-area-inset-left,0px)}
+body.rot{--xr:26px;--xl:6px}
+#tHook,#tProne,#tRoll{display:none!important}
+#touch button{background:radial-gradient(circle at 35% 30%,rgba(74,82,94,.74),rgba(16,20,26,.64));border:1.5px solid rgba(255,255,255,.55);box-shadow:0 3px 10px rgba(0,0,0,.35);font-size:28px}
+#touch button.down{background:rgba(255,193,69,.95)}
+#touch button.act{background:rgba(79,210,122,.9)}
+#tFire{width:92px;height:92px;right:calc(26px + var(--xr,0px));bottom:26px;font-size:46px;border-width:2.5px}
+#tFire.gun{background:radial-gradient(circle at 35% 30%,rgba(235,80,60,.88),rgba(150,25,18,.82));border-color:#ffd0cb}
+#tJump{width:60px;height:60px;right:calc(22px + var(--xr,0px));bottom:134px}
+#tKick{width:60px;height:60px;right:calc(134px + var(--xr,0px));bottom:20px}
+#tCrouch{width:56px;height:56px;right:calc(128px + var(--xr,0px));bottom:96px}
+#tLock{width:52px;height:52px;right:calc(92px + var(--xr,0px));bottom:166px}
+#tRun{left:calc(20px + var(--xl,0px));bottom:200px}
+#tMed{left:auto;margin-left:0;right:calc(208px + var(--xr,0px));bottom:26px}
+body.touch #status{top:8px;bottom:auto;width:200px;padding:5px 10px;gap:3px 8px}
+body.touch #wname{display:none}
+body.touch #status .bar{height:6px}
+body.touch #money{grid-column:1/3;text-align:center}
+body.touch #map{right:calc(12px + var(--xr,0px));width:104px;height:104px}
+body.touch #sign{top:8px;right:calc(126px + var(--xr,0px))}
+body.touch #speed{top:58px}
+body.touch #toast{top:100px;max-width:46%}
+body.touch #hint{top:auto;bottom:62px}
+body.touch #slots{max-width:34%}
+body.touch #clock{left:calc(12px + var(--xl,0px))}
+body.touch #btns{left:calc(98px + var(--xl,0px))}
 </style>
 </head>
 <body>
@@ -1645,7 +1674,7 @@ if (TOUCH) {
   zone.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); });
   const jend = e => { if (e.pointerId !== jid) return; if (pendRun) { autoRun = true; pendRun = false; toast('ריצה נעולה'); } jid = null; joyX = joyY = 0; knob.style.transform = ''; joy.classList.remove('on', 'run'); joy.style.left = ''; joy.style.top = ''; };
   zone.addEventListener('pointerup', jend); zone.addEventListener('pointercancel', jend);
-  const ACT = { roll, crouch: () => setStance(1), prone: () => setStance(2), run: toggleRun, jab: () => move('jab'), kick: () => move('kick'), hook: () => move('hook'), lock: lockOn, med: useMedkit };
+  const ACT = { roll, crouch: () => { if (player.dead || player.car) return; player.stance = (player.stance + 1) % 3; if (player.stance) autoRun = false; }, prone: () => setStance(2), run: toggleRun, jab: () => move('jab'), kick: () => move('kick'), hook: () => move('hook'), lock: lockOn, med: useMedkit };
   for (const b of document.querySelectorAll('#touch button')) {
     const k = b.dataset.k; let lx = 0, ly = 0, pid = null;
     b.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; lx = e.clientX; ly = e.clientY; try { b.setPointerCapture(pid); } catch (_) {} b.classList.add('down'); if (!started || paused()) return; if (k === 'fire') { fireHeld = true; fire(); } else if (k === 'jump') keys.Space = true; else ACT[k](); });
@@ -1704,7 +1733,7 @@ bigC.addEventListener('click', e => {
 addEventListener('resize', () => { if (!$('mapov').hidden) drawBig(); });
 
 // ---------- main loop ----------
-let camSnap = false, last = performance.now(), hudT = 0, lastHint = null, fireIc = '';
+let stIc = -1, camSnap = false, last = performance.now(), hudT = 0, lastHint = null, fireIc = '';
 const camPos = new THREE.Vector3();
 const INDOOR = new THREE.Color(0x15181d);
 function frame(now) {
@@ -1754,7 +1783,7 @@ function frame(now) {
       if (!hint) for (const o of cars) if (Math.hypot(o.x - player.x, o.y - player.y) < 3.6) { hint = o.ai ? 'E לגנוב את הרכב' : o === myCar ? 'E להיכנס לרכב שלך' : 'E לפרוץ לרכב'; break; }
     }
     if (started && c && Math.abs(c.v) < 4) hint = 'E לצאת מהרכב';
-    $('hint').hidden = !hint; if (TOUCH) { if (hint !== lastHint) $('hint').innerHTML = svg(ICONS.use) + '<span>' + hint.replace(/^E /, '') + '</span>'; const ic = w.id; if (ic !== fireIc) { fireIc = ic; $('tFire').innerHTML = svg(ICONS[ic]); $('tFire').classList.toggle('gun', w.kind === 'gun'); } $('tCrouch').classList.toggle('act', player.stance === 1); $('tProne').classList.toggle('act', player.stance === 2); $('tRun').classList.toggle('act', autoRun); $('tMed').hidden = !player.medkits; $('tMedN').textContent = player.medkits; } else $('hint').textContent = hint; lastHint = hint;
+    $('hint').hidden = !hint; if (TOUCH) { if (hint !== lastHint) $('hint').innerHTML = svg(ICONS.use) + '<span>' + hint.replace(/^E /, '') + '</span>'; const ic = w.id; if (ic !== fireIc) { fireIc = ic; $('tFire').innerHTML = svg(ICONS[ic]); $('tFire').classList.toggle('gun', w.kind === 'gun'); } $('tCrouch').classList.toggle('act', player.stance > 0); if (stIc !== player.stance) { stIc = player.stance; $('tCrouch').innerHTML = svg(ICONS[stIc === 1 ? 'prone' : stIc === 2 ? 'jump' : 'crouch']); } $('tRun').classList.toggle('act', autoRun); $('tMed').hidden = !player.medkits; $('tMedN').textContent = player.medkits; } else $('hint').textContent = hint; lastHint = hint;
     if (toastT > 0) { toastT -= 0.12; if (toastT <= 0) $('toast').style.opacity = 0; }
   }
   requestAnimationFrame(frame);

@@ -8,7 +8,7 @@ cut = src.index('<canvas id="game">')
 head, body = src[:cut], src[cut:]
 html = ('<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">\n'
-        '<meta name="theme-color" content="#14171c">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
+        '<meta name="theme-color" content="#14171c">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<style>html{background:#14171c}</style>\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
         '<style>*{box-sizing:border-box}body{margin:0;font-size:14px}img{max-width:100%}</style>\n'
         + head + '</head>\n<body>\n' + body + '\n</body>\n</html>\n')
 out = root / "site"; out.mkdir(exist_ok=True)
