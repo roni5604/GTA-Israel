@@ -266,6 +266,20 @@ body.touch #hint{bottom:78px}
 #touch button.down{transform:scale(.9)}
 #tCrouch.act,#tProne.act{background:rgba(255,193,69,.95)!important;color:var(--asphalt)}
 body.touch #btns{left:calc(98px + var(--xl,0px))}
+/* start screen: centred column, logo on top, one clear action */
+#start{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#3a1550 0%,#160d33 55%,#0a0820 100%)!important;overflow:hidden}
+#start::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px);pointer-events:none}
+#card,body.touch #card{position:relative;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center;gap:min(14px,3vmin)!important;max-width:min(560px,92%)!important;width:100%;text-align:center}
+#logo,body.touch #logo{max-height:min(230px,44vmin)!important;max-width:100%;border-radius:18px;box-shadow:0 0 0 2px rgba(255,255,255,.08),0 18px 50px rgba(0,0,0,.6),0 0 60px rgba(255,90,160,.25);animation:logoIn .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes logoIn{from{opacity:0;transform:scale(.85) translateY(10px)}}
+#go,body.touch #go{flex:none!important;width:min(360px,100%);font-size:clamp(18px,5vmin,24px)!important;padding:min(16px,3.6vmin) 20px!important;border-radius:999px!important;background:linear-gradient(180deg,#ffd76a,#ffb21f);color:#1a1205;box-shadow:0 6px 0 #b8770a,0 10px 30px rgba(255,178,31,.45);letter-spacing:.02em}
+#go:not(:disabled){animation:goPulse 1.8s ease-in-out infinite}
+@keyframes goPulse{50%{box-shadow:0 6px 0 #b8770a,0 10px 42px rgba(255,178,31,.75)}}
+#go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8770a}
+#rulesBtn,body.touch #rulesBtn{flex:none!important;background:none!important;border:0!important;color:#d9cfee;font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:2px 8px!important}
+#credit,body.touch #credit{flex:none!important;font-size:10px!important;opacity:.55;max-width:520px;line-height:1.4}
+#card p,#keys{display:none}
+#go{order:2}#rulesBtn{order:3}#credit{order:4}
 </style>
 <canvas id="game"></canvas>
 <div class="hud" id="sign"><b id="street">אלפי מנשה</b><span id="hood">אלפי מנשה</span></div>
