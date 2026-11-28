@@ -1437,6 +1437,13 @@ function use() {
 
 // ---------- real landmarks (names and positions from OpenStreetMap) ----------
 const LANDMARKS = [['מרכז ספורט אלפי מנשה', -43, 100], ['בריכת השחייה', -18, 59], ['בי"ס צופה השרון', -225, 30], ['בית הכנסת המרכזי', -359, -66], ['ספריה ציבורית', -46, -17], ['בניין המועצה', -80, -40], ['מתנ"ס אלפי מנשה', -87, 200], ['בית כנסת ארזי הלבנון', -147, 222], ['חטיבת ביניים חצ"ב', -60, 182], ['מצפה השניים', -194, 252], ['סניף דואר', -96, -36], ['גן ציבורי', -200, -96]];
+function textPlane(text, bg, fg, w) {            // a flat sign fixed to a wall (sprites turn with the camera and overlap each other)
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, 1024, 256); x.strokeStyle = fg; x.lineWidth = 10; x.strokeRect(10, 10, 1004, 236); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
+  let fs = 150; do { fs -= 6; x.font = '900 ' + fs + 'px Rubik, Arial, sans-serif'; } while (x.measureText(text).width > 900 && fs > 40);
+  x.fillText(text, 512, 136); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: t })); scene.add(m); return m;
+}
 function textSprite(text, bg, fg, w) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
   x.fillStyle = bg; x.fillRect(0, 0, 512, 128); x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(4, 4, 504, 120); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -1594,10 +1601,11 @@ function buildRoom(s, i) {
   const ox = 5000 + i * 80, oy = 5000, big = s.type === 'kiosk' && s.name !== 'מכולת', Wd = big ? 20 : 14, Dp = big ? 14 : 10, Ht = 3.6, L = ROOM_LOOK[s.type], rects = [];
   const M = c => new THREE.MeshLambertMaterial({ color: c }), put = (ge, m, x, y, h, ry) => { const k = new THREE.Mesh(ge, m); k.position.set(x, h, -y); if (ry) k.rotation.y = ry; k.receiveShadow = true; scene.add(k); return k; };
   const fl = new THREE.PlaneGeometry(Wd, Dp); fl.rotateX(-Math.PI / 2); put(fl, M(L[0]), ox, oy, 0.01);
-  const wm = M(L[1]); put(new THREE.PlaneGeometry(Wd, Ht), wm, ox, oy + Dp / 2, Ht / 2); put(new THREE.PlaneGeometry(Wd, Ht), wm, ox, oy - Dp / 2, Ht / 2, Math.PI);
+  const wm = M(L[1]); wm.side = THREE.DoubleSide; put(new THREE.PlaneGeometry(Wd, Ht), wm, ox, oy + Dp / 2, Ht / 2); put(new THREE.PlaneGeometry(Wd, Ht), wm, ox, oy - Dp / 2, Ht / 2, Math.PI);
   put(new THREE.PlaneGeometry(Dp, Ht), wm, ox + Wd / 2, oy, Ht / 2, -Math.PI / 2); put(new THREE.PlaneGeometry(Dp, Ht), wm, ox - Wd / 2, oy, Ht / 2, Math.PI / 2);
   const stripe = put(new THREE.PlaneGeometry(Wd, 0.5), M(SHOP_TYPES[s.type].col), ox, oy + Dp / 2 - 0.02, 1.2); stripe.material.emissive = new THREE.Color(SHOP_TYPES[s.type].col); stripe.material.emissiveIntensity = 0.3;
-  const sign = textSprite(s.name, s.css, '#ffffff', 6); sign.position.set(ox, 2.9, -(oy + Dp / 2 - 0.3)); scene.add(sign);
+  const sign = textPlane(s.name, s.css, '#ffffff', Math.min(6, Wd - 6)); sign.position.set(ox - 1.5, 2.55, -(oy + Dp / 2 - 0.03));
+  const ceil = new THREE.PlaneGeometry(Wd, Dp); ceil.rotateX(Math.PI / 2); put(ceil, M(0xf4f2ec), ox, oy, Ht);
   const solid = (x, y, w, d, h, c) => { put(new THREE.BoxGeometry(w, h, d), M(c), x, y, h / 2).castShadow = true; rects.push([x - w / 2, y - d / 2, x + w / 2, y + d / 2]); };
   const cx = ox + Wd / 2 - 3, cy = oy + Dp / 2 - 2.6; solid(cx, cy, 3.2, 0.8, 1.05, 0x6b5a45); put(new THREE.BoxGeometry(0.5, 0.35, 0.4), M(0x1c1c20), cx - 0.9, cy, 1.23);
   const clerk = makeHuman({ shirt: SHOP_TYPES[s.type].col }); clerk.position.set(cx, 0.02, -(cy + 1)); clerk.rotation.y = -Math.PI / 2; animHuman(clerk, 0, 0.1, {});
@@ -1609,7 +1617,7 @@ function buildRoom(s, i) {
   const B = (w, h, d, c, x, y, z, em) => { const m = M(c); if (em) { m.emissive = new THREE.Color(em); m.emissiveIntensity = 0.6; } return put(new THREE.BoxGeometry(w, h, d), m, x, y, z); };
   const bx = ox - Wd / 2, by = oy + Dp / 2;
   if (s.type === 'kiosk') { for (let k = 0; k < (big ? 6 : 3); k++) { B(1.3, 2.3, 0.7, 0xd9dde2, bx + 1.2 + k * 1.45, by - 0.5, 1.15); B(1.1, 1.9, 0.05, 0x9fd3ea, bx + 1.2 + k * 1.45, by - 0.88, 1.2, 0x9fd3ea); } B(1.6, 0.12, 0.7, 0x1c1c20, cx - 2.4, cy, 1.0); }
-  else if (s.type === 'food') { for (const [tx, ty] of [[-3, -1.5], [0, -1.5], [-3, 1.2], [0, 1.2]]) { solid(ox + tx, oy + ty, 1.1, 1.1, 0.75, 0x8a5a3a); for (const ax of [-0.95, 0.95]) B(0.45, 0.45, 0.45, 0xc2452d, ox + tx + ax, oy + ty, 0.23); } B(2.4, 2, 0.9, 0x3a3d42, bx + 2, by - 0.6, 1); B(1.2, 0.6, 0.1, 0xff8a2a, bx + 2, by - 1.07, 1, 0xff6a00); const menu = textSprite('תפריט', '#2a1c12', '#ffc145', 3); menu.position.set(ox - 1, 2.5, -(by - 0.3)); scene.add(menu); }
+  else if (s.type === 'food') { for (const [tx, ty] of [[-3, -1.5], [0, -1.5], [-3, 1.2], [0, 1.2]]) { solid(ox + tx, oy + ty, 1.1, 1.1, 0.75, 0x8a5a3a); for (const ax of [-0.95, 0.95]) B(0.45, 0.45, 0.45, 0xc2452d, ox + tx + ax, oy + ty, 0.23); } B(2.4, 2, 0.9, 0x3a3d42, bx + 2, by - 0.6, 1); B(1.2, 0.6, 0.1, 0xff8a2a, bx + 2, by - 1.07, 1, 0xff6a00); const menu = textPlane('תפריט', '#2a1c12', '#ffc145', 2.4); menu.position.set(ox - Wd / 2 + 0.04, 2.1, -oy); menu.rotation.y = Math.PI / 2; }
   else if (s.type === 'clothes') { for (const ry of [-1.6, 1]) { B(len, 0.06, 0.06, 0x8a8f99, ox - 2, oy + ry, 1.7); for (const ex of [-len / 2, len / 2]) B(0.06, 1.7, 0.06, 0x8a8f99, ox - 2 + ex, oy + ry, 0.85); for (let k = 0; k < len / 0.3 - 1; k++) B(0.06, 0.75, 0.5, L[2][(rnd() * L[2].length) | 0], ox - 2 - len / 2 + 0.3 + k * 0.3, oy + ry, 1.28); rects.push([ox - 2 - len / 2, oy + ry - 0.3, ox - 2 + len / 2, oy + ry + 0.3]); } const mq = makeHuman({ shirt: 0xb05cd6, pants: 0x24262b }); mq.position.set(bx + 1.5, 0.02, -(by - 1.2)); mq.rotation.y = -Math.PI / 2; animHuman(mq, 0, 0.1, {}); }
   else if (s.type === 'gun') { B(Wd - 6, 1.6, 0.08, 0x5a4632, ox - 2, by - 0.1, 1.8); for (let k = 0; k < 7; k++) { B(0.9, 0.12, 0.06, 0x1b1b1d, bx + 2 + k * 1.1, by - 0.2, 2.2 - (k % 3) * 0.45); B(0.12, 0.3, 0.06, 0x5a3a22, bx + 1.7 + k * 1.1, by - 0.2, 2.05 - (k % 3) * 0.45); } }
   else if (s.type === 'clinic') { for (const tx of [-4, -1]) { solid(ox + tx, oy + 1.5, 2, 0.9, 0.55, 0xf2f2f2); B(0.5, 0.14, 0.7, 0xbfe3ec, ox + tx - 0.65, oy + 1.5, 0.65); } solid(bx + 1.2, oy - 2, 1.6, 0.6, 1.9, 0xffffff); B(0.9, 0.25, 0.05, 0xd9281e, bx + 1.2, oy - 2.32, 1.5); B(0.25, 0.9, 0.05, 0xd9281e, bx + 1.2, oy - 2.32, 1.5); }
@@ -1741,8 +1749,8 @@ function buildHome(f, i) {
   const put = (ge, m, x, y, h, ry) => { const k = new THREE.Mesh(ge, m); k.position.set(x, h, -y); if (ry) k.rotation.y = ry; k.castShadow = k.receiveShadow = true; scene.add(k); return k; };
   const B = (w, h, d, c, x, y, z, solid, em) => { const m = M(c); if (em) { m.emissive = new THREE.Color(em); m.emissiveIntensity = 0.7; } put(new THREE.BoxGeometry(w, h, d), m, x, y, z); if (solid) rects.push([x - w / 2, y - d / 2, x + w / 2, y + d / 2]); };
   const fl = new THREE.PlaneGeometry(Wd, Dp); fl.rotateX(-Math.PI / 2); put(fl, M(f.floor), ox, oy, 0.01);
-  const wm = M(f.wall); put(new THREE.PlaneGeometry(Wd, Ht), wm, ox, oy + Dp / 2, Ht / 2); put(new THREE.PlaneGeometry(Wd, Ht), wm, ox, oy - Dp / 2, Ht / 2, Math.PI); put(new THREE.PlaneGeometry(Dp, Ht), wm, ox + Wd / 2, oy, Ht / 2, -Math.PI / 2); put(new THREE.PlaneGeometry(Dp, Ht), wm, ox - Wd / 2, oy, Ht / 2, Math.PI / 2);
-  B(Wd, 0.25, 0.05, f.accent, ox, oy + Dp / 2 - 0.03, 0.12); const sgn = textSprite('הבית של ' + f.name, '#' + f.accent.toString(16).padStart(6, '0'), '#fff', 4); sgn.position.set(ox, 2.6, -(oy + Dp / 2 - 0.3)); scene.add(sgn);
+  const wm = M(f.wall); wm.side = THREE.DoubleSide; { const ce = new THREE.PlaneGeometry(Wd, Dp); ce.rotateX(Math.PI / 2); put(ce, M(0xf6f4ef), ox, oy, Ht).castShadow = false; } put(new THREE.PlaneGeometry(Wd, Ht), wm, ox, oy + Dp / 2, Ht / 2); put(new THREE.PlaneGeometry(Wd, Ht), wm, ox, oy - Dp / 2, Ht / 2, Math.PI); put(new THREE.PlaneGeometry(Dp, Ht), wm, ox + Wd / 2, oy, Ht / 2, -Math.PI / 2); put(new THREE.PlaneGeometry(Dp, Ht), wm, ox - Wd / 2, oy, Ht / 2, Math.PI / 2);
+  B(Wd, 0.25, 0.05, f.accent, ox, oy + Dp / 2 - 0.03, 0.12); const sgn = textPlane('הבית של ' + f.name, '#' + f.accent.toString(16).padStart(6, '0'), '#fff', 3.2); sgn.position.set(ox + 1.6, 2.6, -(oy + Dp / 2 - 0.03));
   const rug = new THREE.PlaneGeometry(4.2, 3); rug.rotateX(-Math.PI / 2); put(rug, M(f.accent), ox - 3, oy - 0.5, 0.02);
   // living room: sofa (rest spot), coffee table, TV wall
   B(3.4, 0.5, 1, 0x4a4f5a, ox - 3, oy - 2.8, 0.25, true); B(3.4, 0.7, 0.3, 0x3d424c, ox - 3, oy - 3.2, 0.7); B(1.6, 0.4, 0.8, 0x6b4a2b, ox - 3, oy - 0.6, 0.2, true);
@@ -2289,6 +2297,7 @@ function frame(now) {
   aimK = lerp(aimK, started && !c && !player.dead && curW().kind === 'gun' ? 1 : 0, Math.min(1, dt * 8));      // over-the-shoulder camera while a gun is out
   const fx = Math.cos(cam.yaw), fy = Math.sin(cam.yaw), sx = player.x + fy * 0.75 * aimK, sy = player.y - fx * 0.75 * aimK, cd = cam.dist * (1 - 0.45 * aimK), la = 9 * aimK + (c ? 2.5 + Math.min(6, Math.abs(c.v) * 0.25) : 0);
   let gx = sx - fx * cd * cp, gy = sy - fy * cd * cp, gz = ty + Math.sin(cam.pitch) * cd * (1 - 0.5 * aimK) + 0.2 * aimK;
+  if (inside) { const r = inside.room; gx = clamp(gx, r.x0 - 0.2, r.x1 + 0.2); gy = clamp(gy, r.y0 - 0.2, r.y1 + 0.2); gz = Math.min(gz, 2.85); }      // stay inside the room: no void behind the walls
   if (!inside) {            // keep the camera out of buildings: pull it toward the player until the line between them is clear
     const steps = Math.ceil(cd / 0.4); let t = 1;
     for (let i = 1; i <= steps; i++) { const k = i / steps; if (inBuilding(sx + (gx - sx) * k, sy + (gy - sy) * k)) { t = Math.max(0.16, (i - 1.5) / steps); break; } }
