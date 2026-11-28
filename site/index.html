@@ -269,6 +269,20 @@ body.touch #slots span svg{font-size:28px}
 #tRun{top:auto;bottom:226px;right:calc(36px + var(--xr,0px))}
 #tLock{right:calc(262px + var(--xr,0px));bottom:186px}
 body.touch #hint{bottom:78px}
+/* fewer buttons: sprint lock lives on the stick, aim assist is on the fire button, medkits are in the bag, the minimap opens the map */
+#tRun,#tLock,#tMed,#tHorn,#tHand,body.touch #bMap,body.touch #bFull{display:none!important}
+#tFire{width:104px;height:104px;right:calc(132px + var(--xr,0px));bottom:92px}
+#tKick{width:62px;height:62px;right:calc(256px + var(--xr,0px));bottom:104px}
+#tJump{width:66px;height:66px;right:calc(30px + var(--xr,0px));bottom:132px}
+#tCrouch{width:66px;height:66px;right:calc(108px + var(--xr,0px));bottom:10px}
+#tProne{width:66px;height:66px;right:calc(28px + var(--xr,0px));bottom:10px}
+#tGas{width:108px;height:108px;right:calc(28px + var(--xr,0px));bottom:22px}
+#tBrake{width:78px;height:78px;right:calc(150px + var(--xr,0px));bottom:18px}
+#tExit{width:62px;height:62px;right:calc(46px + var(--xr,0px));bottom:150px}
+#touch button{transition:transform .08s,background .08s}
+#touch button.down{transform:scale(.9)}
+#tCrouch.act,#tProne.act{background:rgba(255,193,69,.95)!important;color:var(--asphalt)}
+body.touch #btns{left:calc(98px + var(--xl,0px))}
 </style>
 </head>
 <body>
@@ -1851,7 +1865,7 @@ function updatePlayer(dt) {
   animHuman(player.g, sp, dt, { crouch: player.stance === 1, prone: player.stance === 2, air: player.z > ground + 0.2, act: player.act, aim: aiming, long: w.long, flinch: player.flinch, firing: player.aimT > 0.6 });
 }
 function updateDriving(c, dt) {
-  const pad = DRV.gas - DRV.brake, thr = pad ? pad : joyX || joyY ? (joyY < -0.45 ? 1 : joyY > 0.45 ? -1 : 0) : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), st = joyX ? -joyX : (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0), hb = keys.Space || DRV.hand;
+  const pad = DRV.gas - DRV.brake, thr = pad ? pad : joyX || joyY ? (joyY < -0.45 ? 1 : joyY > 0.45 ? -1 : 0) : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), st = joyX ? -joyX : (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0), hb = keys.Space || DRV.hand || (DRV.brake && c.v > 9 && Math.abs(st) > 0.3);
   const bo = c.boost || 1; if (thr > 0) c.v += (c.v < 0 ? 16 : 7.5 * bo * (1 - Math.max(0, c.v) / (46 * bo))) * dt; else if (thr < 0) c.v -= (c.v > 0 ? 18 : 4.5 * (1 - Math.max(0, -c.v) / 10)) * dt;
   c.v -= c.slope * 9.8 * 0.55 * dt; c.v -= c.v * (hb ? 2.6 : 0.22) * dt; if (!thr && Math.abs(c.v) < 0.25) c.v = 0;
   const maxSteer = 0.62 / (1 + Math.abs(c.v) * 0.075); c.steer += (st * maxSteer - c.steer) * Math.min(1, dt * 7);
@@ -2118,7 +2132,7 @@ function frame(now) {
       if (!hint) for (const o of cars) if (Math.hypot(o.x - player.x, o.y - player.y) < 3.6) { hint = o.ai ? 'E לגנוב את הרכב' : o === myCar ? 'E להיכנס לרכב שלך' : 'E לפרוץ לרכב'; break; }
     }
     if (started && c && Math.abs(c.v) < 4) hint = 'E לצאת מהרכב';
-    $('hint').hidden = !hint; if (TOUCH) { if (hint !== lastHint) $('hint').innerHTML = svg(ICONS.use) + '<span>' + hint.replace(/^E /, '') + '</span>'; const ic = w.id; if (ic !== fireIc) { fireIc = ic; $('tFire').innerHTML = svg(ICONS[ic]); $('tFire').classList.toggle('gun', w.kind === 'gun'); } $('tCrouch').classList.toggle('act', player.stance > 0); if (stIc !== player.stance) { stIc = player.stance; $('tCrouch').innerHTML = svg(ICONS[stIc === 1 ? 'prone' : stIc === 2 ? 'jump' : 'crouch']); } $('tRun').classList.toggle('act', autoRun); $('tMed').hidden = false; $('tMed').classList.toggle('empty', !player.medkits); $('tMedN').textContent = player.medkits; } else $('hint').textContent = hint; lastHint = hint;
+    $('hint').hidden = !hint; if (TOUCH) { if (hint !== lastHint) $('hint').innerHTML = svg(ICONS.use) + '<span>' + hint.replace(/^E /, '') + '</span>'; const ic = w.id; if (ic !== fireIc) { fireIc = ic; $('tFire').innerHTML = svg(ICONS[ic]); $('tFire').classList.toggle('gun', w.kind === 'gun'); } $('tCrouch').classList.toggle('act', player.stance === 1); $('tProne').classList.toggle('act', player.stance === 2);  $('tRun').classList.toggle('act', autoRun); $('tMed').hidden = false; $('tMed').classList.toggle('empty', !player.medkits); $('tMedN').textContent = player.medkits; } else $('hint').textContent = hint; lastHint = hint;
     if (toastT > 0) { toastT -= 0.12; if (toastT <= 0) $('toast').style.opacity = 0; }
   }
   requestAnimationFrame(frame);
