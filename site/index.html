@@ -645,6 +645,11 @@ const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeFac
 (function () {
   const wp = [], wc = [], wu = [], wi = [], pp = [], pc = [], pi = [];
   const walls = [[0.97, 0.96, 0.93], [0.96, 0.92, 0.82], [0.97, 0.88, 0.8], [0.95, 0.95, 0.95], [0.93, 0.87, 0.74], [0.98, 0.93, 0.87]];      // white, cream and pale peach plaster, as in photos of the town
+  for (const b of W.buildings) {            // stand every building on the highest ground under it, so no wall or window is buried in the slope
+    let hi = -1e9, lo = 1e9; const P = b.poly;
+    for (let k = 0; k < P.length; k++) { const a = P[k], d = P[(k + 1) % P.length]; for (const t of [0, 0.5]) { const h = H(a[0] + (d[0] - a[0]) * t, a[1] + (d[1] - a[1]) * t); hi = Math.max(hi, h); lo = Math.min(lo, h); } }
+    b.ground = Math.round((hi + 0.1) * 100) / 100; b.ground_min = Math.round(lo * 100) / 100;
+  }
   for (const b of W.buildings) { if (b.kind === 'house' && b.roof === 'flat' && Math.abs(+b.id) % 10 < 6) b.roof = 'tile'; let x = 0, y = 0; for (const q of b.poly) { x += q[0] / b.poly.length; y += q[1] / b.poly.length; } let per = 0; for (let k = 0; k < b.poly.length; k++) { const a = b.poly[k], d = b.poly[(k + 1) % b.poly.length]; per += Math.hypot(d[0] - a[0], d[1] - a[1]); } if (2 * b.area / per < 2.4 && b.kind !== 'public') { b.floors = 1; b.height = 3.1; b.roof = 'flat'; b.kind = 'shed'; }
     if (y < -400 && x > 200 && b.area > 180) { b.floors = 4 + (Math.abs(+b.id) % 5); b.height = b.floors * 3 + 0.4; b.roof = 'flat'; b.kind = 'public'; } }
   W.buildings.forEach((b, bi) => {
@@ -662,7 +667,7 @@ const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeFac
       wi.push(o, o + 1, o + 2, o, o + 2, o + 3); u = Math.round(u1);
       const q = pp.length / 3;       // foundation skirt down the slope
       pp.push(a[0], zb, -a[1], d[0], zb, -d[1], d[0], z0, -d[1], a[0], z0, -a[1]);
-      for (let k = 0; k < 4; k++) pc.push(0.55, 0.52, 0.47); pi.push(q, q + 1, q + 2, q, q + 2, q + 3);
+      for (let k = 0; k < 4; k++) pc.push(0.84, 0.79, 0.66); pi.push(q, q + 1, q + 2, q, q + 2, q + 3);      // limestone base where the house steps down the hill
     }
     const o = pp.length / 3;
     // oriented bounding box: the long axis carries the roof ridge
@@ -1437,6 +1442,12 @@ function use() {
 
 // ---------- real landmarks (names and positions from OpenStreetMap) ----------
 const LANDMARKS = [['מרכז ספורט אלפי מנשה', -43, 100], ['בריכת השחייה', -18, 59], ['בי"ס צופה השרון', -225, 30], ['בית הכנסת המרכזי', -359, -66], ['ספריה ציבורית', -46, -17], ['בניין המועצה', -80, -40], ['מתנ"ס אלפי מנשה', -87, 200], ['בית כנסת ארזי הלבנון', -147, 222], ['חטיבת ביניים חצ"ב', -60, 182], ['מצפה השניים', -194, 252], ['סניף דואר', -96, -36], ['גן ציבורי', -200, -96]];
+function exitDoor(x, y) {            // the way out: a framed front door with a lit EXIT sign on the inside of the front wall
+  const M = c => new THREE.MeshLambertMaterial({ color: c }), put = (ge, m, px, h) => { const k = new THREE.Mesh(ge, m); k.position.set(px, h, -(y + 0.05)); scene.add(k); return k; };
+  put(new THREE.BoxGeometry(1.5, 2.4, 0.08), M(0xf4f2ec), x, 1.2); put(new THREE.BoxGeometry(1.2, 2.2, 0.1), M(0x6b4a2b), x, 1.1);
+  put(new THREE.BoxGeometry(0.12, 0.05, 0.08), M(0xd9b44a), x + 0.42, 1.05); put(new THREE.BoxGeometry(0.5, 0.55, 0.11), new THREE.MeshLambertMaterial({ color: 0xbfe3f5, emissive: 0x9fd3ea, emissiveIntensity: 0.5 }), x, 1.7);
+  const s = textPlane('יציאה', '#1f8a4c', '#ffffff', 1.1); s.position.set(x, 2.55, -(y + 0.06)); s.rotation.y = Math.PI;
+}
 function textPlane(text, bg, fg, w) {            // a flat sign fixed to a wall (sprites turn with the camera and overlap each other)
   const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
   x.fillStyle = bg; x.fillRect(0, 0, 1024, 256); x.strokeStyle = fg; x.lineWidth = 10; x.strokeRect(10, 10, 1004, 236); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -1622,6 +1633,7 @@ function buildRoom(s, i) {
   else if (s.type === 'gun') { B(Wd - 6, 1.6, 0.08, 0x5a4632, ox - 2, by - 0.1, 1.8); for (let k = 0; k < 7; k++) { B(0.9, 0.12, 0.06, 0x1b1b1d, bx + 2 + k * 1.1, by - 0.2, 2.2 - (k % 3) * 0.45); B(0.12, 0.3, 0.06, 0x5a3a22, bx + 1.7 + k * 1.1, by - 0.2, 2.05 - (k % 3) * 0.45); } }
   else if (s.type === 'clinic') { for (const tx of [-4, -1]) { solid(ox + tx, oy + 1.5, 2, 0.9, 0.55, 0xf2f2f2); B(0.5, 0.14, 0.7, 0xbfe3ec, ox + tx - 0.65, oy + 1.5, 0.65); } solid(bx + 1.2, oy - 2, 1.6, 0.6, 1.9, 0xffffff); B(0.9, 0.25, 0.05, 0xd9281e, bx + 1.2, oy - 2.32, 1.5); B(0.25, 0.9, 0.05, 0xd9281e, bx + 1.2, oy - 2.32, 1.5); }
   else if (s.type === 'garage') { solid(ox - 2, oy + 0.5, 4.4, 2, 0.5, 0x3a3d42); for (const ex of [-2.4, 2.4]) B(0.25, 2.6, 0.25, 0xe08a1e, ox - 2 + ex, oy + 0.5, 1.3); for (let k = 0; k < 4; k++) put(new THREE.CylinderGeometry(0.38, 0.38, 0.26, 12), M(0x18181a), bx + 1, oy - 3 + (k % 2) * 0.9, 0.13 + Math.floor(k / 2) * 0.27); B(3, 1.4, 0.08, 0x8e1b1b, ox - 2, by - 0.1, 1.9); }
+  exitDoor(ox - Wd / 2 + 2, oy - Dp / 2);
   const mat = new THREE.PlaneGeometry(2, 1.2); mat.rotateX(-Math.PI / 2); put(mat, new THREE.MeshBasicMaterial({ color: 0x4fd27a }), ox - Wd / 2 + 2, oy - Dp / 2 + 0.7, 0.03);
   const lamp = new THREE.PointLight(0xfff4e0, 0.9, 40); lamp.position.set(ox, 3.4, -oy); scene.add(lamp);
   decorateRoom(ox, oy, Wd, Dp, Ht, rects, SHOP_TYPES[s.type].col);
@@ -1767,6 +1779,7 @@ function buildHome(f, i) {
   else if (f.theme === 'books') { for (let r = 0; r < 4; r++) for (let k = 0; k < 9; k++) B(0.16, 0.36, 0.28, [0xb53a3a, 0x2f6db5, 0x3d8a55, 0xd9a428, 0xe9e4d6][(k + r) % 5], ox - Wd / 2 + 0.25, oy - 2 + k * 0.2, 0.5 + r * 0.55); rects.push([ox - Wd / 2, oy - 2.2, ox - Wd / 2 + 0.5, oy]); B(1.2, 0.75, 0.8, 0x6b4a2b, tx, ty, 0.38, true); B(0.9, 1, 0.9, 0x3d8a55, tx - 1.4, ty, 0.5); }
   else if (f.theme === 'billiard') { B(2.6, 0.8, 1.4, 0x5a3a22, tx, ty, 0.4, true); B(2.4, 0.04, 1.2, 0x1f6b3a, tx, ty, 0.82); for (let k = 0; k < 6; k++) put(new THREE.SphereGeometry(0.05, 8, 6), M([0xf2f2f2, 0xb53a3a, 0xd9a428, 0x2f6db5, 0x1c1c1e, 0x7b4ea3][k]), tx - 0.6 + k * 0.25, ty + (k % 2) * 0.2, 0.89); B(1.2, 0.5, 0.05, 0x111216, ox - Wd / 2 + 0.05, oy + 1, 2, false, 0xff3df0); }
   else if (f.theme === 'aquarium') { const aq = new THREE.MeshLambertMaterial({ color: 0x3ab6d9, transparent: true, opacity: 0.55, emissive: 0x0a4a5a }); put(new THREE.BoxGeometry(2.6, 1.2, 0.7), aq, tx, ty, 1.4); B(2.7, 0.8, 0.8, 0x2b2b2e, tx, ty, 0.4, true); for (let k = 0; k < 5; k++) B(0.15, 0.08, 0.04, [0xff8a2a, 0xffc145, 0xff3df0][k % 3], tx - 1 + k * 0.45, ty, 1.2 + (k % 3) * 0.25); for (let k = 0; k < 3; k++) put(new THREE.IcosahedronGeometry(0.4, 0), M(0x3d7a35), ox - Wd / 2 + 0.6, oy + 2 + k * 0.9, 0.4); }
+  exitDoor(ox - Wd / 2 + 2, oy - Dp / 2);
   const mat = new THREE.PlaneGeometry(2, 1.2); mat.rotateX(-Math.PI / 2); put(mat, new THREE.MeshBasicMaterial({ color: 0x4fd27a }), ox - Wd / 2 + 2, oy - Dp / 2 + 0.7, 0.03);
   const lamp = new THREE.PointLight(0xfff1d6, 0.9, 40); lamp.position.set(ox, 3, -oy); scene.add(lamp);
   decorateRoom(ox, oy, Wd, Dp, Ht, rects, f.accent);
