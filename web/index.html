@@ -2073,7 +2073,7 @@ function updatePlayer(dt) {
   player.speed = sp;
   const pr = player.stance === 2 && !(player.g.userData.set && player.g.userData.set.prone) ? -1.42 : 0; player.g.rotation.z += (pr - player.g.rotation.z) * Math.min(1, dt * 9);
   player.g.position.set(player.x, player.z - player.g.rotation.z * 0.2 + (HIGH && player.stance === 2 ? 0.4 : 0), -player.y); player.g.rotation.y = player.heading;
-  if (player.horse) { player.g.position.y += HIGH ? 1.18 : 1.5; player.g.rotation.z = 0; }
+  if (player.horse) { player.g.position.y += player.horse.model && HORSE_SEAT ? HORSE_SEAT : HIGH ? 1.18 : 1.5; player.g.rotation.z = 0; }
   animHuman(player.g, player.horse ? 0 : sp, dt, { sit: !!player.horse, crouch: player.stance === 1, prone: player.stance === 2, air: player.z > ground + 0.2, act: player.act, aim: aiming, long: w.long, flinch: player.flinch, firing: player.aimT > 0.6 });
 }
 function ownLights(c) { if (c.tailM) return; c.tailM = tailMat.clone(); c.g.traverse(m => { if (m.material === tailMat) m.material = c.tailM; }); }
@@ -2364,7 +2364,8 @@ function updateAnimals(dt) {
     // draw
     const S = SPECIES[a.sp], gh = H(a.x, a.y) + 0.12, swing = Math.sin(a.ph * (a.sp === 'horse' ? 1.6 : 2.4)) * Math.min(0.42, a.v * 0.1);
     let lift = 0, pitch = 0; if (a.sp === 'rabbit' && a.v > 0.3) { lift = Math.abs(Math.sin(a.ph * 3)) * 0.18; pitch = Math.sin(a.ph * 3) * 0.2; } else if (a.v > 0.3) lift = Math.abs(Math.sin(a.ph * 2.4)) * 0.03 * a.v; else if (a.sp !== 'rabbit') pitch = -0.12 * Math.max(0, Math.sin(a.t * 0.8));      // grazing nod
-    _e.set(a.fall * Math.PI / 2, a.h, pitch); _q.setFromEuler(_e); _p.set(a.x, gh + lift - a.fall * 0.2, -a.y); _s.set(1, 1, 1); _m.compose(_p, _q, _s); IM[a.sp].setMatrixAt(a.i, _m);
+    a.graze = a.v < 0.3 && Math.sin(a.t * 0.8) > 0;
+    _e.set(a.fall * Math.PI / 2, a.h, pitch); _q.setFromEuler(_e); _p.set(a.x, gh + lift - a.fall * 0.2, -a.y); _s.setScalar(a.model ? 0.0001 : 1); _m.compose(_p, _q, _s); IM[a.sp].setMatrixAt(a.i, _m);
     if (S.hips) for (const [k, hx, hy, s] of [['F', S.hips[0], S.hips[1], swing], ['B', S.hips[2], S.hips[3], -swing]]) { _l.makeTranslation(hx, hy, 0); _r.makeRotationZ(s * (1 - a.fall)); _l.multiply(_r); _l.premultiply(_m); IM[a.sp + k].setMatrixAt(a.i, _l); }
   }
   for (const k of ['boar', 'boarF', 'boarB', 'dog', 'dogF', 'dogB', 'horse', 'horseF', 'horseB', 'rabbit']) IM[k].instanceMatrix.needsUpdate = true;
@@ -2391,6 +2392,58 @@ function updateAnimals(dt) {
     _r.makeRotationX(-flap); _l.copy(_m).multiply(_r); IM.wingL.setMatrixAt(b.i, _l); _r.makeRotationX(flap); _l.copy(_m).multiply(_r); IM.wingR.setMatrixAt(b.i, _l);
   }
   IM.bird.instanceMatrix.needsUpdate = IM.wingL.instanceMatrix.needsUpdate = IM.wingR.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- realistic animal models (Quaternius animated animals and farm pig, CC0) for the animals closest to the player ----------
+// Far animals keep the light instanced figures; the nearest ones swap to skinned, animated models (walk, gallop, eat, die).
+const AMODELS = {}, APOOL = {}, APN = TOUCH ? { boar: 4, husky: 3, shiba: 3, horse: 5 } : { boar: 9, husky: 6, shiba: 6, horse: 5 };
+const ALEN = { horse: 2.05, husky: 1.05, shiba: 0.88, pig: 1.2 }, HTINT = [0xffffff, 0x8a5a3a, 0x4a3a30, 0xd9c6a8, 0x6b4a2b];
+let HORSE_SEAT = 0;
+function animalClone(key, tint, all) {
+  const M = AMODELS[key], inner = THREE.SkeletonUtils.clone(M.scene), sz = M.box.getSize(new THREE.Vector3()), k = ALEN[key] / Math.max(sz.x, sz.z);
+  inner.scale.setScalar(k); inner.position.y = -M.box.min.y * k; inner.rotation.y = sz.z > sz.x ? Math.PI / 2 : 0;
+  inner.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; if (tint && (all || /^(Main|Material)$/.test(m.material.name))) { m.material = m.material.clone(); m.material.color.multiply(new THREE.Color(tint)); } } });
+  const g = new THREE.Group(); g.add(inner); g.visible = false; scene.add(g);
+  if (key === 'horse') { const backH = sz.y * k * 0.62; HORSE_SEAT = backH - 0.38; const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.1, 0.62), new THREE.MeshLambertMaterial({ color: 0x5a3520 })); saddle.position.set(-0.05, backH + 0.03, 0); saddle.castShadow = true; g.add(saddle); }
+  return { g, inner, mixer: new THREE.AnimationMixer(inner), clips: M.clips, actions: {}, cur: '', a: null };
+}
+(async function () {
+  const L = new THREE.GLTFLoader(), ld = u => new Promise((res, rej) => L.load(u, res, undefined, rej));
+  for (const key of ['horse', 'husky', 'shiba', 'pig']) {
+    try {
+      const g = await ld('models/animals/' + key + '.glb');
+      g.scene.traverse(m => { if (m.isMesh) { const mt = m.material; m.material = new THREE.MeshLambertMaterial({ color: mt.color, skinning: !!m.isSkinnedMesh, name: mt.name }); } });
+      g.scene.updateMatrixWorld(true); const clips = {}; for (const c of g.animations) clips[c.name] = c;
+      const box = new THREE.Box3(), v = new THREE.Vector3(); g.scene.traverse(o => { if (o.isBone) box.expandByPoint(o.getWorldPosition(v)); });      // the skeleton gives the real size; mesh bounds of quantized skinned meshes do not
+      AMODELS[key] = { scene: g.scene, clips, box };
+      const pool = key === 'pig' ? 'boar' : key; APOOL[pool] = [];
+      for (let i = 0; i < APN[pool]; i++) APOOL[pool].push(animalClone(key, key === 'pig' ? 0x4a3428 : key === 'horse' ? HTINT[i % HTINT.length] : 0, key === 'pig'));
+    } catch (e) { console.warn('animal model not loaded', key, e); }
+  }
+})();
+function playClip(c, names, ts, once) {
+  let name = names.find(n => c.clips[n]); if (!name) name = Object.keys(c.clips).find(n => /Idle/.test(n)); if (!name) return;
+  if (name !== c.cur) { const nx = c.actions[name] || (c.actions[name] = c.mixer.clipAction(c.clips[name])), pv = c.actions[c.cur]; nx.reset(); nx.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity); nx.clampWhenFinished = !!once; nx.enabled = true; nx.setEffectiveWeight(1); nx.play(); if (pv) nx.crossFadeFrom(pv, 0.25, false); c.cur = name; }
+  c.actions[name].timeScale = ts;
+}
+function updateAnimalModels(dt) {
+  const px = mapX(), py = mapY();
+  for (const pool in APOOL) {
+    const P = APOOL[pool], sp = pool === 'husky' || pool === 'shiba' ? 'dog' : pool;
+    const want = ANIM.filter(a => a.sp === sp && (sp !== 'dog' || (a.i % 2 ? 'shiba' : 'husky') === pool) && (a.ridden || (a.near && Math.hypot(a.x - px, a.y - py) < 70))).sort((a, b) => (b.ridden - a.ridden) || Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py)).slice(0, P.length);
+    for (const c of P) if (c.a && want.indexOf(c.a) < 0) { c.a.model = null; c.a = null; c.g.visible = false; }
+    for (const a of want) if (!a.model) { const c = P.find(q => !q.a); if (!c) break; c.a = a; a.model = c; c.cur = ''; c.g.visible = true; }
+    for (const c of P) {
+      const a = c.a; if (!a) continue;
+      c.g.position.set(a.x, H(a.x, a.y) + 0.1, -a.y); c.g.rotation.y = a.h;
+      const run = sp === 'horse' ? 6 : sp === 'dog' ? 4 : 3.5;
+      if (a.dead) playClip(c, ['Death'], 1, true);
+      else if (a.v < 0.25) playClip(c, a.graze ? ['Eating', 'Idle_Headlow', 'Idle_2_HeadLow', 'Idle'] : ['Idle', 'Idle_2'], 1);
+      else if (a.v < run) playClip(c, ['Walk'], clamp(a.v / (sp === 'horse' ? 1.6 : sp === 'dog' ? 1.3 : 1.1), 0.5, 2.4));
+      else playClip(c, ['Gallop', 'Walk'], clamp(a.v / (sp === 'horse' ? 10 : sp === 'dog' ? 6.5 : 3.5), 0.7, 2.2));
+      c.mixer.update(dt);
+    }
+  }
 }
 
 // ---------- missions ----------
@@ -2861,7 +2914,7 @@ function frame(now) {
     aimTgt = findTarget(); if (aimTgt) { tgtMark.position.set(aimTgt.x, H(aimTgt.x, aimTgt.y) + 2.25 * aimTgt.g.scale.y, -aimTgt.y); tgtMark.rotation.y += dt * 4; } tgtMark.visible = !!aimTgt;
     if (job) { job.t -= dt; if (job.t <= 0) { toast('הזמן נגמר, המשלוח נכשל'); clearWaypoint(); } }
     if (!player.car && !player.dead) for (const n of npcs) if (n.state === 'dead' && n.loot && !n.zoff && Math.hypot(n.x - player.x, n.y - player.y) < 1.7) { loot(n); break; }
-    misTick(dt); updateAnimals(dt); updatePolice(dt); updatePickups(dt); updateFx(dt); updateCats(dt); for (const g of signs) { const a = now / 500 + g.ph; g.sp.position.y = g.y0 + Math.sin(a) * 0.3; const k = 1 + Math.sin(a * 2) * 0.05; g.sp.scale.set(8 * k, 2 * k, 1); const sd = Math.hypot(g.s.x - player.x, g.s.y - player.y); g.s.beam.visible = sd < 30; g.s.beam.material.opacity = (0.28 + Math.sin(a * 1.5) * 0.12) * clamp((30 - sd) / 12, 0, 1); g.sp.visible = sd < 120; } if (waypoint) wpBeam.visible = Math.hypot(waypoint.x - player.x, waypoint.y - player.y) < 60; saveT -= dt; if (saveT <= 0) { saveT = 10; saveGame(); }
+    misTick(dt); updateAnimals(dt); updateAnimalModels(dt); updatePolice(dt); updatePickups(dt); updateFx(dt); updateCats(dt); for (const g of signs) { const a = now / 500 + g.ph; g.sp.position.y = g.y0 + Math.sin(a) * 0.3; const k = 1 + Math.sin(a * 2) * 0.05; g.sp.scale.set(8 * k, 2 * k, 1); const sd = Math.hypot(g.s.x - player.x, g.s.y - player.y); g.s.beam.visible = sd < 30; g.s.beam.material.opacity = (0.28 + Math.sin(a * 1.5) * 0.12) * clamp((30 - sd) / 12, 0, 1); g.sp.visible = sd < 120; } if (waypoint) wpBeam.visible = Math.hypot(waypoint.x - player.x, waypoint.y - player.y) < 60; saveT -= dt; if (saveT <= 0) { saveT = 10; saveGame(); }
     if ((fireHeld || keys.KeyX) && (curW().auto || (TOUCH && fireHeld))) fire();
     updatePlayer(dt); updateTraffic(dt); for (const n of npcs) updateNPC(n, dt); updateRoute(dt);
     for (let i = tracers.length - 1; i >= 0; i--) { const t = tracers[i]; t.t -= dt; if (t.t <= 0) { scene.remove(t.l); t.l.geometry.dispose(); tracers.splice(i, 1); } }
