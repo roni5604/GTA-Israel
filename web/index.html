@@ -2194,23 +2194,35 @@ function toWorld(e) {
   return [BV.cx + (fx * bigC.width - bigC.width / 2) / bigS, BV.cy - (fy * bigC.height - bigC.height / 2) / bigS];
 }
 function goTo(p) { setWaypoint(p.x, p.y, p.name); haptic(12); renderMapSide(); drawBig(); }
-// pan with one finger, pinch or wheel to zoom, tap to pick
-const PT = new Map(); let pinch0 = 0, z0 = 1, moved = 0;
-bigC.addEventListener('pointerdown', e => { e.preventDefault(); try { bigC.setPointerCapture(e.pointerId); } catch (_) {} PT.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (PT.size === 2) { const [a, b] = [...PT.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = BV.z; } });
+// pan with one finger, pinch (zooms around the fingers) or wheel to zoom, tap to pick
+const PT = new Map(); let pinch = null, moved = 0, lastTap = 0;
+function toCanvas(cxp, cyp) { const r = bigC.getBoundingClientRect(), fx = ROT ? (cyp - r.top) / r.height : (cxp - r.left) / r.width, fy = ROT ? (r.right - cxp) / r.width : (cyp - r.top) / r.height; return [fx * bigC.width, fy * bigC.height]; }
+const baseS = () => Math.min(bigC.width / WW, bigC.height / WH) * 0.98;
+function zoomAt(cx, cy, z) { const s0 = baseS() * BV.z, wx = BV.cx + (cx - bigC.width / 2) / s0, wy = BV.cy - (cy - bigC.height / 2) / s0; BV.z = clamp(z, 1, 7); const s1 = baseS() * BV.z; BV.cx = wx - (cx - bigC.width / 2) / s1; BV.cy = wy + (cy - bigC.height / 2) / s1; drawBig(); }
+function pinchStart() { const [a, b] = [...PT.values()]; const m = toCanvas((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: BV.z, s: baseS() * BV.z, wx: BV.cx + (m[0] - bigC.width / 2) / (baseS() * BV.z), wy: BV.cy - (m[1] - bigC.height / 2) / (baseS() * BV.z) }; }
+bigC.addEventListener('pointerdown', e => { e.preventDefault(); try { bigC.setPointerCapture(e.pointerId); } catch (_) {} PT.set(e.pointerId, [e.clientX, e.clientY]); if (PT.size === 1) moved = 0; if (PT.size === 2) { pinchStart(); moved += 99; } });
 bigC.addEventListener('pointermove', e => {
   const q = PT.get(e.pointerId); if (!q) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; PT.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
-  if (PT.size >= 2) { const [a, b] = [...PT.values()]; BV.z = z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (pinch0 || 1); moved += 99; }
-  else { const d = rd(dx, dy), dpr = bigC.width / (ROT ? bigC.getBoundingClientRect().height : bigC.getBoundingClientRect().width); BV.cx -= d[0] * dpr / bigS; BV.cy += d[1] * dpr / bigS; }
+  if (PT.size >= 2 && pinch) {
+    const [a, b] = [...PT.values()], m = toCanvas((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    BV.z = clamp(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, 1, 7); const s1 = baseS() * BV.z;
+    BV.cx = pinch.wx - (m[0] - bigC.width / 2) / s1; BV.cy = pinch.wy + (m[1] - bigC.height / 2) / s1;      // the spot between the fingers stays under the fingers
+  } else { const c0 = toCanvas(q[0], q[1]), c1 = toCanvas(e.clientX, e.clientY), s1 = baseS() * BV.z; BV.cx -= (c1[0] - c0[0]) / s1; BV.cy += (c1[1] - c0[1]) / s1; }
   drawBig();
 });
 const ptEnd = e => {
-  if (!PT.has(e.pointerId)) return; const single = PT.size === 1; PT.delete(e.pointerId); if (!single || moved > 10) return;
+  if (!PT.has(e.pointerId)) return; const single = PT.size === 1; PT.delete(e.pointerId);
+  if (PT.size === 1) { pinch = null; return; } if (!single || moved > 10) return;
+  const now = performance.now(), cpos = toCanvas(e.clientX, e.clientY);
+  if (now - lastTap < 300) { lastTap = 0; zoomAt(cpos[0], cpos[1], BV.z * 1.8); return; }      // double tap zooms in
+  lastTap = now;
   const [x, y] = toWorld(e); if (x < XMIN || x > XMAX || y < YMIN || y > YMAX) return;
   let best = null, bd = 26 / bigS * Math.min(devicePixelRatio || 1, 2); for (const p of POIS) { if (!MF[p.cat]) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } }
   if (best) goTo(best); else { setWaypoint(x, y); haptic(10); renderMapSide(); drawBig(); }
 };
-bigC.addEventListener('pointerup', ptEnd); bigC.addEventListener('pointercancel', e => PT.delete(e.pointerId));
-bigC.addEventListener('wheel', e => { e.preventDefault(); BV.z *= e.deltaY > 0 ? 0.87 : 1.15; drawBig(); }, { passive: false });
+bigC.addEventListener('pointerup', ptEnd); bigC.addEventListener('pointercancel', e => { PT.delete(e.pointerId); pinch = null; });
+bigC.addEventListener('wheel', e => { e.preventDefault(); const c = toCanvas(e.clientX, e.clientY); zoomAt(c[0], c[1], BV.z * (e.deltaY > 0 ? 0.87 : 1.15)); }, { passive: false });
+for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });      // stop Safari from zooming the whole page on a pinch
 addEventListener('resize', () => { if (!$('mapov').hidden) drawBig(); });
 // side panel
 function renderMapSide() {
@@ -2229,7 +2241,7 @@ $('poiList').addEventListener('pointerdown', e => { ly0 = [e.clientX, e.clientY]
 $('poiList').addEventListener('pointermove', e => { if (!ly0) return; const d = rd(e.clientX - ly0[0], e.clientY - ly0[1]); ly0 = [e.clientX, e.clientY]; listDrag += Math.abs(d[1]); if (TOUCH) $('poiList').scrollTop -= d[1]; });
 addEventListener('pointerup', () => { ly0 = null; });
 $('poiList').addEventListener('click', e => { if (listDrag > 8) return; const b = e.target.closest('[data-i]'); if (!b) return; const p = POIS[+b.dataset.i]; BV.cx = p.x; BV.cy = p.y; BV.z = Math.max(BV.z, 2.6); goTo(p); });
-$('zIn').addEventListener('click', () => { BV.z *= 1.5; drawBig(); }); $('zOut').addEventListener('click', () => { BV.z /= 1.5; drawBig(); });
+$('zIn').addEventListener('click', () => zoomAt(bigC.width / 2, bigC.height / 2, BV.z * 1.5)); $('zOut').addEventListener('click', () => zoomAt(bigC.width / 2, bigC.height / 2, BV.z / 1.5));
 $('zMe').addEventListener('click', () => { BV.cx = mapX(); BV.cy = mapY(); BV.z = Math.max(BV.z, 2.6); drawBig(); });
 
 
