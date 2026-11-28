@@ -253,7 +253,7 @@ body.touch #slots span svg{font-size:28px}
 #tLock{right:calc(262px + var(--xr,0px));bottom:186px}
 body.touch #hint{bottom:78px}
 /* fewer buttons: sprint lock lives on the stick, aim assist is on the fire button, medkits are in the bag, the minimap opens the map */
-#tRun,#tLock,#tMed,#tHorn,#tHand,body.touch #bMap,body.touch #bFull{display:none!important}
+#tRun,#tLock,#tMed,body.touch #bMap,body.touch #bFull{display:none!important}
 #tFire{width:104px;height:104px;right:calc(132px + var(--xr,0px));bottom:92px}
 #tKick{width:62px;height:62px;right:calc(256px + var(--xr,0px));bottom:104px}
 #tJump{width:66px;height:66px;right:calc(30px + var(--xr,0px));bottom:132px}
@@ -325,12 +325,32 @@ body.driving #runLock{display:none!important}
 body.driving #knob svg{display:block}
 body.driving #joy{opacity:.8}
 body.touch.driving #slots{display:none}
+/* driving layout after PUBG Mobile: pedals and boost on the left, steering arrows, horn, auto and exit on the right, speedometer bottom-left */
+body.touch.driving #joyzone,#tBrake{display:none!important}
+#touch button[data-l]::after{content:attr(data-l);position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:11.5px;font-weight:700;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7)}
+#tGas{width:86px;height:86px;left:calc(118px + var(--xl,0px));right:auto;bottom:110px;font-size:38px}
+#tRev{width:72px;height:72px;left:calc(125px + var(--xl,0px));bottom:22px;font-size:32px}
+#tHand{width:58px;height:58px;left:calc(32px + var(--xl,0px));right:auto;bottom:112px;font-size:26px}
+#tBoost{width:62px;height:62px;left:calc(30px + var(--xl,0px));bottom:206px;font-size:28px;background:conic-gradient(rgba(255,193,69,.9) calc(var(--n,1)*360deg),rgba(16,20,26,.55) 0)!important}
+#tBoost.down,#tBoost.on{box-shadow:0 0 0 3px #ffc145,0 0 18px rgba(255,193,69,.8)}
+#tLeft,#tRight{width:84px;height:84px;bottom:22px;font-size:36px}
+#tRight{right:calc(34px + var(--xr,0px))}
+#tLeft{right:calc(140px + var(--xr,0px))}
+#tHorn{width:54px;height:54px;right:calc(246px + var(--xr,0px));bottom:34px;font-size:24px}
+#tAuto{width:62px;height:62px;right:calc(150px + var(--xr,0px));bottom:142px;font-size:28px}
+#tAuto.on{background:rgba(255,193,69,.95)!important;color:var(--asphalt)}
+#tExit{width:60px;height:60px;right:calc(44px + var(--xr,0px));bottom:150px}
+body.touch #tGas.down,body.touch #tLeft.down,body.touch #tRight.down,body.touch #tRev.down{background:rgba(255,193,69,.95)}
+body.touch.driving #speed{top:auto;bottom:12px;left:calc(218px + var(--xl,0px));right:auto;transform:none;padding:4px 12px 8px;min-width:118px;text-align:right;display:flex;flex-direction:column}
+body.touch.driving #speed b{font-size:26px}
+#spdBar{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:4px;overflow:hidden}
+#spdBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd27a,#ffc145,#ff5a4d)}
 </style>
 <canvas id="game"></canvas>
 <div class="hud" id="sign"><b id="street">אלפי מנשה</b><span id="hood">אלפי מנשה</span></div>
 <div class="hud" id="clock"><b id="time">07:30</b><span id="stars"></span><span id="pop"></span></div>
 <canvas class="hud" id="map" width="380" height="380"></canvas>
-<div class="hud" id="speed" hidden><b id="kmh">0</b><span>קמ"ש</span></div>
+<div class="hud" id="speed" hidden><b id="kmh">0</b><span>קמ"ש</span><span id="spdBar"><i id="spdFill"></i></span></div>
 <div class="hud" id="hint" hidden></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="btns"><button id="bMap" aria-label="מפה"><i data-ic="map"></i><span>מפה <kbd>M</kbd></span></button><button id="bRules" aria-label="חוקים"><i data-ic="rules"></i><span>חוקים <kbd>H</kbd></span></button><button id="bPeople" aria-pressed="true"><i data-ic="people"></i><span>אנשים במפה <kbd>P</kbd></span></button><button id="bFull" aria-label="מסך מלא"><i data-ic="full"></i><span>מסך מלא</span></button></div>
@@ -348,8 +368,10 @@ body.touch.driving #slots{display:none}
   <button id="tCrouch" class="foot" data-k="crouch" aria-label="התכופפות"><i data-ic="crouch"></i></button><button id="tProne" class="foot" data-k="prone" aria-label="שכיבה"><i data-ic="prone"></i></button>
   <button id="tRun" class="foot" data-k="run" aria-label="ריצה אוטומטית"><i data-ic="run"></i></button><button id="tLock" class="foot" data-k="lock" aria-label="נעילה על מטרה"><i data-ic="lock"></i></button>
   <button id="tBag" data-k="bag" aria-label="תיק"><i data-ic="bag"></i></button><button id="tMed" class="foot" data-k="med" aria-label="ערכת עזרה ראשונה"><i data-ic="med"></i><b id="tMedN"></b></button>
-  <button id="tGas" class="car" data-k="gas" aria-label="גז"><i data-ic="gas"></i></button><button id="tBrake" class="car" data-k="brake" aria-label="בלם ורוורס"><i data-ic="brake"></i></button>
-  <button id="tHand" class="car" data-k="hand" aria-label="בלם יד"><i data-ic="hand"></i></button><button id="tExit" class="car" data-k="exit" aria-label="יציאה מהרכב"><i data-ic="exit"></i></button><button id="tHorn" class="car" data-k="horn" aria-label="צופר"><i data-ic="horn"></i></button>
+  <button id="tGas" class="car" data-k="gas" aria-label="גז"><i data-ic="gas"></i></button><button id="tRev" class="car" data-k="brake" aria-label="בלם ורוורס"><i data-ic="brake"></i></button><button id="tBrake" class="car" data-k="brake"></button>
+  <button id="tHand" class="car" data-k="hand" data-l="בלם יד" aria-label="בלם יד"><i data-ic="lever"></i></button><button id="tBoost" class="car" data-k="boost" data-l="טורבו" aria-label="טורבו"><i data-ic="boost"></i></button>
+  <button id="tLeft" class="car" data-k="left" aria-label="שמאלה"><i data-ic="left"></i></button><button id="tRight" class="car" data-k="right" aria-label="ימינה"><i data-ic="right"></i></button>
+  <button id="tHorn" class="car" data-k="horn" aria-label="צופר"><i data-ic="horn"></i></button><button id="tAuto" class="car" data-k="auto" data-l="אוטומטי" aria-label="האצה אוטומטית"><i data-ic="gauge"></i></button><button id="tExit" class="car" data-k="exit" data-l="יציאה" aria-label="יציאה מהרכב"><i data-ic="exit"></i></button>
 </div>
 <div id="rotate"><i data-ic="rot"></i><b>סובב את הטלפון לרוחב כדי לשחק</b></div>
 <div class="hud" id="deadmsg" hidden>נהרגת</div>
@@ -453,6 +475,9 @@ const ICONS = {
   shirt: '<path d="M8 3l4 2 4-2 5 4-3 3-2-1.5V21H8V8.5L6 10 3 7z"/>',
   wrench: '<path d="M21 6.5a5 5 0 0 1-6.6 4.7L6 19.6a2 2 0 0 1-2.8-2.8l8.4-8.4A5 5 0 0 1 17.5 2l-3 3 1 3 3 1 3-3z"/>',
   pin: '<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z"/>',
+  left: '<path d="M10 4 2 12l8 8v-5h12V9H10z"/>', right: '<path d="M14 4l8 8-8 8v-5H2V9h12z"/>',
+  boost: '<path d="M12 2 4 10h4.5v3h7v-3H20zM8.5 15h7v2.5h-7zm0 4h7V22h-7z"/>', lever: '<path d="M14.5 2h3.5L12.5 15h-3zM4 17h16v4H4z"/>',
+  gauge: '<path d="M12 4A10 10 0 0 0 2 14v2h3v-2a7 7 0 0 1 14 0v2h3v-2A10 10 0 0 0 12 4zm5.3 3.8-6.6 5.6a2 2 0 1 0 2.9 2.7z"/>',
   rot: '<path d="M7 2h10a2 2 0 0 1 2 2v9h-2V5H7v14h4v2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 13 4 3-4 3v-2h-2v-2h2z"/>'
 };
 const W = await (await fetch('world.json')).json();
@@ -1365,7 +1390,7 @@ function loot(n) {
 }
 function useCar() {
   if (player.car) {
-    const c = player.car; if (Math.abs(c.v) > 4) { toast('תאט לפני שיוצאים'); return; }
+    const c = player.car; if (Math.abs(c.v) > 4) { toast('תאט לפני שיוצאים'); return; } c.auto = false;
     player.x = c.x - Math.sin(c.heading) * 1.9; player.y = c.y + Math.cos(c.heading) * 1.9; collide(player, 0.5); player.heading = c.heading; player.car = null; c.v = 0; player.g.visible = true; return;
   }
   let best = null, bd = 3.6; for (const c of cars) { const d = Math.hypot(c.x - player.x, c.y - player.y); if (d < bd) { bd = d; best = c; } }
@@ -1917,8 +1942,10 @@ function ownLights(c) { if (c.tailM) return; c.tailM = tailMat.clone(); c.g.trav
 const DROADS = W.roads.filter(r => r.drivable).map(r => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of r.pts) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } return { r, bb: [a - 8, b - 8, c + 8, d + 8] }; });
 function roadDist(x, y) { let best = 99; for (const { r, bb } of DROADS) { if (x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3]) continue; for (let k = 1; k < r.pts.length; k++) { const a = r.pts[k - 1], b = r.pts[k], ex = b[0] - a[0], ey = b[1] - a[1], t = clamp(((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1), 0, 1), d = Math.hypot(x - a[0] - ex * t, y - a[1] - ey * t) - r.width / 2; if (d < best) best = d; } } return best; }
 function updateDriving(c, dt) {
-  const pad = DRV.gas - DRV.brake, thr = pad ? pad : joyX || joyY ? (joyY < -0.45 ? 1 : joyY > 0.45 ? -1 : 0) : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), st = joyX ? -joyX : (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0), hb = keys.Space || DRV.hand || (DRV.brake && c.v > 9 && Math.abs(st) > 0.3);
-  const bo = c.boost || 1; if (thr > 0) c.v += (c.v < 0 ? 16 : 7.5 * bo * (1 - Math.max(0, c.v) / (46 * bo))) * dt; else if (thr < 0) c.v -= (c.v > 0 ? 18 : 4.5 * (1 - Math.max(0, -c.v) / 10)) * dt;
+  if (DRV.brake || keys.KeyS || keys.ArrowDown) c.auto = false;
+  const pad = DRV.gas - DRV.brake || (c.auto ? 1 : 0), thr = pad ? pad : joyX || joyY ? (joyY < -0.45 ? 1 : joyY > 0.45 ? -1 : 0) : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), st = DRV.left || DRV.right ? DRV.left - DRV.right : joyX ? -joyX : (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0), hb = keys.Space || DRV.hand || (DRV.brake && c.v > 9 && Math.abs(st) > 0.3);
+  if (c.nitro == null) c.nitro = 1; const boosting = (DRV.boost || keys.ShiftLeft || keys.ShiftRight) && c.nitro > 0.02 && thr > 0; c.nitro = clamp(c.nitro + (boosting ? -0.32 : 0.05) * dt, 0, 1); if (boosting) { shake = Math.max(shake, 0.04); if (rnd() < dt * 10) haptic(4); }
+  const bo = (c.boost || 1) * (boosting ? 1.55 : 1); if (thr > 0) c.v += (c.v < 0 ? 16 : 7.5 * bo * (1 - Math.max(0, c.v) / (46 * bo))) * dt; else if (thr < 0) c.v -= (c.v > 0 ? 18 : 4.5 * (1 - Math.max(0, -c.v) / 10)) * dt;
   c.offT = (c.offT || 0) - dt; if (c.offT <= 0) { c.offT = 0.25; c.off = roadDist(c.x, c.y) > 1.2; }
   if (c.off) { c.v -= c.v * 1.1 * dt; if (Math.abs(c.v) > 4) { shake = Math.max(shake, 0.05); if (rnd() < dt * 6) haptic(4); } }      // grass and dirt slow the car and shake it
   if (c.tailM) c.tailM.color.setHex((thr < 0 && c.v > 0.5) || hb ? 0xff2a2a : 0x8a0c0c);
@@ -2060,7 +2087,7 @@ function engineSound(c, dt) {
 function horn() { try { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = 420; g.gain.value = 0.06; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + 0.35); } catch (_) {} const c = player.car; if (c) for (const n of npcs) if (alive(n) && n.state === 'walk' && Math.hypot(n.x - c.x, n.y - c.y) < 15) { n.state = 'flee'; n.timer = 2; } }
 
 // ---------- touch controls: floating stick on the left, fire cluster on the right, contextual action button ----------
-let joyX = 0, joyY = 0; const DRV = { gas: 0, brake: 0, hand: 0 };
+let joyX = 0, joyY = 0; const DRV = { gas: 0, brake: 0, hand: 0, left: 0, right: 0, boost: 0 };
 document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = svg(ICONS[e.dataset.ic]); });
 $('slots').addEventListener('pointerdown', e => { const t = e.target.closest('[data-w]'); if (t && started && !paused()) { e.preventDefault(); selectWeapon(t.dataset.w); } });
 if (TOUCH) {
@@ -2071,7 +2098,7 @@ if (TOUCH) {
   zone.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); });
   const jend = e => { if (e.pointerId !== jid) return; if (pendRun) { autoRun = true; haptic([12, 40, 12]); } pendRun = false; $('runLock').classList.remove('hot'); jid = null; joyX = joyY = 0; knob.style.transform = ''; joy.classList.remove('on', 'run', 'near'); joy.style.left = ''; joy.style.top = ''; };
   zone.addEventListener('pointerup', jend); zone.addEventListener('pointercancel', jend);
-  const ACT = { exit: () => useCar(), horn, bag: () => toggleOv('bag'), roll, crouch: () => setStance(1), prone: () => setStance(2), run: toggleRun, jab: () => move('jab'), kick: () => move('kick'), hook: () => move('hook'), lock: lockOn, med: useMedkit };
+  const ACT = { auto: () => { const c = player.car; if (!c) return; c.auto = !c.auto; haptic(c.auto ? [10, 30, 10] : 8); toast(c.auto ? 'האצה אוטומטית. בלם מבטל.' : 'האצה אוטומטית כבויה'); }, exit: () => useCar(), horn, bag: () => toggleOv('bag'), roll, crouch: () => setStance(1), prone: () => setStance(2), run: toggleRun, jab: () => move('jab'), kick: () => move('kick'), hook: () => move('hook'), lock: lockOn, med: useMedkit };
   for (const b of document.querySelectorAll('#touch button')) {
     const k = b.dataset.k; let lx = 0, ly = 0, pid = null;
     b.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; lx = e.clientX; ly = e.clientY; try { b.setPointerCapture(pid); } catch (_) {} b.classList.add('down'); haptic(8); if (!started || paused()) return; if (k in DRV) DRV[k] = 1; else if (k === 'fire') { fireHeld = true; fire(); } else if (k === 'jump') keys.Space = true; else ACT[k](); });
@@ -2251,7 +2278,7 @@ function frame(now) {
     const w = curW(); $('money').textContent = player.money + ' ₪'; $('wname').textContent = w.name + (w.kind === 'gun' ? ' · ' + (player.ammo[w.id] || 0) + ' כדורים' : '') + (player.medkits ? ' · ' + player.medkits + ' ערכות (K)' : '') + (player.stance === 1 ? ' · כפוף' : player.stance === 2 ? ' · שוכב' : '') + (autoRun ? ' · ריצה נעולה' : '');
     $('cross').classList.toggle('hot', !!aimTgt); $('tgt').hidden = !aimTgt; if (aimTgt) { $('tgtName').textContent = aimTgt.name + ' · ' + (aimTgt.police ? 'שוטר' : TYPE_HE[aimTgt.type]); $('tgtHp').style.width = clamp(aimTgt.hp, 0, 100) + '%'; }
     $('hp').style.width = Math.max(0, player.hp) + '%'; $('ar').style.width = Math.max(0, player.armor) + '%'; $('cross').hidden = !started || w.kind !== 'gun';
-    $('speed').hidden = !c; document.body.classList.toggle('driving', !!c); document.body.classList.toggle('arun', autoRun); if (c) $('kmh').textContent = Math.round(Math.abs(c.v) * 3.6);
+    $('speed').hidden = !c; document.body.classList.toggle('driving', !!c); document.body.classList.toggle('arun', autoRun); if (c) { const kmh = Math.round(Math.abs(c.v) * 3.6); $('kmh').textContent = kmh; $('spdFill').style.width = Math.min(100, kmh / 1.6) + '%'; $('tBoost').style.setProperty('--n', (c.nitro == null ? 1 : c.nitro).toFixed(2)); $('tAuto').classList.toggle('on', !!c.auto); }
     let hint = '';
     if (started && !c && !player.dead) {
       for (const n of npcs) if (n.state === 'dead' && n.loot && Math.hypot(n.x - player.x, n.y - player.y) < 2.6) { hint = 'E לקחת כסף' + (n.loot.w ? ', נשק ותחמושת' : ''); break; }
