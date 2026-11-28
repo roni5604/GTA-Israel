@@ -262,6 +262,7 @@ body.touch #credit{flex-basis:100%;text-align:center;font-size:10px}
     <section><h3>התושבים</h3><ul><li>רובם אזרחים שבורחים ממכות ומיריות.</li><li>חלק לוחמים: רחבים יותר, מחזירים מכות ורודפים אחריך.</li><li>חלק חמושים: מחזיקים נשק ביד ויורים בחזרה.</li><li>מי שנפגע קשה מפסיק להילחם ובורח.</li></ul></section>
     <section><h3>שלל</h3><ul><li>פצועים מדממים, צולעים ובורחים לאט. מי שנדרס לאט נופל וקם, ומי שנדרס מהר עף.</li><li>עוברים על גופה ולוקחים את הכסף אוטומטית.</li><li>נשק של חמוש שמת מרחף ליד הגופה עם הילה. עוברים דרכו כדי לאסוף.</li><li>ברחבי הישוב מרחפים חפצים עם הילה: נשקים (זהוב), כסף (ירוק), ערכות עזרה (אדום) ואפודים (כחול). הם חוזרים אחרי כמה דקות.</li><li>גופה נעלמת אחרי כשתי דקות וחצי.</li></ul></section>
     <section><h3>חנויות</h3><ul><li>כל חנות היא בניין עם חלון ראווה, סוכך ושלט על החזית, ובמפה ריבוע בצבע שלה. עומדים מול הדלת. ליד חנות לוחצים <kbd>E</kbd> ונכנסים פנימה. קונים ליד הקופה, ויוצאים בשטיח הירוק.</li><li>חנות נשק (אדום): נשקים, תחמושת ואפוד מגן.</li><li>פיצה וקפה (חום-אדום): אוכל שמוסיף חיים, קפה לריצה מהירה ועבודת משלוח.</li><li>מכולת (ירוק): אוכל שמוסיף חיים, משקה אנרגיה, ערכות עזרה ראשונה ועבודת משלוח.</li><li>מרפאה (תכלת): טיפול מלא וערכות. <kbd>K</kbd> משתמש בערכה.</li><li>חנות בגדים (סגול): חולצה, מכנסיים וכובע. החלפת בגדים מוחקת כוכבים.</li><li>מוסך (כתום): הבאת הרכב שלך, שדרוג מנוע, שריון וצבע.</li></ul></section>
+    <section><h3>החברים</h3><ul><li>שבעה חברים גרים בבתים משלהם ליד ארבל 27, מסומנים במפה בתכלת. אפשר להיכנס לכל בית, והספה מחזירה חיים.</li><li>ליד חבר לוחצים <kbd>E</kbd> כדי לצרף אותו או לשחרר. חברים בחבורה הולכים אחריך, יורים במי שאתה תוקף ובמי שתוקף אותך.</li><li>אם תפגע בחבר הוא יעזוב ויתקוף אותך. חבר בחבורה מוגן מהירי שלך: שחרר אותו קודם.</li></ul></section>
     <section><h3>כסף ועבודה</h3><ul><li>במכולת לוקחים משלוח: מגיעים ליעד לפני שהזמן נגמר ומקבלים תשלום לפי המרחק.</li><li>כסף לוקחים גם מגופות.</li><li>הכסף, הנשקים, הבגדים ושדרוגי הרכב נשמרים בדפדפן הזה.</li></ul></section>
     <section><h3>חיים ומוות</h3><ul><li>הפס הירוק הוא חיים, הכחול הוא אפוד מגן.</li><li>החיים מתמלאים לאט אחרי 10 שניות בלי פגיעה.</li><li>אם מתים: חוזרים לארבל 27, מאבדים את כל הנשקים וחצי מהכסף, ומקבלים אקדח עם 12 כדורים.</li></ul></section>
     <section><h3>מפה וניווט</h3><ul><li><kbd>M</kbd> פותח מפה מלאה. לחיצה על נקודה קובעת יעד.</li><li>קו ורוד במפה הקטנה מוביל ליעד, ועמוד אור ורוד מסמן אותו כשמתקרבים.</li><li><kbd>P</kbd> מציג או מסתיר אנשים במפה. צהוב: תושב, אדום: תוקף אותך, ירוק: גופה עם שלל.</li></ul></section>
@@ -756,6 +757,7 @@ function addHair(inner, h) {
   const add = (ge, mat, x, y, z, sx, sy, sz, rx) => { const k = new THREE.Mesh(ge, mat || m); k.position.set(x, y, z); k.scale.set(sx || 1, sy || 1, sz || 1); if (rx) k.rotation.x = rx; k.castShadow = true; g.add(k); return k; };
   const s = h.style;
   if (s === 'short' || s === 'long' || s === 'tail') add(HAIRG.cap, null, 0, 0, 0, 0.98, 1.04, 1.15, -0.32);
+  if (s === 'quiff') { add(HAIRG.cap, new THREE.MeshLambertMaterial({ color: new THREE.Color(h.color).multiplyScalar(0.55) }), 0, -0.004, 0, 0.955, 1, 1.12, -0.3); add(HAIRG.top, null, 0, 0.03, 0.045, 0.9, 1.9, 1.2, -0.55); }
   if (s === 'fade') { add(HAIRG.cap, new THREE.MeshLambertMaterial({ color: new THREE.Color(h.color).multiplyScalar(0.55) }), 0, -0.004, 0, 0.955, 1, 1.12, -0.3); add(HAIRG.top, null, 0, 0.012, 0.012, 0.93, 1.05, 1.1, -0.12); }      // short sides, longer top
   if (s === 'long') { add(HAIRG.afro, null, 0, -0.05, -0.055, 0.86, 1.15, 0.6); add(HAIRG.afro, null, 0, -0.15, -0.07, 0.8, 0.9, 0.42); }
   if (s === 'tail') { add(HAIRG.tail, null, 0, 0.02, -0.125, 1, 1, 1); add(HAIRG.tail, null, 0, -0.06, -0.15, 0.8, 1.9, 0.8); }
@@ -1054,6 +1056,7 @@ function clearLine(x0, y0, x1, y1) { const k = Math.ceil(Math.hypot(x1 - x0, y1 
 // ---------- combat ----------
 const alive = n => n.g.visible && n.state !== 'dead';
 function provoke(n) {
+  if (n.friend) { if (n.state === 'dead') return; if (n.crew) { n.crew = false; toast(n.name + ' כועס עליך ועזב את החבורה'); } n.angry = 14; return; }
   if (n.state === 'dead' || n.state === 'home' || n.state === 'stun' || n.state === 'held') return; n.path = null; n.at = null;
   if (n.type === 'civil' || n.hp < 30) { n.state = 'flee'; n.timer = 9 + rnd() * 5; }
   else if (n.state !== 'fight' && n.state !== 'shoot') { n.state = n.type === 'armed' ? 'shoot' : 'fight'; n.timer = 30; n.cool = 0.4 + rnd() * 0.6; }
@@ -1061,12 +1064,13 @@ function provoke(n) {
 }
 function alarm(x, y, r, gun) {
   for (const n of npcs) {
-    if (!alive(n) || n.state === 'fight' || n.state === 'shoot') continue; const d = Math.hypot(n.x - x, n.y - y); if (d > r) continue;
+    if (!alive(n) || n.friend || n.state === 'fight' || n.state === 'shoot') continue; const d = Math.hypot(n.x - x, n.y - y); if (d > r) continue;
     if (n.type === 'armed' && d < 45) provoke(n); else if (n.type === 'fighter' && d < 14 && !gun) provoke(n); else { n.state = 'flee'; n.timer = 7 + rnd() * 5; n.path = null; n.at = null; }
   }
 }
-function killNpc(n) { n.state = 'dead'; n.timer = 150; n.fall = 0; if (!n.vz && !n.zoff) pool(n.x, n.y); n.loot = { money: n.money, w: null, ammo: 0 }; if (n.wp) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; wanted = Math.min(5, wanted + (n.police ? 2 : 1)); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
+function killNpc(n) { n.state = 'dead'; n.timer = n.friend ? 45 : 150; if (n.friend) { n.crew = false; n.angry = 0; } n.fall = 0; if (!n.vz && !n.zoff) pool(n.x, n.y); n.loot = { money: n.money, w: null, ammo: 0 }; if (n.wp) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; wanted = Math.min(5, wanted + (n.police ? 2 : 1)); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
 function hurt(n, dmg, kx, ky) {
+  if (!n.friend) crewTarget = n;
   if (!alive(n)) return; n.hp -= dmg; n.flinch = 1; hitT = n.hp <= 0 ? 0.4 : 0.16; $('hitm').classList.toggle('kill', n.hp <= 0); bleed(n.x, n.y, H(n.x, n.y) + 1.2, dmg > 60 ? 9 : 5);
   if (kx || ky) { n.x += kx; n.y += ky; collide(n, 0.4); }
   if (n.hp <= 0) { const l = Math.hypot(kx, ky) || 1, pw = clamp(dmg / 22, 1.5, 7); fling(n, kx / l * pw, ky / l * pw, 1.2 + pw * 0.35); killNpc(n); } else if (n.state !== 'stun') provoke(n);
@@ -1114,10 +1118,10 @@ const MOVES = {
   push: { dmg: 6, range: 2.1, knock: 4.5, cool: 0.8, arc: -0.1, dur: 0.45, act: 'push', all: true }
 };
 function strike(range, dmg, knock, arc, all) {
-  let b = null, bd = range + 0.9; for (const n of npcs) if (alive(n)) { const d = Math.hypot(n.x - player.x, n.y - player.y); if (d < bd) { bd = d; b = n; } }
+  let b = null, bd = range + 0.9; for (const n of npcs) if (alive(n) && !n.crew) { const d = Math.hypot(n.x - player.x, n.y - player.y); if (d < bd) { bd = d; b = n; } }
   if (b) player.heading = Math.atan2(b.y - player.y, b.x - player.x);
   const fx = Math.cos(player.heading), fy = Math.sin(player.heading); let hit = false;
-  for (const n of npcs) { if (!alive(n)) continue; const dx = n.x - player.x, dy = n.y - player.y, d = Math.hypot(dx, dy); if (d < range && (dx * fx + dy * fy) / (d || 1) > arc) { hurt(n, dmg, fx * knock, fy * knock); hit = true; if (!all) break; } }
+  for (const n of npcs) { if (!alive(n) || n.crew) continue; const dx = n.x - player.x, dy = n.y - player.y, d = Math.hypot(dx, dy); if (d < range && (dx * fx + dy * fy) / (d || 1) > arc) { hurt(n, dmg, fx * knock, fy * knock); hit = true; if (!all) break; } }
   if (hit) { haptic(18); sfx('hit'); alarm(player.x, player.y, 22, false); wanted = Math.min(5, wanted + 0.25); }
   return hit;
 }
@@ -1126,7 +1130,7 @@ function findTarget() {            // aim assist: the person closest to the cent
   const w = curW(); if (w.kind !== 'gun' || player.dead) return null;
   const dx = Math.cos(cam.yaw), dy = Math.sin(cam.yaw); let best = null, bs = 1e9;
   for (const n of npcs) {
-    if (!alive(n)) continue; const rx = n.x - player.x, ry = n.y - player.y, al = rx * dx + ry * dy; if (al < 0.5 || al > w.range) continue;
+    if (!alive(n) || n.crew) continue; const rx = n.x - player.x, ry = n.y - player.y, al = rx * dx + ry * dy; if (al < 0.5 || al > w.range) continue;
     const tol = 0.8 + al * 0.1, perp = Math.abs(-rx * dy + ry * dx); if (perp > tol) continue;
     const sc = perp / tol + al / w.range * 0.4 - (n.state === 'fight' || n.state === 'shoot' ? 0.35 : 0);
     if (sc < bs && clearLine(player.x, player.y, n.x, n.y)) { bs = sc; best = n; }
@@ -1135,7 +1139,7 @@ function findTarget() {            // aim assist: the person closest to the cent
 }
 function lockOn() {
   if (!started || player.dead || paused()) return; let b = null, bs = 1e9;
-  for (const n of npcs) { if (!alive(n) || n === aimTgt) continue; const d = Math.hypot(n.x - player.x, n.y - player.y); if (d > 70) continue; const sc = d - (n.state === 'fight' || n.state === 'shoot' ? 45 : 0); if (sc < bs && clearLine(player.x, player.y, n.x, n.y)) { bs = sc; b = n; } }
+  for (const n of npcs) { if (!alive(n) || n.crew || n === aimTgt) continue; const d = Math.hypot(n.x - player.x, n.y - player.y); if (d > 70) continue; const sc = d - (n.state === 'fight' || n.state === 'shoot' ? 45 : 0); if (sc < bs && clearLine(player.x, player.y, n.x, n.y)) { bs = sc; b = n; } }
   if (b) { cam.yaw = Math.atan2(b.y - player.y, b.x - player.x); cam.free = 3; } else if (!aimTgt) toast('אין מטרה בטווח');
 }
 function move(kind) {
@@ -1155,7 +1159,7 @@ function fire() {
   const ox = player.x, oy = player.y, oz = player.z + (player.car ? 0.5 : 1.4);
   for (let p = 0; p < (w.pellets || 1); p++) {
     const a = base + (rnd() - 0.5) * 2 * w.spread * (aimTgt ? 0.6 : 1) * [1, 0.7, 0.45][player.stance], dx = Math.cos(a), dy = Math.sin(a); let best = null, end = w.range;
-    for (const n of npcs) { if (!alive(n)) continue; const rx = n.x - ox, ry = n.y - oy, al = rx * dx + ry * dy; if (al < 0.3 || al > end) continue; if (Math.abs(-rx * dy + ry * dx) < 0.45 + al * 0.012) { best = n; end = al; } }
+    for (const n of npcs) { if (!alive(n) || n.crew) continue; const rx = n.x - ox, ry = n.y - oy, al = rx * dx + ry * dy; if (al < 0.3 || al > end) continue; if (Math.abs(-rx * dy + ry * dx) < 0.45 + al * 0.012) { best = n; end = al; } }
     for (let t = 1.5; t < end; t += 1.5) if (inBuilding(ox + dx * t, oy + dy * t)) { end = t; best = null; break; }
     const ex = ox + dx * end, ey = oy + dy * end; tracer(ox + dx * 0.8, oy + dy * 0.8, oz, ex, ey, H(ex, ey) + 1.2);
     if (best) hurt(best, w.dmg * (end > w.range * 0.7 ? 0.7 : 1), dx * 0.35, dy * 0.35);
@@ -1195,7 +1199,7 @@ function useCar() {
   if (best === myCar || best.stolen) { player.car = best; player.g.visible = false; cam.free = 0; return; }
   let n = null;
   if (best.ai) {
-    best.ai = null; best.v = 0; wanted = Math.min(5, wanted + 1); n = npcs.find(n => n.state === 'home' && !n.police);
+    best.ai = null; best.v = 0; wanted = Math.min(5, wanted + 1); n = npcs.find(n => n.state === 'home' && !n.police && !n.friend);
     if (n) { n.x = best.x + lx * 1.25; n.y = best.y + ly * 1.25; n.heading = best.heading; n.g.visible = true; n.g.userData.b.visible = true; n.state = 'held'; n.timer = 9; n.at = null; n.path = null; n.g.rotation.y = n.heading; }
   }
   best.stolen = true; player.x = best.x + lx * 2.2; player.y = best.y + ly * 2.2; player.heading = Math.atan2(-ly, -lx);
@@ -1204,8 +1208,10 @@ function useCar() {
 function use() {
   if (!started || player.dead || paused() || player.jack) return; if (player.car) return useCar();
   for (const n of npcs) if (n.state === 'dead' && n.loot && Math.hypot(n.x - player.x, n.y - player.y) < 2.6) return loot(n);
-  if (inside) { const r = inside.room; if (Math.hypot(r.counter.x - player.x, r.counter.y - player.y) < 2.4) return openShop(inside.shop); if (Math.hypot(r.door.x - player.x, r.door.y - player.y) < 1.8) return exitShop(); return; }
+  if (!inside) for (const n of npcs) if (n.friend && alive(n) && Math.hypot(n.x - player.x, n.y - player.y) < 2.6) return toggleCrew(n);
+  if (inside) { const r = inside.room; if (Math.hypot(r.counter.x - player.x, r.counter.y - player.y) < 2.4) { if (inside.shop.home) { player.hp = 100; haptic(15); toast('נחת על הספה. החיים מלאים.'); saveGame(); return; } return openShop(inside.shop); } if (Math.hypot(r.door.x - player.x, r.door.y - player.y) < 1.8) return exitShop(); return; }
   const sh = shopNear(); if (sh) return enterShop(sh);
+  const hm = homeNear(); if (hm) return enterHome(hm);
   useCar();
 }
 
@@ -1404,6 +1410,125 @@ function roomCollide() {
 }
 const mapX = () => inside ? inside.rx : player.x, mapY = () => inside ? inside.ry : player.y;
 
+// ---------- friends: crew members who live in their own houses, follow you, fight with you, and can be fought ----------
+// First names only and houses near the start, so the public site does not show who lives where.
+const FRIENDS = [
+  { name: 'ליעד', tone: 2, hair: { style: 'quiff', color: 0x15110e }, shirt: 0xf2f2f2, pants: 0x2d3550, w: 1.0, wp: 'pistol', ext: 'hoop', theme: 'gaming', wall: 0xdfe8f0, floor: 0x7a5a3a, accent: 0x2f6db5 },
+  { name: 'אריאל', tone: 1, hair: { style: 'short', color: 0x111111 }, nose: true, shirt: 0x24262b, pants: 0x4a5a78, w: 1.75, wp: 'shotgun', ext: 'grill', theme: 'kitchen', wall: 0xf3e3c8, floor: 0xb5a684, accent: 0xd7742c },
+  { name: 'שחר', tone: 0, hair: { style: 'cap', color: 0xb53a3a }, shirt: 0x3d8a55, pants: 0x24262b, w: 1.05, wp: 'smg', ext: 'palm', theme: 'music', wall: 0x2a2f3a, floor: 0x4a3a2a, accent: 0xb53a3a },
+  { name: 'עומרי', tone: 1, hair: { style: 'afro', color: 0x2b1d14 }, shirt: 0xd9a428, pants: 0x2d3550, w: 1.15, wp: 'pistol', ext: 'tramp', theme: 'gym', wall: 0xe9e9e4, floor: 0x3a3d42, accent: 0xd9a428 },
+  { name: 'דניאל', tone: 0, hair: { style: 'short', color: 0x9a7b4f }, shirt: 0x8a8f99, pants: 0x1f2a3a, w: 1.0, wp: 'revolver', ext: 'bike', theme: 'books', wall: 0xe6dccb, floor: 0x8a5a3a, accent: 0x3d8a55 },
+  { name: 'מתן', tone: 2, hair: { style: 'fade', color: 0x15110e }, chain: true, shirt: 0x15161a, pants: 0x15161a, stripe: 0xf2f2f2, w: 1.05, wp: 'rifle', ext: 'pool', theme: 'billiard', wall: 0x3a2d3f, floor: 0x5a4632, accent: 0x7b4ea3 },
+  { name: 'אורי', tone: 0, hair: { style: 'bald' }, shirt: 0xc94f7c, pants: 0x6b5a45, w: 1.1, wp: 'pistol', ext: 'flag', theme: 'aquarium', wall: 0xd8ecef, floor: 0xd9cfb4, accent: 0x1f8a8a }
+];
+let crewTarget = null;
+(function () {
+  const M = c => new THREE.MeshLambertMaterial({ color: c }), put = (ge, m, x, y, h, ry) => { const k = new THREE.Mesh(ge, m); k.position.set(x, h, -y); if (ry) k.rotation.y = ry; k.castShadow = true; k.receiveShadow = true; scene.add(k); return k; };
+  const picks = [];
+  for (const b of W.buildings.filter(b => b.kind === 'house' && b.area > 70 && b.area < 320).sort((a, b) => Math.hypot(a.c[0] - spawn.x, a.c[1] - spawn.y) - Math.hypot(b.c[0] - spawn.x, b.c[1] - spawn.y))) {
+    const d = Math.hypot(b.c[0] - spawn.x, b.c[1] - spawn.y); if (d < 22 || picks.length >= FRIENDS.length) continue;
+    if (picks.every(p => Math.hypot(p.c[0] - b.c[0], p.c[1] - b.c[1]) > 30) && SHOPS.every(s => Math.hypot(s.x - b.c[0], s.y - b.c[1]) > 25)) picks.push(b);
+  }
+  FRIENDS.forEach((f, i) => {
+    const b = picks[i]; if (!b) return; const q = nearestNode(WALKM, b.c[0], b.c[1]), P = b.poly; let best = 1e9, mx = 0, my = 0, ea = 0;
+    for (let k = 0; k < P.length; k++) { const a = P[k], d = P[(k + 1) % P.length], cx = (a[0] + d[0]) / 2, cy = (a[1] + d[1]) / 2, dd = Math.hypot(cx - q.x, cy - q.y); if (Math.hypot(d[0] - a[0], d[1] - a[1]) > 2.2 && dd < best) { best = dd; mx = cx; my = cy; ea = Math.atan2(d[1] - a[1], d[0] - a[0]); } }
+    let ox = mx - b.c[0], oy = my - b.c[1], ol = Math.hypot(ox, oy) || 1; ox /= ol; oy /= ol;
+    Object.assign(f, { b, dx: mx + ox * 1.1, dy: my + oy * 1.1, hx: mx + ox * 2.6, hy: my + oy * 2.6, ox, oy });
+    const h = H(mx, my), dm = M(f.accent);
+    put(new THREE.BoxGeometry(1.15, 2.2, 0.2), dm, mx, my, h + 1.1, ea); put(new THREE.BoxGeometry(1.5, 0.12, 1.2), M(0xd9cfb4), mx + ox * 0.6, my + oy * 0.6, h + 0.06, ea);
+    const sp = textSprite('הבית של ' + f.name, '#' + f.accent.toString(16).padStart(6, '0'), '#ffffff', 3.4); sp.position.set(mx + ox * 0.4, h + 3, -(my + oy * 0.4)); scene.add(sp);
+    const sx = mx + ox * 4 - oy * 3, sy = my + oy * 4 + ox * 3, sh = H(sx, sy);
+    if (f.ext === 'hoop') { put(new THREE.CylinderGeometry(0.07, 0.07, 3.2, 8), M(0x2f2f33), sx, sy, sh + 1.6); put(new THREE.BoxGeometry(1.2, 0.8, 0.06), M(0xf2f2f2), sx, sy, sh + 3.1, Math.atan2(oy, ox)); const r = put(new THREE.TorusGeometry(0.23, 0.025, 6, 16), M(0xe06a1e), sx + ox * 0.3, sy + oy * 0.3, sh + 2.8); r.rotation.x = Math.PI / 2; }
+    else if (f.ext === 'grill') { put(new THREE.BoxGeometry(1.1, 0.5, 0.6), M(0x1c1c1e), sx, sy, sh + 0.95); for (const l of [-0.45, 0.45]) put(new THREE.BoxGeometry(0.06, 0.75, 0.06), M(0x3a3a3e), sx + l, sy, sh + 0.38); put(new THREE.CylinderGeometry(0.8, 0.8, 0.05, 16), M(0xf2f2f2), sx + ox * 1.8, sy + oy * 1.8, sh + 0.75); }
+    else if (f.ext === 'palm') { const t = put(new THREE.CylinderGeometry(0.14, 0.22, 5.5, 8), M(0x8a6a45), sx, sy, sh + 2.75); t.rotation.z = 0.06; for (let k = 0; k < 7; k++) { const l = put(new THREE.BoxGeometry(2.4, 0.06, 0.5), M(0x3d7a35), sx + Math.cos(k) * 0.9, sy + Math.sin(k) * 0.9, sh + 5.4, -k); l.rotation.z = -0.35; } }
+    else if (f.ext === 'tramp') { const t = put(new THREE.CylinderGeometry(1.6, 1.6, 0.08, 20), M(0x1c1c1e), sx, sy, sh + 0.7); put(new THREE.TorusGeometry(1.65, 0.06, 6, 24), M(0x2f6db5), sx, sy, sh + 0.74).rotation.x = Math.PI / 2; for (let k = 0; k < 4; k++) put(new THREE.CylinderGeometry(0.04, 0.04, 0.7, 6), M(0x6d7278), sx + Math.cos(k * 1.57) * 1.5, sy + Math.sin(k * 1.57) * 1.5, sh + 0.35); }
+    else if (f.ext === 'bike') { for (const w of [-0.5, 0.5]) { const r = put(new THREE.TorusGeometry(0.33, 0.04, 6, 16), M(0x1c1c1e), sx + w, sy, sh + 0.35, 0); r.rotation.y = 0; } put(new THREE.BoxGeometry(1.0, 0.06, 0.06), M(0x3d8a55), sx, sy, sh + 0.62); put(new THREE.BoxGeometry(0.06, 0.4, 0.06), M(0x3d8a55), sx - 0.1, sy, sh + 0.8); }
+    else if (f.ext === 'pool') { const g = new THREE.PlaneGeometry(4.2, 2.6); g.rotateX(-Math.PI / 2); put(g, new THREE.MeshLambertMaterial({ color: 0x3ab6d9, emissive: 0x0a4a5a }), sx, sy, sh + 0.22, Math.atan2(oy, ox)); put(new THREE.BoxGeometry(4.6, 0.2, 3), M(0xf2f2f2), sx, sy, sh + 0.08, Math.atan2(oy, ox)); }
+    else if (f.ext === 'flag') { put(new THREE.CylinderGeometry(0.04, 0.05, 4, 8), M(0xd9d9d9), sx, sy, sh + 2); put(new THREE.PlaneGeometry(1.2, 0.8), new THREE.MeshLambertMaterial({ color: 0x1f8a8a, side: THREE.DoubleSide }), sx + 0.6, sy, sh + 3.5).castShadow = false; }
+    // the friend himself
+    const g = makeHuman({ model: 0, tone: f.tone, hair: f.hair, shirt: f.shirt, pants: f.pants, stripe: f.stripe, chain: f.chain, gun: true, w: f.w, h: 1.0 + (i % 3) * 0.03 });
+    if (f.nose && g.userData.inner) { const hd = g.userData.inner.getObjectByName('Head'); if (hd) { const ns = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), M(0xc99572)); ns.scale.set(1, 1.25, 1.5); ns.position.set(0, 0.07, 0.122); hd.add(ns); } }
+    const n = { g, friend: f, type: 'fighter', wp: WBY[f.wp], owl: false, name: f.name, home: { x: f.hx, y: f.hy, node: nearestNode(WALKM, f.hx, f.hy), isHome: true }, plan: [], x: f.hx, y: f.hy, heading: Math.atan2(oy, ox), at: null, path: null, pi: 0, speed: 1.6, side: 1,
+      hp: 160, money: 200 + ((rnd() * 300) | 0), ammo: 30, loot: null, cool: 0, act: newAct(), flinch: 0, fall: 0, vx: 0, vy: 0, vz: 0, zoff: 0, hitCd: 0, state: 'wait', timer: 0, idleA: 0, crew: false, slot: 0, angry: 0 };
+    n.plan = [[0, n.home]]; npcs.push(n); f.npc = n;
+  });
+})();
+function crewCount() { return npcs.filter(n => n.crew).length; }
+function toggleCrew(n) {
+  if (n.angry > 0) { toast(n.name + ' עדיין כועס עליך'); return; }
+  n.crew = !n.crew; n.slot = n.crew ? crewCount() - 1 : 0; haptic([10, 30, 10]);
+  if (n.crew) { n.hp = Math.max(n.hp, 120); toast(n.name + ' הצטרף אליך. הוא ילך אחריך ויילחם במי שאתה תוקף.'); }
+  else { toast(n.name + ' חוזר הביתה'); let k = 0; for (const o of npcs) if (o.crew) o.slot = k++; }
+}
+function friendShoot(n, t, d) {
+  const w = n.wp; sfx('shot'); tracer(n.x, n.y, H(n.x, n.y) + 1.4, t.x, t.y, H(t.x, t.y) + 1.2);
+  if (rnd() < clamp(0.9 - d / w.range * 0.8, 0.3, 0.85)) hurt(t, w.dmg * (w.pellets ? 3.5 : 1) * 0.85, (t.x - n.x) / d * 0.3, (t.y - n.y) / d * 0.3);
+}
+function updateFriend(n, dt) {
+  if (n.state === 'home') { n.x = n.friend.hx; n.y = n.friend.hy; n.hp = 160; n.crew = false; n.angry = 0; n.g.visible = true; n.g.rotation.set(0, 0, 0); n.fall = 0; }
+  if (n.state !== 'wait') n.state = 'wait';
+  n.cool -= dt; n.fired = (n.fired || 0) - dt; n.act.t = Math.max(0, n.act.t - dt / n.act.dur); n.flinch = Math.max(0, n.flinch - dt * 4); if (n.hp < 160) n.hp = Math.min(160, n.hp + dt * 2);
+  if (n.crew && (player.car || inside || player.dead)) { n.g.visible = false; n.away = true; return; }
+  if (n.away) { n.away = false; n.g.visible = true; const a = player.heading + Math.PI + (n.slot - 1) * 0.6; n.x = player.x + Math.cos(a) * 2.2; n.y = player.y + Math.sin(a) * 2.2; collide(n, 0.4); }
+  const pdx = player.x - n.x, pdy = player.y - n.y, pd = Math.hypot(pdx, pdy) || 1; let sp = 0, aim = false, guard = false;
+  const go = (dx, dy, d, v) => { sp = v; n.x += dx / d * v * dt; n.y += dy / d * v * dt; collide(n, 0.4); };
+  if (n.angry > 0 && !player.dead) {
+    n.angry -= dt; guard = true; n.heading += angDiff(n.heading, Math.atan2(pdy, pdx)) * Math.min(1, dt * 9);
+    if (pd > 1.4) go(pdx, pdy, pd, 4.8);
+    else if (n.cool <= 0) { const m = NPC_HITS[(rnd() * NPC_HITS.length) | 0]; n.cool = m[2] + rnd() * 0.4; startAct(n, m[0], m[3]); sfx('hit'); hitPlayer(m[1], pdx / pd * m[4], pdy / pd * m[4]); }
+  } else if (n.crew) {
+    let t = crewTarget && alive(crewTarget) && !crewTarget.crew && Math.hypot(crewTarget.x - n.x, crewTarget.y - n.y) < 45 ? crewTarget : null;
+    if (!t) { let bd = 32; for (const o of npcs) if (alive(o) && !o.friend && (o.state === 'fight' || o.state === 'shoot')) { const d = Math.hypot(o.x - n.x, o.y - n.y); if (d < bd) { bd = d; t = o; } } }
+    if (t) {
+      const dx = t.x - n.x, dy = t.y - n.y, d = Math.hypot(dx, dy) || 1; n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 10); aim = true;
+      if (d > n.wp.range * 0.55 || !clearLine(n.x, n.y, t.x, t.y)) go(dx, dy, d, 5);
+      else if (n.cool <= 0) { n.cool = Math.max(0.4, n.wp.rate * 2.2) + rnd() * 0.4; n.fired = 0.3; friendShoot(n, t, d); }
+    } else {
+      const a = player.heading + Math.PI + (n.slot - (crewCount() - 1) / 2) * 0.6, tx = player.x + Math.cos(a) * 2.6, ty = player.y + Math.sin(a) * 2.6, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy) || 1;
+      if (d > 18) { n.x = tx; n.y = ty; collide(n, 0.4); }
+      else if (d > 0.9) { n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 8); go(dx, dy, d, Math.min(player.speed > 4 ? 7.6 : 4.4, d * 2.4)); }
+      else n.heading += angDiff(n.heading, player.heading) * Math.min(1, dt * 3);
+    }
+  } else if (pd < 9) n.heading += angDiff(n.heading, Math.atan2(pdy, pdx)) * Math.min(1, dt * 4);
+  n.x = clamp(n.x, XMIN, XMAX); n.y = clamp(n.y, YMIN, YMAX);
+  n.g.position.set(n.x, H(n.x, n.y) + 0.14 + n.zoff, -n.y); n.g.rotation.y = n.heading;
+  animHuman(n.g, sp, dt, { act: n.act, aim, long: n.wp.long, firing: n.fired > 0, guard, flinch: n.flinch });
+}
+// ---------- friends' houses: every interior is different ----------
+function buildHome(f, i) {
+  const ox = 5000 + (30 + i) * 80, oy = 5000, Wd = 15, Dp = 11, Ht = 3.2, rects = [], M = c => new THREE.MeshLambertMaterial({ color: c });
+  const put = (ge, m, x, y, h, ry) => { const k = new THREE.Mesh(ge, m); k.position.set(x, h, -y); if (ry) k.rotation.y = ry; k.castShadow = k.receiveShadow = true; scene.add(k); return k; };
+  const B = (w, h, d, c, x, y, z, solid, em) => { const m = M(c); if (em) { m.emissive = new THREE.Color(em); m.emissiveIntensity = 0.7; } put(new THREE.BoxGeometry(w, h, d), m, x, y, z); if (solid) rects.push([x - w / 2, y - d / 2, x + w / 2, y + d / 2]); };
+  const fl = new THREE.PlaneGeometry(Wd, Dp); fl.rotateX(-Math.PI / 2); put(fl, M(f.floor), ox, oy, 0.01);
+  const wm = M(f.wall); put(new THREE.PlaneGeometry(Wd, Ht), wm, ox, oy + Dp / 2, Ht / 2); put(new THREE.PlaneGeometry(Wd, Ht), wm, ox, oy - Dp / 2, Ht / 2, Math.PI); put(new THREE.PlaneGeometry(Dp, Ht), wm, ox + Wd / 2, oy, Ht / 2, -Math.PI / 2); put(new THREE.PlaneGeometry(Dp, Ht), wm, ox - Wd / 2, oy, Ht / 2, Math.PI / 2);
+  B(Wd, 0.25, 0.05, f.accent, ox, oy + Dp / 2 - 0.03, 0.12); const sgn = textSprite('הבית של ' + f.name, '#' + f.accent.toString(16).padStart(6, '0'), '#fff', 4); sgn.position.set(ox, 2.6, -(oy + Dp / 2 - 0.3)); scene.add(sgn);
+  const rug = new THREE.PlaneGeometry(4.2, 3); rug.rotateX(-Math.PI / 2); put(rug, M(f.accent), ox - 3, oy - 0.5, 0.02);
+  // living room: sofa (rest spot), coffee table, TV wall
+  B(3.4, 0.5, 1, 0x4a4f5a, ox - 3, oy - 2.8, 0.25, true); B(3.4, 0.7, 0.3, 0x3d424c, ox - 3, oy - 3.2, 0.7); B(1.6, 0.4, 0.8, 0x6b4a2b, ox - 3, oy - 0.6, 0.2, true);
+  B(2.6, 1.5, 0.08, 0x111216, ox - 3, oy + Dp / 2 - 0.08, 1.6, false, 0x2a4a7a); B(3, 0.45, 0.5, 0x2b2b2e, ox - 3, oy + Dp / 2 - 0.3, 0.23, true);
+  // kitchen corner and a bed in the back
+  B(4, 0.95, 0.65, 0xe9e4d6, ox + Wd / 2 - 2.2, oy + Dp / 2 - 0.35, 0.48, true); B(0.8, 2, 0.7, 0xd9dde2, ox + Wd / 2 - 0.45, oy + Dp / 2 - 1.6, 1, true);
+  B(2, 0.5, 2.4, 0xf2f2f2, ox + Wd / 2 - 1.3, oy - Dp / 2 + 1.4, 0.25, true); B(2, 0.2, 2.4, f.accent, ox + Wd / 2 - 1.3, oy - Dp / 2 + 1.5, 0.55);
+  // the room's theme
+  const tx = ox + 2, ty = oy - 1;
+  if (f.theme === 'gaming') { B(2.4, 0.08, 0.8, 0x1c1c20, tx, ty, 0.75, true); for (const k of [-0.55, 0.55]) B(0.9, 0.55, 0.05, 0x111216, tx + k, ty + 0.3, 1.1, false, 0x7b4ea3); B(0.7, 1.1, 0.7, 0xb53a3a, tx, ty - 0.8, 0.55); for (let k = 0; k < 6; k++) B(0.1, 0.1, 0.02, [0xff3df0, 0x5db7ff, 0x4fd27a][k % 3], ox - Wd / 2 + 0.06, oy - 2 + k * 0.8, 2.6, false, [0xff3df0, 0x5db7ff, 0x4fd27a][k % 3]); }
+  else if (f.theme === 'kitchen') { B(2.4, 0.9, 1.2, 0xf2f2f2, tx, ty, 0.45, true); for (let k = 0; k < 4; k++) B(0.3, 0.12, 0.3, [0xd7742c, 0xb53a3a, 0xf2f2f2, 0x3d8a55][k], tx - 0.8 + k * 0.5, ty, 0.96); B(1.8, 0.8, 0.6, 0x1c1c1e, tx + 2.2, ty + 2, 0.4, true); }
+  else if (f.theme === 'music') { B(0.8, 1.1, 0.5, 0x1c1c1e, tx, ty, 0.55, true); B(0.5, 1, 0.08, 0xb53a3a, tx + 1.1, ty, 0.9); B(0.08, 0.7, 0.05, 0x5a3a22, tx + 1.1, ty, 1.6); B(1.4, 0.9, 0.6, 0xf2f2f2, tx + 2.4, ty + 1.5, 0.45, true); for (let k = 0; k < 5; k++) B(0.6, 0.6, 0.02, [0xff8a2a, 0x5db7ff, 0xffc145, 0x4fd27a, 0xff3df0][k], ox - Wd / 2 + 0.05, oy - 3 + k * 1.3, 2, false); }
+  else if (f.theme === 'gym') { B(1.6, 0.5, 0.5, 0x1c1c1e, tx, ty, 0.25, true); B(2, 0.06, 0.06, 0x8a8f99, tx, ty, 1.1); for (const k of [-0.9, 0.9]) B(0.12, 0.45, 0.45, 0x1c1c1e, tx + k, ty, 1.1); B(1.8, 0.2, 0.9, 0x2a2d33, tx + 2.4, ty + 1.4, 0.1, true); B(0.6, 1, 0.6, 0xd9a428, tx + 2.4, ty - 1.2, 1.2); }
+  else if (f.theme === 'books') { for (let r = 0; r < 4; r++) for (let k = 0; k < 9; k++) B(0.16, 0.36, 0.28, [0xb53a3a, 0x2f6db5, 0x3d8a55, 0xd9a428, 0xe9e4d6][(k + r) % 5], ox - Wd / 2 + 0.25, oy - 2 + k * 0.2, 0.5 + r * 0.55); rects.push([ox - Wd / 2, oy - 2.2, ox - Wd / 2 + 0.5, oy]); B(1.2, 0.75, 0.8, 0x6b4a2b, tx, ty, 0.38, true); B(0.9, 1, 0.9, 0x3d8a55, tx - 1.4, ty, 0.5); }
+  else if (f.theme === 'billiard') { B(2.6, 0.8, 1.4, 0x5a3a22, tx, ty, 0.4, true); B(2.4, 0.04, 1.2, 0x1f6b3a, tx, ty, 0.82); for (let k = 0; k < 6; k++) put(new THREE.SphereGeometry(0.05, 8, 6), M([0xf2f2f2, 0xb53a3a, 0xd9a428, 0x2f6db5, 0x1c1c1e, 0x7b4ea3][k]), tx - 0.6 + k * 0.25, ty + (k % 2) * 0.2, 0.89); B(1.2, 0.5, 0.05, 0x111216, ox - Wd / 2 + 0.05, oy + 1, 2, false, 0xff3df0); }
+  else if (f.theme === 'aquarium') { const aq = new THREE.MeshLambertMaterial({ color: 0x3ab6d9, transparent: true, opacity: 0.55, emissive: 0x0a4a5a }); put(new THREE.BoxGeometry(2.6, 1.2, 0.7), aq, tx, ty, 1.4); B(2.7, 0.8, 0.8, 0x2b2b2e, tx, ty, 0.4, true); for (let k = 0; k < 5; k++) B(0.15, 0.08, 0.04, [0xff8a2a, 0xffc145, 0xff3df0][k % 3], tx - 1 + k * 0.45, ty, 1.2 + (k % 3) * 0.25); for (let k = 0; k < 3; k++) put(new THREE.IcosahedronGeometry(0.4, 0), M(0x3d7a35), ox - Wd / 2 + 0.6, oy + 2 + k * 0.9, 0.4); }
+  const mat = new THREE.PlaneGeometry(2, 1.2); mat.rotateX(-Math.PI / 2); put(mat, new THREE.MeshBasicMaterial({ color: 0x4fd27a }), ox - Wd / 2 + 2, oy - Dp / 2 + 0.7, 0.03);
+  const lamp = new THREE.PointLight(0xfff1d6, 0.9, 40); lamp.position.set(ox, 3, -oy); scene.add(lamp);
+  return { x0: ox - Wd / 2 + 0.45, x1: ox + Wd / 2 - 0.45, y0: oy - Dp / 2 + 0.45, y1: oy + Dp / 2 - 0.45, rects, counter: { x: ox - 3, y: oy - 2 }, door: { x: ox - Wd / 2 + 2, y: oy - Dp / 2 + 0.9 } };
+}
+const homeNear = () => FRIENDS.find(f => f.b && Math.hypot(f.dx - player.x, f.dy - player.y) < 2.6);
+function enterHome(f) {
+  if (!f.home3d) f.home3d = buildHome(f, FRIENDS.indexOf(f));
+  inside = { shop: { name: 'הבית של ' + f.name, home: true }, room: f.home3d, rx: player.x, ry: player.y }; player.x = f.home3d.door.x; player.y = f.home3d.door.y + 0.6; player.vz = 0; player.heading = cam.yaw = Math.PI / 2; cam.pitch = 0.45; aimTgt = null;
+  toast('נכנסת לבית של ' + f.name + '. הספה מחזירה את כל החיים. היציאה בשטיח הירוק.');
+}
+
 // ---------- police ----------
 const cops = [];
 for (let i = 0; i < 6; i++) {
@@ -1552,8 +1677,8 @@ click('resetBtn', resetGame);
 pager(document.querySelector('#rules .rg'), 3, 'rules');
 $('qBtn').textContent = 'דמויות: ' + (HIGH ? 'איכות גבוהה' : 'גרסה קלה') + ' (החלף)';
 click('qBtn', () => { try { localStorage.setItem('am_chars', HIGH ? 'lite' : 'high'); } catch (_) {} location.reload(); });
-$('wpSel').innerHTML = '<option value="">בחר יעד</option><option value="home">ארבל 27</option>' + SHOPS.map((s, i) => '<option value="' + i + '">' + s.name + ' (' + (streetAt(s.x, s.y) || 'ללא רחוב') + ')</option>').join('');
-$('wpSel').addEventListener('change', e => { const v = e.target.value; if (v === 'home') setWaypoint(spawn.x, spawn.y, 'ארבל 27'); else if (v !== '') setWaypoint(SHOPS[+v].x, SHOPS[+v].y, SHOPS[+v].name); e.target.value = ''; drawBig(); }); click('wpClear', () => { clearWaypoint(); drawBig(); });
+$('wpSel').innerHTML = '<option value="">בחר יעד</option><option value="home">ארבל 27</option>' + FRIENDS.filter(f => f.b).map(f => '<option value="f' + FRIENDS.indexOf(f) + '">הבית של ' + f.name + '</option>').join('') + SHOPS.map((s, i) => '<option value="' + i + '">' + s.name + ' (' + (streetAt(s.x, s.y) || 'ללא רחוב') + ')</option>').join('');
+$('wpSel').addEventListener('change', e => { const v = e.target.value; if (v === 'home') setWaypoint(spawn.x, spawn.y, 'ארבל 27'); else if (v[0] === 'f') { const f = FRIENDS[+v.slice(1)]; setWaypoint(f.dx, f.dy, 'הבית של ' + f.name); } else if (v !== '') setWaypoint(SHOPS[+v].x, SHOPS[+v].y, SHOPS[+v].name); e.target.value = ''; drawBig(); }); click('wpClear', () => { clearWaypoint(); drawBig(); });
 $('chkPeople').addEventListener('change', e => setPeople(e.target.checked));
 
 // ---------- update ----------
@@ -1638,6 +1763,7 @@ function updateNPC(n, dt) {
     if (n.timer <= 0) { n.state = 'home'; n.g.visible = false; n.g.rotation.z = 0; n.fall = 0; n.hp = 100; n.money = rollMoney(n.type); n.loot = null; n.g.rotation.x = 0; n.x = n.home.x; n.y = n.home.y; n.at = n.home; n.path = null; }
     return;
   }
+  if (n.friend) return updateFriend(n, dt);
   let sp = 0; const pdx = player.x - n.x, pdy = player.y - n.y, pd = Math.hypot(pdx, pdy) || 1, hostile = n.state === 'fight' || n.state === 'shoot';
   n.act.t = Math.max(0, n.act.t - dt / n.act.dur); n.flinch = Math.max(0, n.flinch - dt * 4);
   if (hostile) {
@@ -1745,10 +1871,11 @@ function drawWorld(c, w, h, s, cx, cy, big) {
   if (route) { c.strokeStyle = '#ff3df0'; c.lineWidth = px(big ? 5 : 7); poly(route); c.stroke(); }
   const dot = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, px(r), 0, 7); c.fill(); };
   for (const k of cars) if (k.ai) dot(k.x, k.y, big ? 3 : 3.5, '#5db7ff');
-  if (showPeople) for (const n of npcs) if (n.g.visible) { if (n.state === 'dead') { if (n.loot) dot(n.x, n.y, big ? 4 : 5, '#4fd27a'); } else dot(n.x, n.y, big ? 3 : 3.5, n.state === 'fight' || n.state === 'shoot' ? '#ff4d4d' : '#ffd166'); }
+  if (showPeople) for (const n of npcs) if (n.g.visible) { if (n.state === 'dead') { if (n.loot) dot(n.x, n.y, big ? 4 : 5, '#4fd27a'); } else dot(n.x, n.y, big ? 3.5 : 4, n.friend ? (n.angry > 0 ? '#ff4d4d' : '#5df0ff') : n.state === 'fight' || n.state === 'shoot' ? '#ff4d4d' : '#ffd166'); }
   const sq = (x, y, r, col) => { c.fillStyle = '#fff'; c.fillRect(x - px(r + 2), y - px(r + 2), px(r * 2 + 4), px(r * 2 + 4)); c.fillStyle = col; c.fillRect(x - px(r), y - px(r), px(r * 2), px(r * 2)); };
   for (const q of pickups) if (q.off <= 0 && Math.abs(q.x - cx) < R && Math.abs(q.y - cy) < R) dot(q.x, q.y, big ? 2.5 : 3, '#ffc145');
-  for (const sh of SHOPS) sq(sh.x, sh.y, big ? 6 : 7, sh.css); sq(spawn.x, spawn.y, big ? 5 : 6, '#2f6db5');
+  for (const sh of SHOPS) sq(sh.x, sh.y, big ? 6 : 7, sh.css);
+  for (const f of FRIENDS) if (f.b) sq(f.dx, f.dy, big ? 5 : 6, '#5df0ff'); sq(spawn.x, spawn.y, big ? 5 : 6, '#2f6db5');
   if (waypoint) { dot(waypoint.x, waypoint.y, big ? 9 : 10, '#fff'); dot(waypoint.x, waypoint.y, big ? 6 : 7, '#ff3df0'); }
   const sx = w / 2 + (mapX() - cx) * s, sy = h / 2 - (mapY() - cy) * s, k = big ? Math.max(1, w / 900) : 1;
   if (big) {
@@ -1756,7 +1883,8 @@ function drawWorld(c, w, h, s, cx, cy, big) {
     for (const L of LABELS) { const x = w / 2 + (L[1] - cx) * s, y = h / 2 - (L[2] - cy) * s; c.strokeText(L[0], x, y); c.fillText(L[0], x, y); }
     const lab = (t, x, y, col) => { const X = w / 2 + (x - cx) * s, Y = h / 2 - (y - cy) * s - 12 * k; c.font = '700 ' + Math.round(13 * k) + 'px Rubik, Arial, sans-serif'; c.strokeText(t, X, Y); c.fillStyle = col; c.fillText(t, X, Y); };
     c.font = '500 ' + Math.round(11 * k) + 'px Rubik, Arial, sans-serif'; c.fillStyle = '#b9d4ea'; for (const L of LANDMARKS) { const x = w / 2 + (L[1] - cx) * s, y = h / 2 - (L[2] - cy) * s; c.strokeText(L[0], x, y); c.fillText(L[0], x, y); }
-    for (const sh of SHOPS) lab(sh.name, sh.x, sh.y, '#ffe9a8'); lab('ארבל 27', spawn.x, spawn.y, '#8fc1ff');
+    for (const sh of SHOPS) lab(sh.name, sh.x, sh.y, '#ffe9a8');
+    for (const f of FRIENDS) if (f.b) lab('הבית של ' + f.name, f.dx, f.dy, '#9ff0ff'); lab('ארבל 27', spawn.x, spawn.y, '#8fc1ff');
   }
   c.setTransform(k, 0, 0, k, sx, sy); c.rotate(-player.heading + Math.PI / 2); c.fillStyle = '#fff'; c.strokeStyle = '#111'; c.lineWidth = 2;
   c.beginPath(); c.moveTo(0, -13); c.lineTo(9, 10); c.lineTo(0, 5); c.lineTo(-9, 10); c.closePath(); c.fill(); c.stroke();
@@ -1824,7 +1952,9 @@ function frame(now) {
     if (started && !c && !player.dead) {
       for (const n of npcs) if (n.state === 'dead' && n.loot && Math.hypot(n.x - player.x, n.y - player.y) < 2.6) { hint = 'E לקחת כסף' + (n.loot.w ? ', נשק ותחמושת' : ''); break; }
       const sh = !hint && !inside && shopNear(); if (sh) hint = 'E להיכנס: ' + sh.name;
-      if (inside) { const r = inside.room; hint = Math.hypot(r.counter.x - player.x, r.counter.y - player.y) < 2.4 ? 'E לקנות בקופה' : Math.hypot(r.door.x - player.x, r.door.y - player.y) < 1.8 ? 'E לצאת החוצה' : ''; }
+      if (!hint && !inside) for (const n of npcs) if (n.friend && alive(n) && Math.hypot(n.x - player.x, n.y - player.y) < 2.6) { hint = n.angry > 0 ? n.name + ' כועס עליך' : n.crew ? 'E לשחרר את ' + n.name : 'E לצרף את ' + n.name; break; }
+      const hm = !hint && !inside && homeNear(); if (hm) hint = 'E להיכנס לבית של ' + hm.name;
+      if (inside) { const r = inside.room; hint = Math.hypot(r.counter.x - player.x, r.counter.y - player.y) < 2.4 ? (inside.shop.home ? 'E לנוח על הספה' : 'E לקנות בקופה') : Math.hypot(r.door.x - player.x, r.door.y - player.y) < 1.8 ? 'E לצאת החוצה' : ''; }
       if (!hint) for (const o of cars) if (Math.hypot(o.x - player.x, o.y - player.y) < 3.6) { hint = o.ai ? 'E לגנוב את הרכב' : o === myCar ? 'E להיכנס לרכב שלך' : 'E לפרוץ לרכב'; break; }
     }
     if (started && c && Math.abs(c.v) < 4) hint = 'E לצאת מהרכב';
