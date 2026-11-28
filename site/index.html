@@ -297,6 +297,42 @@ body.touch #btns{left:calc(98px + var(--xl,0px))}
 #credit,body.touch #credit{flex:none!important;font-size:10px!important;opacity:.55;max-width:520px;line-height:1.4}
 #card p,#keys{display:none}
 #go{order:2}#rulesBtn{order:3}#credit{order:4}
+/* full map: side panel with filters and places, map with pan and zoom */
+#mapov{flex-direction:row!important;padding:0!important;background:#0e1117!important;align-items:stretch!important}
+#mapside{width:300px;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px;padding-right:max(12px,var(--sr));background:linear-gradient(180deg,#151a22,#0f1218);border-left:1px solid rgba(255,255,255,.08);box-shadow:-8px 0 30px rgba(0,0,0,.4);min-height:0}
+#mapside header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#mapside header b{display:block;font-size:18px;font-weight:900;letter-spacing:.01em}
+#mapside header small{display:block;font-size:12px;color:#c9a6ff;margin-top:2px}
+.mx{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px;cursor:pointer}
+#chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px 5px 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#9aa3b0;font-family:var(--display);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .12s}
+.chip svg{font-size:15px;opacity:.6}
+.chip.on{background:var(--c,#3a4250);border-color:transparent;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.chip.on svg{opacity:1}
+.chip.lay.on{--c:#3a4250}
+#chips .sep{flex-basis:100%;height:0}
+#mapAll{align-self:flex-start;background:none;border:0;color:#9aa3b0;font-family:var(--display);font-size:12px;text-decoration:underline;padding:0;cursor:pointer}
+#poiList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;touch-action:none;scrollbar-width:thin}
+.poi{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.035);color:#fff;font-family:var(--display);text-align:right;cursor:pointer;flex:none}
+.poi:hover{background:rgba(255,255,255,.07)}
+.poi.on{border-color:#ff3df0;background:rgba(255,61,240,.13)}
+.poi i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 0 2px #fff inset}
+.poi span{flex:1;min-width:0}
+.poi b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poi small{display:block;font-size:11px;color:#8d96a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poi em{font-style:normal;font-size:11.5px;color:#c9d1dc;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{color:#8d96a3;font-size:13px;margin:8px 0}
+#mapside footer{display:flex;gap:6px}
+#mapside footer button{flex:1;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font-family:var(--display);font-size:14px;font-weight:700;cursor:pointer}
+#mapside footer #wpClear{flex:2;background:rgba(255,61,240,.2);border-color:#ff3df0}
+#mapwrap{flex:1;min-width:0;position:relative}
+#bigmap{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+body.touch #mapside{width:258px;padding:8px;gap:7px}
+body.touch #mapside header b{font-size:15px}
+body.touch .chip{padding:4px 8px;font-size:11.5px}
+body.touch .poi{padding:5px 7px}
+body.touch .poi i{width:28px;height:28px;font-size:15px}
+body.touch #mapside footer button{height:34px}
 </style>
 </head>
 <body>
@@ -349,8 +385,13 @@ body.touch #btns{left:calc(98px + var(--xl,0px))}
   <div id="shoplist"></div>
 </div></div>
 <div class="ov" id="mapov" hidden>
-  <div id="mapbar"><b>לחץ על המפה כדי לקבוע יעד</b><span class="sp"></span><label for="wpSel">נווט אל <select id="wpSel"></select></label><button id="wpClear">בטל יעד</button><label for="chkPeople"><input type="checkbox" id="chkPeople" checked> הצג אנשים</label><button id="mapClose" class="pri">סגור <kbd>M</kbd></button></div>
-  <canvas id="bigmap"></canvas>
+  <aside id="mapside">
+    <header><div><b>מפת אלפי מנשה</b><small id="wpInfo"></small></div><button id="mapClose" class="mx" aria-label="סגור את המפה">✕</button></header>
+    <div id="chips"></div><button id="mapAll">הצג או הסתר את כל המקומות</button>
+    <div id="poiList"></div>
+    <footer><button id="wpClear">בטל יעד</button><button id="zMe" aria-label="מרכז עליי">◎</button><button id="zOut" aria-label="הקטן">−</button><button id="zIn" aria-label="הגדל">+</button></footer>
+  </aside>
+  <div id="mapwrap"><canvas id="bigmap"></canvas></div>
 </div>
 <div id="start"><div id="card">
   <img id="logo" src="img/cover.jpg" alt="GTA ישראל: אלפי מנשה" onerror="this.remove()"><h1>GTA<br><em>אלפי מנשה</em></h1>
@@ -416,6 +457,12 @@ const ICONS = {
   hand: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-1 3v6h2V8zm0 7v2h2v-2z"/>',
   exit: '<path d="M10 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-9v-2h9V5h-9zM9 8l-5 4 5 4v-3h7v-2H9z"/>',
   horn: '<path d="M3 9h4l6-4v14l-6-4H3zm13 0a4 4 0 0 1 0 6l1.4 1.4a6 6 0 0 0 0-8.8z"/>',
+  homeI: '<path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/>',
+  cart: '<path d="M2 3h3.2l.6 3H21l-2.2 9H7.6l.4 2H19v2H6.4L4.2 5H2zM9 20.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm10 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>',
+  food: '<path d="M12 2C7 2 3 4 2 5l10 17L22 5c-1-1-5-3-10-3z"/>',
+  shirt: '<path d="M8 3l4 2 4-2 5 4-3 3-2-1.5V21H8V8.5L6 10 3 7z"/>',
+  wrench: '<path d="M21 6.5a5 5 0 0 1-6.6 4.7L6 19.6a2 2 0 0 1-2.8-2.8l8.4-8.4A5 5 0 0 1 17.5 2l-3 3 1 3 3 1 3-3z"/>',
+  pin: '<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z"/>',
   rot: '<path d="M7 2h10a2 2 0 0 1 2 2v9h-2V5H7v14h4v2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 13 4 3-4 3v-2h-2v-2h2z"/>'
 };
 const W = await (await fetch('world.json')).json();
@@ -1154,10 +1201,10 @@ function pager(box, per, key) {
 pager.state = {};
 const OV = ['rules', 'shop', 'mapov', 'bag'];
 const paused = () => OV.some(id => !$(id).hidden);
-function openOv(id) { for (const o of OV) $(o).hidden = o !== id; try { document.exitPointerLock(); } catch (_) {} for (const k in keys) keys[k] = false; fireHeld = false; if (id === 'shop') renderShop(); if (id === 'bag') renderBag(); if (id === 'mapov') drawBig(); }
+function openOv(id) { for (const o of OV) $(o).hidden = o !== id; try { document.exitPointerLock(); } catch (_) {} for (const k in keys) keys[k] = false; fireHeld = false; if (id === 'shop') renderShop(); if (id === 'mapov') renderMapSide(); if (id === 'bag') renderBag(); if (id === 'mapov') drawBig(); }
 function closeOv() { for (const o of OV) $(o).hidden = true; }
 const toggleOv = id => { $(id).hidden ? openOv(id) : closeOv(); };
-function setPeople(v) { showPeople = v; $('bPeople').setAttribute('aria-pressed', v); $('chkPeople').checked = v; try { localStorage.setItem('am_people', v ? '1' : '0'); } catch (_) {} if (!$('mapov').hidden) drawBig(); }
+function setPeople(v) { showPeople = v; if (typeof MF !== 'undefined') MF.people = v; $('bPeople').setAttribute('aria-pressed', v); try { localStorage.setItem('am_people', v ? '1' : '0'); } catch (_) {} if (!$('mapov').hidden) { renderMapSide(); drawBig(); } }
 
 // ---------- weapons in hand ----------
 let slotsHtml = '';
@@ -1838,9 +1885,7 @@ click('resetBtn', resetGame);
 pager(document.querySelector('#rules .rg'), 3, 'rules');
 $('qBtn').textContent = 'דמויות: ' + (HIGH ? 'איכות גבוהה' : 'גרסה קלה') + ' (החלף)';
 click('qBtn', () => { try { localStorage.setItem('am_chars', HIGH ? 'lite' : 'high'); } catch (_) {} location.reload(); });
-$('wpSel').innerHTML = '<option value="">בחר יעד</option><option value="home">ארבל 27</option>' + FRIENDS.filter(f => f.b).map(f => '<option value="f' + FRIENDS.indexOf(f) + '">הבית של ' + f.name + '</option>').join('') + SHOPS.map((s, i) => '<option value="' + i + '">' + s.name + ' (' + (streetAt(s.x, s.y) || 'ללא רחוב') + ')</option>').join('');
-$('wpSel').addEventListener('change', e => { const v = e.target.value; if (v === 'home') setWaypoint(spawn.x, spawn.y, 'ארבל 27'); else if (v[0] === 'f') { const f = FRIENDS[+v.slice(1)]; setWaypoint(f.dx, f.dy, 'הבית של ' + f.name); } else if (v !== '') setWaypoint(SHOPS[+v].x, SHOPS[+v].y, SHOPS[+v].name); e.target.value = ''; drawBig(); }); click('wpClear', () => { clearWaypoint(); drawBig(); });
-$('chkPeople').addEventListener('change', e => setPeople(e.target.checked));
+click('wpClear', () => { clearWaypoint(); renderMapSide(); drawBig(); });
 
 // ---------- update ----------
 function updatePlayer(dt) {
@@ -2043,52 +2088,127 @@ if (TOUCH) {
   $('go').addEventListener('click', () => { try { const r = document.documentElement.requestFullscreen(); const lock = () => { try { const q = screen.orientation.lock('landscape'); if (q && q.catch) q.catch(() => {}); } catch (_) {} }; if (r && r.then) r.then(lock, () => {}); else lock(); } catch (_) {} });
 }
 
-// ---------- maps ----------
+// ---------- map: points of interest, filters, side panel, pan and zoom ----------
+const CATS = [
+  { id: 'home', name: 'הבית', col: '#2f6db5', icon: 'homeI' }, { id: 'friends', name: 'חברים', col: '#16b8cc', icon: 'people' },
+  { id: 'kiosk', name: 'סופר', col: '#2e9e4f', icon: 'cart' }, { id: 'food', name: 'אוכל', col: '#d0532f', icon: 'food' },
+  { id: 'clinic', name: 'בריאות', col: '#2fa6c9', icon: 'med' }, { id: 'clothes', name: 'בגדים', col: '#a45ad0', icon: 'shirt' },
+  { id: 'gun', name: 'נשק', col: '#d9281e', icon: 'pistol' }, { id: 'garage', name: 'מוסך', col: '#e08a1e', icon: 'wrench' },
+  { id: 'places', name: 'מקומות', col: '#7d70d6', icon: 'pin' }
+], LAYERS = [{ id: 'people', name: 'אנשים', icon: 'people' }, { id: 'cars', name: 'רכבים', icon: 'gas' }, { id: 'items', name: 'חפצים', icon: 'bag' }];
+const CAT = {}; for (const c of CATS) CAT[c.id] = c;
+const MF = {}; for (const c of CATS) MF[c.id] = true; for (const l of LAYERS) MF[l.id] = true;
+try { Object.assign(MF, JSON.parse(localStorage.getItem('am_mapf') || '{}')); } catch (_) {} MF.people = showPeople;
+const saveMF = () => { try { localStorage.setItem('am_mapf', JSON.stringify(MF)); } catch (_) {} };
+const POIS = [{ cat: 'home', name: 'ארבל 27', sub: 'נקודת ההתחלה', x: spawn.x, y: spawn.y }];
+for (const f of FRIENDS) if (f.b) POIS.push({ cat: 'friends', name: 'הבית של ' + f.name, sub: streetAt(f.dx, f.dy) || '', x: f.dx, y: f.dy });
+for (const s of SHOPS) POIS.push({ cat: s.type, name: s.name, sub: streetAt(s.x, s.y) || '', x: s.x, y: s.y });
+for (const L of LANDMARKS) POIS.push({ cat: 'places', name: L[0], sub: streetAt(L[1], L[2]) || '', x: L[1], y: L[2] });
+const PATHS = {};
+function iconPath(key) {
+  if (PATHS[key]) return PATHS[key]; const src = ICONS[key] || '', p = new Path2D(); let m;
+  const re = /d="([^"]+)"/g; while ((m = re.exec(src))) p.addPath(new Path2D(m[1]));
+  const rc = /<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g; while ((m = rc.exec(src))) { const x = +m[1], y = +m[2], r = +m[3]; p.moveTo(x + r, y); p.arc(x, y, r, 0, Math.PI * 2); }
+  return (PATHS[key] = p);
+}
+function badge(c, X, Y, r, col, key, hot) {
+  c.save(); c.translate(X, Y);
+  if (hot) { c.beginPath(); c.arc(0, 0, r * 1.75, 0, 7); c.fillStyle = 'rgba(255,61,240,.28)'; c.fill(); }
+  c.beginPath(); c.moveTo(0, r * 1.55); c.lineTo(-r * 0.45, r * 0.75); c.lineTo(r * 0.45, r * 0.75); c.closePath(); c.fillStyle = '#fff'; c.fill();
+  c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(0, 0, r * 0.84, 0, 7); c.fillStyle = col; c.fill();
+  const k = r * 1.05 / 12; c.scale(k, k); c.translate(-12, -12); c.fillStyle = '#fff'; c.fill(iconPath(key)); c.restore();
+}
+const isWp = p => waypoint && Math.hypot(waypoint.x - p.x, waypoint.y - p.y) < 1;
+
 const mapC = $('map'), mx = mapC.getContext('2d'), bigC = $('bigmap'), bx = bigC.getContext('2d');
 const WCX = (XMIN + XMAX) / 2, WCY = (YMIN + YMAX) / 2, WW = XMAX - XMIN + 6, WH = YMAX - YMIN + 6;
 const LABELS = []; (function () { const seen = new Set(); for (const r of NAMED) if (!seen.has(r.name) && r.pts.length > 1) { seen.add(r.name); const m = r.pts[r.pts.length >> 1]; LABELS.push([r.name, m[0], m[1]]); } })();
 function drawWorld(c, w, h, s, cx, cy, big) {
-  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#2a3038'; c.fillRect(0, 0, w, h);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#1c2129'; c.fillRect(0, 0, w, h);
   c.setTransform(s, 0, 0, -s, w / 2 - cx * s, h / 2 + cy * s);
   const R = Math.max(w, h) / s / 2 + 40, px = v => v / s; c.lineCap = 'round'; c.lineJoin = 'round';
   const poly = P => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); };
-  c.fillStyle = '#3d5a3a'; for (const a of W.areas) { if (a.kind === 'parking') continue; poly(a.poly); c.fill(); }
-  for (const r of W.roads) { if (Math.abs(r.pts[0][0] - cx) > R + 400 || Math.abs(r.pts[0][1] - cy) > R + 400) continue; c.strokeStyle = r.drivable ? '#e9e5da' : '#8f8468'; c.lineWidth = r.drivable ? Math.max(r.width, px(1.5)) : px(1.2); poly(r.pts); c.stroke(); }
-  c.fillStyle = '#7d766b'; for (const b of W.buildings) { if (Math.abs(b.c[0] - cx) > R || Math.abs(b.c[1] - cy) > R) continue; poly(b.poly); c.fill(); }
-  if (route) { c.strokeStyle = '#ff3df0'; c.lineWidth = px(big ? 5 : 7); poly(route); c.stroke(); }
-  const dot = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, px(r), 0, 7); c.fill(); };
-  for (const k of cars) if (k.ai) dot(k.x, k.y, big ? 3 : 3.5, '#5db7ff');
-  if (showPeople) for (const n of npcs) if (n.g.visible) { if (n.state === 'dead') { if (n.loot) dot(n.x, n.y, big ? 4 : 5, '#4fd27a'); } else dot(n.x, n.y, big ? 3.5 : 4, n.friend ? (n.angry > 0 ? '#ff4d4d' : '#5df0ff') : n.state === 'fight' || n.state === 'shoot' ? '#ff4d4d' : '#ffd166'); }
-  const sq = (x, y, r, col) => { c.fillStyle = '#fff'; c.fillRect(x - px(r + 2), y - px(r + 2), px(r * 2 + 4), px(r * 2 + 4)); c.fillStyle = col; c.fillRect(x - px(r), y - px(r), px(r * 2), px(r * 2)); };
-  for (const q of pickups) if (q.off <= 0 && Math.abs(q.x - cx) < R && Math.abs(q.y - cy) < R) dot(q.x, q.y, big ? 2.5 : 3, '#ffc145');
-  for (const sh of SHOPS) sq(sh.x, sh.y, big ? 6 : 7, sh.css);
-  for (const f of FRIENDS) if (f.b) sq(f.dx, f.dy, big ? 5 : 6, '#5df0ff'); sq(spawn.x, spawn.y, big ? 5 : 6, '#2f6db5');
-  if (waypoint) { dot(waypoint.x, waypoint.y, big ? 9 : 10, '#fff'); dot(waypoint.x, waypoint.y, big ? 6 : 7, '#ff3df0'); }
-  const sx = w / 2 + (mapX() - cx) * s, sy = h / 2 - (mapY() - cy) * s, k = big ? Math.max(1, w / 900) : 1;
-  if (big) {
-    c.setTransform(1, 0, 0, 1, 0, 0); c.font = '500 ' + Math.round(12 * k) + 'px Rubik, Arial, sans-serif'; c.textAlign = 'center'; c.lineWidth = 3 * k; c.strokeStyle = '#1b1f26'; c.fillStyle = '#fff';
-    for (const L of LABELS) { const x = w / 2 + (L[1] - cx) * s, y = h / 2 - (L[2] - cy) * s; c.strokeText(L[0], x, y); c.fillText(L[0], x, y); }
-    const lab = (t, x, y, col) => { const X = w / 2 + (x - cx) * s, Y = h / 2 - (y - cy) * s - 12 * k; c.font = '700 ' + Math.round(13 * k) + 'px Rubik, Arial, sans-serif'; c.strokeText(t, X, Y); c.fillStyle = col; c.fillText(t, X, Y); };
-    c.font = '500 ' + Math.round(11 * k) + 'px Rubik, Arial, sans-serif'; c.fillStyle = '#b9d4ea'; for (const L of LANDMARKS) { const x = w / 2 + (L[1] - cx) * s, y = h / 2 - (L[2] - cy) * s; c.strokeText(L[0], x, y); c.fillText(L[0], x, y); }
-    for (const sh of SHOPS) lab(sh.name, sh.x, sh.y, '#ffe9a8');
-    for (const f of FRIENDS) if (f.b) lab('הבית של ' + f.name, f.dx, f.dy, '#9ff0ff'); lab('ארבל 27', spawn.x, spawn.y, '#8fc1ff');
+  const near = (x, y, m) => Math.abs(x - cx) < R + m && Math.abs(y - cy) < R + m;
+  c.fillStyle = '#2c4632'; for (const a of W.areas) { if (a.kind === 'parking' || !a.poly.length || !near(a.poly[0][0], a.poly[0][1], 300)) continue; poly(a.poly); c.fill(); }
+  for (const pass of [0, 1]) for (const r of W.roads) {
+    if (!near(r.pts[0][0], r.pts[0][1], 400)) continue;
+    if (r.drivable) { c.strokeStyle = pass ? '#d9d3c5' : '#0f1217'; c.lineWidth = Math.max(r.width, px(1.6)) + (pass ? 0 : px(big ? 2.4 : 3)); }
+    else { if (!pass) continue; c.strokeStyle = '#7d735c'; c.lineWidth = px(1.1); }
+    poly(r.pts); c.stroke();
   }
-  c.setTransform(k, 0, 0, k, sx, sy); c.rotate(-player.heading + Math.PI / 2); c.fillStyle = '#fff'; c.strokeStyle = '#111'; c.lineWidth = 2;
-  c.beginPath(); c.moveTo(0, -13); c.lineTo(9, 10); c.lineTo(0, 5); c.lineTo(-9, 10); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#5c5850'; c.strokeStyle = '#3b3934'; c.lineWidth = px(0.6);
+  for (const b of W.buildings) { if (!b.c || !near(b.c[0], b.c[1], 0)) continue; poly(b.poly); c.fill(); if (big) c.stroke(); }
+  if (route) { c.strokeStyle = '#fff'; c.lineWidth = px(big ? 8 : 11); poly(route); c.stroke(); c.strokeStyle = '#ff3df0'; c.lineWidth = px(big ? 5 : 7); poly(route); c.stroke(); }
+  const dot = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, px(r), 0, 7); c.fill(); };
+  if (MF.cars) for (const k of cars) if (k.ai) dot(k.x, k.y, big ? 3 : 3.5, '#5db7ff');
+  if (MF.items) for (const q of pickups) if (q.off <= 0 && near(q.x, q.y, 0)) dot(q.x, q.y, big ? 2.5 : 3, '#ffc145');
+  if (MF.people) for (const n of npcs) if (n.g.visible) { if (n.state === 'dead') { if (n.loot) dot(n.x, n.y, big ? 4 : 5, '#4fd27a'); } else dot(n.x, n.y, big ? 3.5 : 4, n.friend ? (n.angry > 0 ? '#ff4d4d' : '#5df0ff') : n.state === 'fight' || n.state === 'shoot' ? '#ff4d4d' : '#ffd166'); }
+  const k = big ? Math.min(devicePixelRatio || 1, 2) : 1, scr = (x, y) => [w / 2 + (x - cx) * s, h / 2 - (y - cy) * s];
+  c.setTransform(1, 0, 0, 1, 0, 0); c.textAlign = 'center'; c.lineJoin = 'round';
+  if (big) { c.font = '500 ' + Math.round(11 * k) + 'px Rubik, Arial, sans-serif'; c.lineWidth = 3 * k; c.strokeStyle = '#11151b'; c.fillStyle = '#c9c3b5'; for (const L of LABELS) { const [X, Y] = scr(L[1], L[2]); if (X > -50 && X < w + 50 && Y > -20 && Y < h + 20) { c.strokeText(L[0], X, Y); c.fillText(L[0], X, Y); } } }
+  const r = big ? (TOUCH ? 8.5 : 11) * k * Math.min(1.3, Math.max(0.85, Math.sqrt(BV.z) * 0.8)) : 17;
+  const taken = [], free = (x, y, w2, h2) => { for (const t of taken) if (Math.abs(t[0] - x) < (t[2] + w2) && Math.abs(t[1] - y) < (t[3] + h2)) return false; taken.push([x, y, w2, h2]); return true; };
+  for (const p of [...POIS].sort((a, b) => isWp(b) - isWp(a))) {
+    const hot = isWp(p); if (!MF[p.cat] && !hot) continue; const [X, Y] = scr(p.x, p.y); if (X < -40 || X > w + 40 || Y < -40 || Y > h + 40) continue;
+    badge(c, X, Y - r * 1.55, hot ? r * 1.3 : r, CAT[p.cat].col, CAT[p.cat].icon, hot);
+    if (big && (BV.z > 2.2 || hot || p.cat === 'home') && (c.font = '700 ' + Math.round(11.5 * k) + 'px Rubik, Arial, sans-serif') && free(X, Y + 9 * k, c.measureText(p.name).width / 2 + 3 * k, 8 * k)) { c.lineWidth = 3.5 * k; c.strokeStyle = 'rgba(10,12,16,.9)'; c.fillStyle = hot ? '#ff9df6' : '#fff'; c.strokeText(p.name, X, Y + 13 * k); c.fillText(p.name, X, Y + 13 * k); }
+  }
+  if (waypoint && !POIS.some(isWp)) { const [X, Y] = scr(waypoint.x, waypoint.y); badge(c, X, Y - r * 2, r * 1.2, '#ff3df0', 'pin', true); }
+  const [sx, sy] = scr(mapX(), mapY()); c.setTransform(k, 0, 0, k, sx, sy); c.rotate(-player.heading + Math.PI / 2);
+  c.fillStyle = '#fff'; c.strokeStyle = '#0f1217'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 11); c.lineTo(0, 5); c.lineTo(-10, 11); c.closePath(); c.fill(); c.stroke();
 }
 function drawMap() { drawWorld(mx, 380, 380, 1.25, mapX(), mapY(), false); }
-let bigS = 1;
+const BV = { cx: WCX, cy: WCY, z: 1 }; let bigS = 1;
 function drawBig() {
   const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.max(50, Math.round(bigC.clientWidth * dpr)), h = Math.max(50, Math.round(bigC.clientHeight * dpr));
   if (bigC.width !== w || bigC.height !== h) { bigC.width = w; bigC.height = h; }
-  bigS = Math.min(w / WW, h / WH) * 0.98; drawWorld(bx, w, h, bigS, WCX, WCY, true);
+  BV.z = clamp(BV.z, 1, 7); bigS = Math.min(w / WW, h / WH) * 0.98 * BV.z;
+  const hw = w / 2 / bigS, hh = h / 2 / bigS; BV.cx = clamp(BV.cx, Math.min(WCX, XMIN + hw), Math.max(WCX, XMAX - hw)); BV.cy = clamp(BV.cy, Math.min(WCY, YMIN + hh), Math.max(WCY, YMAX - hh));
+  drawWorld(bx, w, h, bigS, BV.cx, BV.cy, true);
 }
-bigC.addEventListener('click', e => {
-  const r = bigC.getBoundingClientRect(), fx = ROT ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width, fy = ROT ? (r.right - e.clientX) / r.width : (e.clientY - r.top) / r.height, x = WCX + (fx * bigC.width - bigC.width / 2) / bigS, y = WCY - (fy * bigC.height - bigC.height / 2) / bigS;
-  if (x < XMIN || x > XMAX || y < YMIN || y > YMAX) return;
-  const sh = SHOPS.find(q => Math.hypot(x - q.x, y - q.y) < 22); if (sh) setWaypoint(sh.x, sh.y, sh.name); else setWaypoint(x, y); drawBig();
+function toWorld(e) {
+  const r = bigC.getBoundingClientRect(), fx = ROT ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width, fy = ROT ? (r.right - e.clientX) / r.width : (e.clientY - r.top) / r.height;
+  return [BV.cx + (fx * bigC.width - bigC.width / 2) / bigS, BV.cy - (fy * bigC.height - bigC.height / 2) / bigS];
+}
+function goTo(p) { setWaypoint(p.x, p.y, p.name); haptic(12); renderMapSide(); drawBig(); }
+// pan with one finger, pinch or wheel to zoom, tap to pick
+const PT = new Map(); let pinch0 = 0, z0 = 1, moved = 0;
+bigC.addEventListener('pointerdown', e => { e.preventDefault(); try { bigC.setPointerCapture(e.pointerId); } catch (_) {} PT.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (PT.size === 2) { const [a, b] = [...PT.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = BV.z; } });
+bigC.addEventListener('pointermove', e => {
+  const q = PT.get(e.pointerId); if (!q) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; PT.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+  if (PT.size >= 2) { const [a, b] = [...PT.values()]; BV.z = z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (pinch0 || 1); moved += 99; }
+  else { const d = rd(dx, dy), dpr = bigC.width / (ROT ? bigC.getBoundingClientRect().height : bigC.getBoundingClientRect().width); BV.cx -= d[0] * dpr / bigS; BV.cy += d[1] * dpr / bigS; }
+  drawBig();
 });
+const ptEnd = e => {
+  if (!PT.has(e.pointerId)) return; const single = PT.size === 1; PT.delete(e.pointerId); if (!single || moved > 10) return;
+  const [x, y] = toWorld(e); if (x < XMIN || x > XMAX || y < YMIN || y > YMAX) return;
+  let best = null, bd = 26 / bigS * Math.min(devicePixelRatio || 1, 2); for (const p of POIS) { if (!MF[p.cat]) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } }
+  if (best) goTo(best); else { setWaypoint(x, y); haptic(10); renderMapSide(); drawBig(); }
+};
+bigC.addEventListener('pointerup', ptEnd); bigC.addEventListener('pointercancel', e => PT.delete(e.pointerId));
+bigC.addEventListener('wheel', e => { e.preventDefault(); BV.z *= e.deltaY > 0 ? 0.87 : 1.15; drawBig(); }, { passive: false });
 addEventListener('resize', () => { if (!$('mapov').hidden) drawBig(); });
+// side panel
+function renderMapSide() {
+  let h = ''; for (const c of CATS) h += '<button class="chip' + (MF[c.id] ? ' on' : '') + '" data-f="' + c.id + '" style="--c:' + c.col + '">' + svg(ICONS[c.icon]) + c.name + '</button>';
+  h += '<i class="sep"></i>'; for (const l of LAYERS) h += '<button class="chip lay' + (MF[l.id] ? ' on' : '') + '" data-f="' + l.id + '">' + svg(ICONS[l.icon]) + l.name + '</button>';
+  $('chips').innerHTML = h;
+  const list = POIS.filter(p => MF[p.cat]).map(p => ({ p, d: Math.hypot(p.x - mapX(), p.y - mapY()) })).sort((a, b) => (isWp(b.p) - isWp(a.p)) || a.d - b.d);
+  $('poiList').innerHTML = list.length ? list.map(({ p, d }, i) => '<button class="poi' + (isWp(p) ? ' on' : '') + '" data-i="' + POIS.indexOf(p) + '"><i style="--c:' + CAT[p.cat].col + '">' + svg(ICONS[CAT[p.cat].icon]) + '</i><span><b>' + p.name + '</b><small>' + (p.sub || CAT[p.cat].name) + '</small></span><em>' + (d > 950 ? (d / 1000).toFixed(1) + ' ק״מ' : Math.round(d / 10) * 10 + ' מ׳') + '</em></button>').join('') : '<p class="empty">אין מקומות בסינון הזה. הדלק קטגוריה למעלה.</p>';
+  const wp = POIS.find(isWp); $('wpInfo').textContent = waypoint ? 'יעד: ' + (wp ? wp.name : 'נקודה במפה') + ' · ' + Math.round(Math.hypot(waypoint.x - mapX(), waypoint.y - mapY())) + ' מ׳' : 'בחר מקום מהרשימה או גע במפה';
+  $('wpClear').hidden = !waypoint;
+}
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; if (f === 'people') setPeople(!MF.people); else MF[f] = !MF[f]; saveMF(); haptic(8); renderMapSide(); drawBig(); });
+$('mapAll').addEventListener('click', () => { const any = CATS.some(c => !MF[c.id]); for (const c of CATS) MF[c.id] = any; saveMF(); haptic(8); renderMapSide(); drawBig(); });
+let listDrag = 0, ly0 = null;
+$('poiList').addEventListener('pointerdown', e => { ly0 = [e.clientX, e.clientY]; listDrag = 0; });
+$('poiList').addEventListener('pointermove', e => { if (!ly0) return; const d = rd(e.clientX - ly0[0], e.clientY - ly0[1]); ly0 = [e.clientX, e.clientY]; listDrag += Math.abs(d[1]); if (TOUCH) $('poiList').scrollTop -= d[1]; });
+addEventListener('pointerup', () => { ly0 = null; });
+$('poiList').addEventListener('click', e => { if (listDrag > 8) return; const b = e.target.closest('[data-i]'); if (!b) return; const p = POIS[+b.dataset.i]; BV.cx = p.x; BV.cy = p.y; BV.z = Math.max(BV.z, 2.6); goTo(p); });
+$('zIn').addEventListener('click', () => { BV.z *= 1.5; drawBig(); }); $('zOut').addEventListener('click', () => { BV.z /= 1.5; drawBig(); });
+$('zMe').addEventListener('click', () => { BV.cx = mapX(); BV.cy = mapY(); BV.z = Math.max(BV.z, 2.6); drawBig(); });
+
 
 // ---------- main loop ----------
 let stIc = -1, camSnap = false, last = performance.now(), hudT = 0, lastHint = null, fireIc = '';
