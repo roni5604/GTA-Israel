@@ -333,6 +333,15 @@ body.touch .chip{padding:4px 8px;font-size:11.5px}
 body.touch .poi{padding:5px 7px}
 body.touch .poi i{width:28px;height:28px;font-size:15px}
 body.touch #mapside footer button{height:34px}
+/* run lock only appears while the stick is pushed far forward, never while driving */
+#joy.on #runLock{display:none}
+#joy.near #runLock{display:flex;opacity:.9}
+body.driving #runLock{display:none!important}
+#knob{display:flex;align-items:center;justify-content:center;color:#1c2129;font-size:30px}
+#knob svg{display:none}
+body.driving #knob svg{display:block}
+body.driving #joy{opacity:.8}
+body.touch.driving #slots{display:none}
 </style>
 </head>
 <body>
@@ -352,7 +361,7 @@ body.touch #mapside footer button{height:34px}
 <div id="hurt"></div>
 <div id="fade"></div>
 <div class="ov" id="bag" hidden><div class="box"><header><h2>התיק של שלו</h2><button id="bagSave">שמור משחק</button><button id="bagClose" class="pri">סגור</button></header><div id="bagGrid"></div></div></div>
-<div id="touch" hidden><div id="joyzone"><div id="joy"><i id="knob"></i><div id="runLock"><b>נעילת ריצה</b><i data-ic="run"></i></div></div></div>
+<div id="touch" hidden><div id="joyzone"><div id="joy"><i id="knob"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.6a7.4 7.4 0 0 1 7.2 5.7h-4.4a3 3 0 0 0-5.6 0H4.8A7.4 7.4 0 0 1 12 4.6zM4.7 12.6h4.1l2 2.2v4.5a7.4 7.4 0 0 1-6.1-6.7zm8.5 6.7v-4.5l2-2.2h4.1a7.4 7.4 0 0 1-6.1 6.7z"/></svg></i><div id="runLock"><b>נעילת ריצה</b><i data-ic="run"></i></div></div></div>
   <button id="tFire" class="foot" data-k="fire" aria-label="ירי או אגרוף"></button><button id="tJump" class="foot" data-k="jump" aria-label="קפיצה"><i data-ic="jump"></i></button>
   <button id="tKick" class="foot" data-k="kick" aria-label="בעיטה"><i data-ic="kick"></i></button><button id="tHook" data-k="hook"><i data-ic="heavy"></i></button><button id="tRoll" data-k="roll"><i data-ic="roll"></i></button>
   <button id="tCrouch" class="foot" data-k="crouch" aria-label="התכופפות"><i data-ic="crouch"></i></button><button id="tProne" class="foot" data-k="prone" aria-label="שכיבה"><i data-ic="prone"></i></button>
@@ -1381,7 +1390,7 @@ function useCar() {
   let best = null, bd = 3.6; for (const c of cars) { const d = Math.hypot(c.x - player.x, c.y - player.y); if (d < bd) { bd = d; best = c; } }
   if (!best) return;
   const lx = -Math.sin(best.heading), ly = Math.cos(best.heading); player.stance = 0; autoRun = false;      // the driver's side is the left of the car
-  if (best === myCar || best.stolen) { player.car = best; player.g.visible = false; cam.free = 0; return; }
+  if (best === myCar || best.stolen) { ownLights(best); player.car = best; player.g.visible = false; cam.free = 0; return; }
   let n = null;
   if (best.ai) {
     best.ai = null; best.v = 0; wanted = Math.min(5, wanted + 1); n = npcs.find(n => n.state === 'home' && !n.police && !n.friend);
@@ -1896,7 +1905,7 @@ function updatePlayer(dt) {
     const j = player.jack; j.t -= dt;
     if (!j.thrown && j.t < (j.n ? 0.75 : 0.3)) { j.thrown = true; sfx('hit'); if (j.n) { const n = j.n; fling(n, j.lx * 4.5 - Math.cos(j.car.heading) * 2, j.ly * 4.5 - Math.sin(j.car.heading) * 2, 3); n.hp -= 12; n.flinch = 1; stunNpc(n, 2.4); startAct(player, 'hook', 0.45); alarm(j.car.x, j.car.y, 20, false); } }
     player.z = H(player.x, player.y) + 0.14; player.g.position.set(player.x, player.z, -player.y); player.g.rotation.y = player.heading; animHuman(player.g, 0, dt, { act: player.act });
-    if (j.t <= 0) { player.car = j.car; player.g.visible = false; cam.free = 0; player.jack = null; toast(j.n ? 'גנבת את הרכב' : 'פרצת לרכב'); }
+    if (j.t <= 0) { ownLights(j.car); player.car = j.car; player.g.visible = false; cam.free = 0; player.jack = null; toast(j.n ? 'גנבת את הרכב' : 'פרצת לרכב'); }
     return;
   }
   if (player.sinceHit > 10 && player.hp < 100) player.hp = Math.min(100, player.hp + 3 * dt);
@@ -1923,16 +1932,22 @@ function updatePlayer(dt) {
   player.g.position.set(player.x, player.z - player.g.rotation.z * 0.2 + (HIGH && player.stance === 2 ? 0.4 : 0), -player.y); player.g.rotation.y = player.heading;
   animHuman(player.g, sp, dt, { crouch: player.stance === 1, prone: player.stance === 2, air: player.z > ground + 0.2, act: player.act, aim: aiming, long: w.long, flinch: player.flinch, firing: player.aimT > 0.6 });
 }
+function ownLights(c) { if (c.tailM) return; c.tailM = tailMat.clone(); c.g.traverse(m => { if (m.material === tailMat) m.material = c.tailM; }); }
+const DROADS = W.roads.filter(r => r.drivable).map(r => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of r.pts) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } return { r, bb: [a - 8, b - 8, c + 8, d + 8] }; });
+function roadDist(x, y) { let best = 99; for (const { r, bb } of DROADS) { if (x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3]) continue; for (let k = 1; k < r.pts.length; k++) { const a = r.pts[k - 1], b = r.pts[k], ex = b[0] - a[0], ey = b[1] - a[1], t = clamp(((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1), 0, 1), d = Math.hypot(x - a[0] - ex * t, y - a[1] - ey * t) - r.width / 2; if (d < best) best = d; } } return best; }
 function updateDriving(c, dt) {
   const pad = DRV.gas - DRV.brake, thr = pad ? pad : joyX || joyY ? (joyY < -0.45 ? 1 : joyY > 0.45 ? -1 : 0) : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), st = joyX ? -joyX : (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0), hb = keys.Space || DRV.hand || (DRV.brake && c.v > 9 && Math.abs(st) > 0.3);
   const bo = c.boost || 1; if (thr > 0) c.v += (c.v < 0 ? 16 : 7.5 * bo * (1 - Math.max(0, c.v) / (46 * bo))) * dt; else if (thr < 0) c.v -= (c.v > 0 ? 18 : 4.5 * (1 - Math.max(0, -c.v) / 10)) * dt;
+  c.offT = (c.offT || 0) - dt; if (c.offT <= 0) { c.offT = 0.25; c.off = roadDist(c.x, c.y) > 1.2; }
+  if (c.off) { c.v -= c.v * 1.1 * dt; if (Math.abs(c.v) > 4) { shake = Math.max(shake, 0.05); if (rnd() < dt * 6) haptic(4); } }      // grass and dirt slow the car and shake it
+  if (c.tailM) c.tailM.color.setHex((thr < 0 && c.v > 0.5) || hb ? 0xff2a2a : 0x8a0c0c);
   c.v -= c.slope * 9.8 * 0.55 * dt; c.v -= c.v * (hb ? 2.6 : 0.22) * dt; if (!thr && Math.abs(c.v) < 0.25) c.v = 0;
   const maxSteer = 0.62 / (1 + Math.abs(c.v) * 0.075); c.steer += (st * maxSteer - c.steer) * Math.min(1, dt * 7);
   const slide = hb && Math.abs(c.v) > 7; c.heading += c.v * Math.tan(c.steer) / 2.7 * dt * (slide ? 1.7 : 1);      // handbrake turns let the back slide out
   if (c.mv == null) c.mv = c.heading; c.mv += angDiff(c.mv, c.heading) * Math.min(1, dt * (slide ? 1.5 : 10));
   c.x += Math.cos(c.mv) * c.v * dt; c.y += Math.sin(c.mv) * c.v * dt; if (slide && Math.abs(angDiff(c.mv, c.heading)) > 0.3) { shake = Math.max(shake, 0.04); if (rnd() < dt * 8) haptic(5); }
   const cx = Math.cos(c.heading), cy = Math.sin(c.heading);
-  for (const s of [1, -1]) { const p = { x: c.x + cx * s * (c.L / 2 - 0.9), y: c.y + cy * s * (c.L / 2 - 0.9) }; if (collide(p, 1.0)) { c.x = p.x - cx * s * (c.L / 2 - 0.9); c.y = p.y - cy * s * (c.L / 2 - 0.9); if (Math.sign(c.v) === s) c.v *= -0.25; } }
+  for (const s of [1, -1]) { const p = { x: c.x + cx * s * (c.L / 2 - 0.9), y: c.y + cy * s * (c.L / 2 - 0.9) }; if (collide(p, 1.0)) { c.x = p.x - cx * s * (c.L / 2 - 0.9); c.y = p.y - cy * s * (c.L / 2 - 0.9); if (Math.sign(c.v) === s) { if (Math.abs(c.v) > 5) { haptic(Math.min(80, Math.abs(c.v) * 4)); shake = Math.max(shake, Math.min(0.5, Math.abs(c.v) * 0.03)); sfx('hit'); } c.v *= -0.25; } } }
   for (const o of cars) if (o !== c) { const dx = c.x - o.x, dy = c.y - o.y, d = Math.hypot(dx, dy); if (d < 2.3 && d > 0.01) { const push = (2.3 - d); c.x += dx / d * push * 0.6; c.y += dy / d * push * 0.6; o.x -= dx / d * push * 0.4; o.y -= dy / d * push * 0.4; if (Math.abs(c.v) > 3) { o.stun = 4; c.v *= 0.5; } placeCar(o); } }
   c.x = clamp(c.x, XMIN, XMAX); c.y = clamp(c.y, YMIN, YMAX);
   for (const n of npcs) if (n.g.visible && n.state !== 'dead' && !(n.hitCd > 0) && !n.zoff && Math.abs(c.v) > 2.5 && Math.hypot(n.x - c.x - cx * Math.sign(c.v) * 1.4, n.y - c.y - cy * Math.sign(c.v) * 1.4) < 1.5) runOver(n, c, cx, cy);
@@ -2070,10 +2085,10 @@ $('slots').addEventListener('pointerdown', e => { const t = e.target.closest('[d
 if (TOUCH) {
   $('touch').hidden = false; document.body.classList.add('touch');
   const zone = $('joyzone'), joy = $('joy'), knob = $('knob'), R = 64; let jid = null, bx = 0, by = 0, pendRun = false;
-  const jmove = e => { let [dx, dy] = rd((e.clientX - bx) / (R * 0.8), (e.clientY - by) / (R * 0.8)); const l = Math.hypot(dx, dy); pendRun = !player.car && !player.stance && dy < -1.75 && Math.abs(dx) < 0.95; $('runLock').classList.toggle('hot', pendRun); if (l > 1) { dx /= l; dy /= l; } joyX = Math.abs(dx) < 0.1 ? 0 : dx; joyY = Math.abs(dy) < 0.1 ? 0 : dy; knob.style.transform = 'translate(' + dx * R * 0.62 + 'px,' + dy * R * 0.62 + 'px)'; joy.classList.toggle('run', Math.min(1, l) > 0.93); };
+  const jmove = e => { let [dx, dy] = rd((e.clientX - bx) / (R * 0.8), (e.clientY - by) / (R * 0.8)); const l = Math.hypot(dx, dy); pendRun = !player.car && !player.stance && dy < -1.75 && Math.abs(dx) < 0.95; joy.classList.toggle('near', !player.car && !player.stance && dy < -0.95 && Math.abs(dx) < 1.1); $('runLock').classList.toggle('hot', pendRun); if (l > 1) { dx /= l; dy /= l; } joyX = Math.abs(dx) < 0.1 ? 0 : dx; joyY = Math.abs(dy) < 0.1 ? 0 : dy; knob.style.transform = 'translate(' + dx * R * 0.62 + 'px,' + (player.car ? 0 : dy * R * 0.62) + 'px)'; joy.classList.toggle('run', Math.min(1, l) > 0.93); };
   zone.addEventListener('pointerdown', e => { if (jid !== null) return; e.preventDefault(); if (autoRun) { autoRun = false; haptic(8); } jid = e.pointerId; try { zone.setPointerCapture(jid); } catch (_) {} const r = zone.getBoundingClientRect(); bx = e.clientX; by = e.clientY; joy.style.left = (ROT ? by - r.top : bx - r.left) + 'px'; joy.style.top = (ROT ? r.right - bx : by - r.top) + 'px'; joy.classList.add('on'); jmove(e); });
   zone.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); });
-  const jend = e => { if (e.pointerId !== jid) return; if (pendRun) { autoRun = true; haptic([12, 40, 12]); } pendRun = false; $('runLock').classList.remove('hot'); jid = null; joyX = joyY = 0; knob.style.transform = ''; joy.classList.remove('on', 'run'); joy.style.left = ''; joy.style.top = ''; };
+  const jend = e => { if (e.pointerId !== jid) return; if (pendRun) { autoRun = true; haptic([12, 40, 12]); } pendRun = false; $('runLock').classList.remove('hot'); jid = null; joyX = joyY = 0; knob.style.transform = ''; joy.classList.remove('on', 'run', 'near'); joy.style.left = ''; joy.style.top = ''; };
   zone.addEventListener('pointerup', jend); zone.addEventListener('pointercancel', jend);
   const ACT = { exit: () => useCar(), horn, bag: () => toggleOv('bag'), roll, crouch: () => setStance(1), prone: () => setStance(2), run: toggleRun, jab: () => move('jab'), kick: () => move('kick'), hook: () => move('hook'), lock: lockOn, med: useMedkit };
   for (const b of document.querySelectorAll('#touch button')) {
@@ -2230,10 +2245,10 @@ function frame(now) {
   } else if (!started) cam.yaw += dt * 0.05;
   cam.free -= dt;
   const c = player.car; cam.dist = lerp(cam.dist, c ? 9 + Math.abs(c.v) * 0.12 : inside ? 4.4 : 6, Math.min(1, dt * 3));
-  if (c && cam.free <= 0 && Math.abs(c.v) > 1) cam.yaw += angDiff(cam.yaw, c.heading + (c.v < -1 ? Math.PI : 0)) * Math.min(1, dt * 2.2);
+  if (c && cam.free <= 0 && Math.abs(c.v) > 1) { cam.yaw += angDiff(cam.yaw, c.heading + (c.v < -1 ? Math.PI : 0)) * Math.min(1, dt * 3.2); cam.pitch += (0.2 + Math.min(0.08, Math.abs(c.v) * 0.003) - cam.pitch) * Math.min(1, dt * 2); }
   const ty = player.z + (c ? 1.5 : [1.55, 1.05, 0.55][player.stance]), cp = Math.cos(cam.pitch);
   aimK = lerp(aimK, started && !c && !player.dead && curW().kind === 'gun' ? 1 : 0, Math.min(1, dt * 8));      // over-the-shoulder camera while a gun is out
-  const fx = Math.cos(cam.yaw), fy = Math.sin(cam.yaw), sx = player.x + fy * 0.75 * aimK, sy = player.y - fx * 0.75 * aimK, cd = cam.dist * (1 - 0.45 * aimK), la = 9 * aimK;
+  const fx = Math.cos(cam.yaw), fy = Math.sin(cam.yaw), sx = player.x + fy * 0.75 * aimK, sy = player.y - fx * 0.75 * aimK, cd = cam.dist * (1 - 0.45 * aimK), la = 9 * aimK + (c ? 2.5 + Math.min(6, Math.abs(c.v) * 0.25) : 0);
   let gx = sx - fx * cd * cp, gy = sy - fy * cd * cp, gz = ty + Math.sin(cam.pitch) * cd * (1 - 0.5 * aimK) + 0.2 * aimK;
   if (!inside) {            // keep the camera out of buildings: pull it toward the player until the line between them is clear
     const steps = Math.ceil(cd / 0.4); let t = 1;
