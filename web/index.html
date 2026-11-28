@@ -1953,6 +1953,7 @@ function updatePlayer(dt) {
   if (inside) roomCollide(); else { player.x = clamp(player.x, XMIN, XMAX); player.y = clamp(player.y, YMIN, YMAX); }
   const ground = H(player.x, player.y) + 0.14;
   if (keys.Space && player.stance) { player.stance = 0; keys.Space = false; } else if (keys.Space && player.z <= ground + 0.02) player.vz = 5.2;
+  if (player.z > ground + 1.4) { player.z = ground; player.vz = 0; }      // never hang in the air: a jump only reaches about 1 m, so anything higher is a teleport or a slope
   player.vz -= 14 * dt; player.z += player.vz * dt; if (player.z < ground) { player.z = ground; player.vz = 0; }
   player.speed = sp;
   const pr = player.stance === 2 && !(player.g.userData.set && player.g.userData.set.prone) ? -1.42 : 0; player.g.rotation.z += (pr - player.g.rotation.z) * Math.min(1, dt * 9);
