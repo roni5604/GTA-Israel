@@ -463,7 +463,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
     <section><h3>שלל</h3><ul><li>פצועים מדממים, צולעים ובורחים לאט. מי שנדרס לאט נופל וקם, ומי שנדרס מהר עף.</li><li>עוברים על גופה ולוקחים את הכסף אוטומטית.</li><li>נשק של חמוש שמת מרחף ליד הגופה עם הילה. עוברים דרכו כדי לאסוף.</li><li>ברחבי הישוב מרחפים חפצים עם הילה: נשקים (זהוב), כסף (ירוק), ערכות עזרה (אדום) ואפודים (כחול). הם חוזרים אחרי כמה דקות.</li><li>גופה נעלמת אחרי כשתי דקות וחצי.</li></ul></section>
     <section><h3>חנויות</h3><ul><li>כל חנות היא בניין עם חלון ראווה, סוכך ושלט על החזית, ובמפה ריבוע בצבע שלה. עומדים מול הדלת. ליד חנות לוחצים <kbd>E</kbd> ונכנסים פנימה. קונים ליד הקופה, ויוצאים בשטיח הירוק.</li><li>חנות נשק (אדום): נשקים, תחמושת ואפוד מגן.</li><li>פיצה וקפה (חום-אדום): אוכל שמוסיף חיים, קפה לריצה מהירה ועבודת משלוח.</li><li>מכולת (ירוק): אוכל שמוסיף חיים, משקה אנרגיה, ערכות עזרה ראשונה ועבודת משלוח.</li><li>מרפאה (תכלת): טיפול מלא וערכות. <kbd>K</kbd> משתמש בערכה.</li><li>חנות בגדים (סגול): חולצה, מכנסיים וכובע. החלפת בגדים מוחקת כוכבים.</li><li>מוסך (כתום): הבאת הרכב שלך, שדרוג מנוע, שריון וצבע.</li></ul></section>
     <section><h3>החברים</h3><ul><li>שבעה חברים גרים בבתים משלהם ליד ארבל 27, מסומנים במפה בתכלת. אפשר להיכנס לכל בית, והספה מחזירה חיים.</li><li>ליד חבר לוחצים <kbd>E</kbd> כדי לצרף אותו או לשחרר. חברים בחבורה הולכים אחריך, יורים במי שאתה תוקף ובמי שתוקף אותך.</li><li>אם תפגע בחבר הוא יעזוב ויתקוף אותך. חבר בחבורה מוגן מהירי שלך: שחרר אותו קודם.</li></ul></section>
-    <section><h3>משימות</h3><ul><li>במפה (M) יש לשונית "משימות". בוחרים משימה ולוחצים "התחל". אפשר להתחיל גם מתפריט המאפייה ומתפריט שרון וזיו.</li><li>במהלך משימה כרטיס קטן מראה את השלב, המרחק והזמן. ✕ או <kbd>L</kbd> מבטלים בלי קנס.</li><li>כל משימה משלמת פעם אחת. אחרי כשל אפשר לנסות שוב.</li></ul></section>
+    <section><h3>משימות</h3><ul><li>במפה (M) יש לשונית "משימות" עם 8 משימות. בוחרים משימה ולוחצים "התחל". חלק אפשר להתחיל גם מתפריט החנות (המאפייה, שרון וזיו, מכבי, מוסך דור אלון).</li><li>ברוב המשימות "התחל" רק מסמן נקודת מפגש. המשימה מתחילה כשמגיעים אליה.</li><li>במהלך משימה כרטיס קטן מראה את השלב, המרחק והזמן. ✕ או <kbd>L</kbd> מבטלים בלי קנס.</li><li>כל משימה משלמת פעם אחת. אחרי כשל אפשר לנסות שוב.</li></ul></section>
     <section><h3>כסף ועבודה</h3><ul><li>במכולת לוקחים משלוח: מגיעים ליעד לפני שהזמן נגמר ומקבלים תשלום לפי המרחק.</li><li>כסף לוקחים גם מגופות.</li><li>הכסף, הנשקים, הבגדים ושדרוגי הרכב נשמרים בדפדפן הזה.</li></ul></section>
     <section><h3>חיים ומוות</h3><ul><li>הפס הירוק הוא חיים, הכחול הוא אפוד מגן.</li><li>החיים מתמלאים לאט אחרי 10 שניות בלי פגיעה.</li><li>אם מתים: חוזרים לארבל 27, מאבדים את כל הנשקים וחצי מהכסף, ומקבלים אקדח עם 12 כדורים.</li></ul></section>
     <section><h3>מפה וניווט</h3><ul><li><kbd>M</kbd> פותח מפה מלאה. לחיצה על נקודה קובעת יעד.</li><li>קו ורוד במפה הקטנה מוביל ליעד, ועמוד אור ורוד מסמן אותו כשמתקרבים.</li><li><kbd>P</kbd> מציג או מסתיר אנשים במפה. צהוב: תושב, אדום: תוקף אותך, ירוק: גופה עם שלל.</li></ul></section>
@@ -1342,7 +1342,7 @@ function clearLine(x0, y0, x1, y1) { const k = Math.ceil(Math.hypot(x1 - x0, y1 
 // ---------- combat ----------
 const alive = n => n.g.visible && n.state !== 'dead';
 function provoke(n) {
-  if (n.thief) return;
+  if (n.thief || n.patient || n.debtor) return; if (n.vandal) { n.aggro = true; return; }
   if (n.friend) { if (n.state === 'dead') return; if (n.crew) { n.crew = false; toast(n.name + ' כועס עליך ועזב את החבורה'); } n.angry = 14; return; }
   if (n.state === 'dead' || n.state === 'home' || n.state === 'stun' || n.state === 'held') return; n.path = null; n.at = null;
   if (n.type === 'civil' || n.hp < 30) { n.state = 'flee'; n.timer = 9 + rnd() * 5; }
@@ -1351,12 +1351,15 @@ function provoke(n) {
 }
 function alarm(x, y, r, gun) {
   for (const n of npcs) {
-    if (!alive(n) || n.friend || n.state === 'fight' || n.state === 'shoot') continue; const d = Math.hypot(n.x - x, n.y - y); if (d > r) continue;
+    if (!alive(n) || n.friend || n.misNpc || n.state === 'fight' || n.state === 'shoot') continue; const d = Math.hypot(n.x - x, n.y - y); if (d > r) continue;
     if (n.type === 'armed' && d < 45) provoke(n); else if (n.type === 'fighter' && d < 14 && !gun) provoke(n); else { n.state = 'flee'; n.timer = 7 + rnd() * 5; n.path = null; n.at = null; }
   }
 }
-function killNpc(n) { n.state = 'dead'; n.timer = n.friend ? 45 : 150; if (n.friend) { n.crew = false; n.angry = 0; } n.fall = 0; if (!n.vz && !n.zoff) pool(n.x, n.y); n.loot = { money: n.money, w: null, ammo: 0 }; if (n.wp) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; if (!n.noWanted) wanted = Math.min(5, wanted + (n.police ? 2 : 1)); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
+function killNpc(n) { n.state = 'dead'; n.timer = n.friend ? 45 : 150; if (n.friend) { n.crew = false; n.angry = 0; } n.fall = 0; if (!n.vz && !n.zoff) pool(n.x, n.y); n.loot = n.misNpc ? null : { money: n.money, w: null, ammo: 0 }; if (n.police && mis && mis.id === 'evade') mis.copHarmed = true; if (n.wp && !n.misNpc) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; if (!n.noWanted) wanted = Math.min(5, wanted + (n.police ? 2 : 1)); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
 function hurt(n, dmg, kx, ky) {
+  if (n.patient) return;            // the injured man is protected from the player, like a crew member
+  if (n.police && mis && mis.id === 'evade' && mis.stage === 'evade') mis.copHarmed = true;
+  if (n.debtor && mis && mis.id === 'collect') { if (n.paid) return; if (n.hp - dmg <= 30) { n.hp = 30; n.flinch = 1; debtorPay(n); return; } }      // debtors never die from the player or the crew
   if (!n.friend) crewTarget = n;
   if (!alive(n)) return; n.hp -= dmg; n.flinch = 1; hitT = n.hp <= 0 ? 0.4 : 0.16; $('hitm').classList.toggle('kill', n.hp <= 0); bleed(n.x, n.y, H(n.x, n.y) + 1.2, dmg > 60 ? 9 : 5);
   if (kx || ky) { n.x += kx; n.y += ky; collide(n, 0.4); }
@@ -1390,6 +1393,9 @@ function physNpc(n, dt) {
   if (n.state === 'dead' || n.state === 'stun') n.g.position.set(n.x, H(n.x, n.y) + 0.14 + n.zoff, -n.y);
 }
 function runOver(n, c, cx, cy) {            // slow hit: knocked down and gets up. Fast hit: thrown over the car.
+  if (n.patient) { if (mis && mis.cond != null) mis.cond -= 15; n.hitCd = 1.5; return; }
+  if (n.debtor && mis && mis.id === 'collect') { n.hitCd = 1.5; if (!n.paid) debtorPay(n); return; }
+  if (n.police && mis && mis.id === 'evade' && mis.stage === 'evade') mis.copHarmed = true;
   const sp = Math.abs(c.v), sg = Math.sign(c.v), side = (rnd() - 0.5) * 3, fast = sp >= 6; n.hitCd = 0.7; n.flinch = 1; haptic(40); shake = Math.max(shake, 0.25); sfx('hit'); bleed(n.x, n.y, H(n.x, n.y) + 1, fast ? 10 : 5);
   n.hp -= fast ? 40 + sp * 8 : 15 + sp * 3; const k = fast ? 0.9 : 0.6;
   fling(n, cx * sg * sp * k - cy * side * (fast ? 1 : 0.3), cy * sg * sp * k + cx * side * (fast ? 1 : 0.3), fast ? 3.5 + sp * 0.25 : 2.5);
@@ -1651,6 +1657,7 @@ function rollPickup() {
 for (let i = 0; i < 36; i++) { const n = WALKM[(rnd() * WALKM.length) | 0], p = { x: n.x + (rnd() - 0.5) * 8, y: n.y + (rnd() - 0.5) * 8 }; collide(p, 1); const k = rollPickup(); addPickup(p.x, p.y, k[0], k[1]); }
 function takePickup(p) {
   const d = p.data;
+  if (d.misCoin) { p.taken = true; if (mis && mis.id === 'collect') mis.collected++; toast('גבית 250 ₪ לעומרי'); sfx('hit'); haptic([8, 25, 8]); return; }
   if (d.misCase) { if (mis && mis.id === 'thief') mis.hasCase = true; toast('לקחת את הקופה של הסופר'); sfx('hit'); haptic([8, 25, 8]); return; }
   if (p.kind === 'cash') { player.money += d.amt; toast('מצאת ' + d.amt + ' ₪'); }
   else if (p.kind === 'medkit') { player.medkits++; toast('אספת ערכת עזרה ראשונה. K כדי להשתמש.'); }
@@ -1934,7 +1941,7 @@ function useMedkit() { if (player.dead || !player.medkits) return; if (player.hp
 // ---------- shop ----------
 const SHIRTS = [['טרנינג שחור', 0x15161a], ['כחולה', 0x2f6db5], ['אדומה', 0xb53a3a], ['לבנה', 0xf2f2f2], ['שחורה', 0x1c1c20], ['ירוקה', 0x3d8a55], ['צהובה', 0xd9a428], ['סגולה', 0x7b4ea3]], TROUSERS = [['טרנינג שחור', 0x15161a], ['ג׳ינס כהה', 0x2d3550], ['שחורים', 0x1a1a1c], ['חאקי', 0x7a6a55], ['אפורים', 0x8a8f99]];
 function shopItems(t) {
-  const mm = MISSIONS.find(m => m.at() === curShop); const misItem = it => { if (mm && mm.id === 'party') return; if (mm && misAvailable(mm) && !mis) it.push({ id: 'mis-' + mm.id, name: 'משימה: ' + mm.name, desc: mm.desc + ' · ' + mm.reward, price: 0, act: () => { closeOv(); setTimeout(() => openOffer(mm.id), 30); } }); };
+  const misItem = it => { if (mis) return; for (const mm of MISSIONS) if (mm.at() === curShop && misAvailable(mm)) it.push({ id: 'mis-' + mm.id, name: 'משימה: ' + mm.name, desc: mm.desc + ' · ' + mm.reward, price: 0, act: () => { closeOv(); setTimeout(() => openOffer(mm.id), 30); } }); };
   const P = player, it = [], add = (id, name, desc, price, act, owned, blocked) => it.push({ id, name, desc, price, act, owned, blocked });
   if (t === 'gun') {
     for (const w of WEAPONS) {
@@ -2139,6 +2146,9 @@ function updateNPC(n, dt) {
   }
   if (n.friend) return updateFriend(n, dt);
   if (n.thief && n.state === 'thief') return updateThief(n, dt);
+  if (n.patient && n.state !== 'dead') return updatePatient(n, dt);
+  if (n.vandal && n.state !== 'dead' && n.state !== 'stun') return updateVandal(n, dt);
+  if (n.debtor && (n.state === 'debtor' || n.state === 'surrender' || n.state === 'dflee')) return updateDebtor(n, dt);
   if (n.state === 'leave') {            // the police walk off and disappear once out of sight
     n.timer -= dt; const ax = n.x - player.x, ay = n.y - player.y, ad = Math.hypot(ax, ay) || 1; n.x += ax / ad * 2.2 * dt; n.y += ay / ad * 2.2 * dt; collide(n, 0.4); n.heading = Math.atan2(ay, ax);
     if (ad > 40 || n.timer <= 0) { n.state = 'home'; n.g.visible = false; n.path = null; n.x = n.home.x; n.y = n.home.y; n.at = n.home; return; }
@@ -2259,6 +2269,7 @@ const MBY = {}; for (const m of MISSIONS) MBY[m.id] = m;
 function misAvailable(m) { return m.ok() && !MISSION_DONE[m.id]; }
 function openOffer(id) {
   const m = MBY[id]; if (!m || !misAvailable(m)) return;
+  if (id === 'evade' && wanted > 0) { toast('קודם תתנקה מהמבוקש שיש עליך.'); return; }
   if (mis) { toast('סיים קודם את המשימה הנוכחית'); return; } if (job) { toast('סיים קודם את המשלוח'); return; }
   misOfferId = id; misResult = null; $('moName').textContent = m.name; $('moDesc').textContent = m.desc; $('moReward').textContent = 'תגמול: ' + m.reward; openOv('misOffer');
 }
@@ -2288,6 +2299,7 @@ function startMission(id) {
       say('שחר: ערב משחקים אצלי הערב. תביא את ליעד ואת אריאל.');
     } else if (id === 'thief') say('שרון: הוא יצא עם הקופה! תפוס אותו!');
   };
+  if (m.rally) { mis.stage = 'rally'; mis.go = () => { mis.ready = true; say('משימה: ' + m.name); newMissionBegin(); }; mis.line = 'הגע ל' + m.rally; const r = rallyPoint(id); if (r) misTarget(r.x, r.y); return; }
   if (RM) go(); else fadeDo(go);
 }
 function endMission(result, msg) {
@@ -2295,7 +2307,7 @@ function endMission(result, msg) {
   for (const n of m.npcs) { scene.remove(n.g); if (n.tag) scene.remove(n.tag); const i = npcs.indexOf(n); if (i >= 0) npcs.splice(i, 1); if (aimTgt === n) aimTgt = null; if (crewTarget === n) crewTarget = null; }
   for (const p of m.pickups) { const i = pickups.indexOf(p); if (i >= 0) { scene.remove(p.g); pickups.splice(i, 1); } }
   if (m.crew0) for (const n of npcs) if (n.friend && n.crew && !m.crew0.has(n)) toggleCrew(n);
-  clearWaypoint(); tq.length = 0; mis = null;
+  clearWaypoint(); if (result !== 'success') tq.length = 0; mis = null;
   if (result === 'success') {
     const pay = m.payout || 0; let first = false;
     if (!MISSION_DONE[m.id]) { MISSION_DONE[m.id] = true; saveMissions(); first = true; player.money += pay; saveGame(); }
@@ -2306,8 +2318,14 @@ function misFail(msg) { endMission('fail', msg); }
 function misTick(dt) {
   if (!mis) return; const m = mis;
   if (player.dead) return endMission('death', 'נהרגת. המשימה נכשלה.');
-  if (m.stage === 'intro') { if (m.ready && quiet()) { if (m.id === 'bread') breadStop(); else if (m.id === 'party') m.stage = 'recruit'; else if (m.id === 'thief') thiefSpawn(); } return; }
-  if (m.t != null && quiet() && !(m.freezeInside && inside)) { m.t -= dt; if (m.t <= 0) { m.t = 0; return m.onTimeout(); } }
+  if (m.stage === 'rally') {
+    const r = rallyPoint(m.id); if (!r) return misFail('נקודת המפגש לא זמינה.'); misTarget(r.x, r.y);
+    if (m.id === 'evade' && wanted > 0) { m.line = 'יש עליך מבוקש. תתנקה וחזור לשרון.'; return; }
+    m.line = 'הגע ל' + MBY[m.id].rally; if (arrived()) { m.stage = 'intro'; if (RM) m.go(); else fadeDo(m.go); }
+    return;
+  }
+  if (m.stage === 'intro') { if (m.ready && quiet()) { if (MBY[m.id].rally) { newMissionStart(); return; } if (m.id === 'bread') breadStop(); else if (m.id === 'party') m.stage = 'recruit'; else if (m.id === 'thief') thiefSpawn(); } return; }
+  if (m.t != null && (quiet() || m.tAlways) && !(m.freezeInside && inside)) { m.t -= dt; if (m.t <= 0) { m.t = 0; return m.onTimeout(); } }
   if (m.id === 'bread') {
     if (m.stage === 'goto' && arrived()) {
       const s = m.stops[m.i], d = Math.hypot(s.x - m.from[m.i].x, s.y - m.from[m.i].y); m.pay += 60 + d * 0.5; m.t = null;
@@ -2318,6 +2336,7 @@ function misTick(dt) {
     } else if (m.stage === 'wait' && quiet()) breadStop();
   } else if (m.id === 'party') partyTick(dt);
   else if (m.id === 'thief') thiefTick(dt);
+  else newMissionTick(dt);
 }
 function breadStop() {
   const m = mis, s = m.stops[m.i], d = Math.hypot(s.x - m.from[m.i].x, s.y - m.from[m.i].y);
@@ -2370,6 +2389,143 @@ function updateThief(n, dt) {            // runs along the walking graph, away f
   if (n.path && n.pi < n.path.length) { const b = n.path[n.pi], dx = b.x - n.x, dy = b.y - n.y, d = Math.hypot(dx, dy); if (d < 0.7) n.pi++; else { sp = n.speed; n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 8); n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; collide(n, 0.4); } } else n.path = null;
   n.g.position.set(n.x, H(n.x, n.y) + 0.14 + n.zoff, -n.y); n.g.rotation.y = n.heading; animHuman(n.g, sp, dt, { flinch: n.flinch });
 }
+// ---------- missions 4-8: each starts with a quiet drive to a meeting point; nothing spawns until you arrive ----------
+const GARAGE = SHOPS.find(s => s.name === 'מוסך דור אלון'), CLINIC = SHOPS.find(s => s.name.indexOf('מכבי') >= 0);
+MISSIONS.push(
+  { id: 'race', name: 'מירוץ דור אלון', desc: 'סבב נגד השעון מהמוסך לבית המועצה וחזרה, דרך 8 נקודות, באותו רכב.', reward: '600 ₪', rally: 'מוסך דור אלון', at: () => GARAGE, ok: () => !!GARAGE },
+  { id: 'defend', name: 'שקט בשכונה', desc: 'ונדליסטים מגיעים בשלושה גלים לשבור את החלון של שרון וזיו. תשמור על החנות.', reward: '450 ₪', rally: 'שרון וזיו', at: () => SUPER, ok: () => !!SUPER },
+  { id: 'rescue', name: 'הצלה נגד הזמן', desc: 'פצוע שוכב ליד ספסל ולא מסוגל ללכת לבד. תוליך אותו ברגל למכבי לפני שמצבו מתדרדר.', reward: '350 ₪', rally: 'מכבי', at: () => CLINIC, ok: () => !!CLINIC },
+  { id: 'evade', name: 'מסלול בריחה', desc: 'המשטרה מחפשת אותך על פריצה שלא עשית. תתנקה משני כוכבים בלי לפגוע באף שוטר. שים לב: הכוכבים אמיתיים. אם תבטל או תיכשל באמצע, הם נשארים עליך ותצטרך להתנקות לבד.', reward: '400 ₪', rally: 'שרון וזיו', at: () => SUPER, ok: () => !!SUPER },
+  { id: 'collect', name: 'הגבייה של עומרי', desc: 'שלושה חבר׳ה חייבים לעומרי 250 ₪ כל אחד. תגבה בלי להרוג אף אחד, וחצי מהקופה שלך.', reward: '375 ₪', rally: 'הבית של עומרי', at: () => { const f = FR('עומרי'); return f && { x: f.dx, y: f.dy }; }, ok: () => !!FR('עומרי') }
+);
+for (const m of MISSIONS) MBY[m.id] = m;
+const rallyPoint = id => { const a = MBY[id].at(); return a && { x: a.x, y: a.y }; };
+function addMisPickup(x, y, data) { addPickup(x, y, 'cash', Object.assign({ amt: 0 }, data), 1e9); const p = pickups[pickups.length - 1]; mis.pickups.push(p); return p; }
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// race
+function raceStart() {
+  const m = mis, g = nearestNode(DRIVEM, GARAGE.x, GARAGE.y), c = nearestNode(DRIVEM, -80, -40), h = nearestNode(DRIVEM, spawn.x, spawn.y);
+  const len = P => { let s = 0; for (let i = 1; i < P.length; i++) s += dist(P[i - 1], P[i]); return s; }, pick = (P, k) => { const r = []; for (let i = 1; i <= k; i++) r.push(P[Math.min(P.length - 1, Math.round(i * (P.length - 1) / k))]); return r; };
+  const out = findPath(g, c, DRIVE); let back = findPath(c, h, DRIVE), home = findPath(h, g, DRIVE);
+  if (!out) return misFail('לא נמצא מסלול למירוץ.');
+  if (!back || !home) { back = findPath(c, g, DRIVE) || out.slice().reverse(); home = null; }
+  m.cps = (home ? [...pick(out, 4), ...pick(back, 1), ...pick(home, 2)] : [...pick(out, 4), ...pick(back, 3)]).map(n => ({ x: n.x, y: n.y })).slice(0, 7); m.cps.push({ x: GARAGE.x, y: GARAGE.y });
+  m.L = len(out) + len(back) + (home ? len(home) : 0); m.stage = 'mount'; m.grace = 10;
+}
+function raceTick(dt) {
+  const m = mis;
+  if (m.stage === 'mount') { m.line = 'עלה על רכב כדי להתחיל'; if (player.car) { m.car0 = player.car; m.stage = 'race'; m.i = 0; m.t = Math.round(60 + m.L / 14); m.total = m.t; m.tAlways = true; m.onTimeout = () => misFail('איטי מדי. המסלול נסגר.'); say('צא לדרך!'); } return; }
+  const cp = m.cps[m.i]; misTarget(cp.x, cp.y);
+  if (player.car !== m.car0) { if (player.car && !m.wrongSaid) { m.wrongSaid = 1; say('חוזרים עם הרכב שהתחלת.'); } m.grace -= dt; m.line = 'חזור לרכב! ' + Math.ceil(m.grace); if (m.grace <= 0) misFail('ירדת מהרכב. המירוץ בוטל.'); return; }
+  m.grace = 10; m.wrongSaid = 0; m.line = 'נקודה ' + (m.i + 1) + '/8';
+  if (dist(player, cp) < 12) { m.i++; haptic([10, 30, 10]); if (m.i >= 8) { say('המכונאי: יפה! ככה נוסעים.'); m.payout = 600; return endMission('success'); } say('נקודה ' + m.i + ' מתוך 8.'); }
+}
+// defend the shop
+function defendStart() { const m = mis; m.hp = 100; m.wave = 0; m.next = 0; m.grace = 20; m.stage = 'defend'; spawnWave(); }
+function spawnWave() {
+  const m = mis; m.wave++; m.cur = [];
+  for (let k = 0; k < [2, 3, 3][m.wave - 1]; k++) { const nd = nodeAround(SUPER.x, SUPER.y, 40, 60); m.cur.push(spawnNpc({ name: 'ונדליסט', x: nd.x + k * 0.6, y: nd.y, w: 1.1, extra: { type: 'fighter', hp: 80, vandal: true, state: 'vandal', wp: m.wave >= 2 ? WBY.bat : null, cool: 1 + k * 0.4 } })); }
+}
+function defendTick(dt) {
+  const m = mis, left = m.cur.filter(n => n.state !== 'dead'), far = inside || dist(player, SUPER) > 80; m.bar = m.hp / 100; misTarget(SUPER.x, SUPER.y);
+  if (m.hp <= 0) return misFail('שרון: החלון נשבר. אני מסתדר מכאן לבד.');
+  if (far) { m.grace -= dt; m.line = 'חזור לחנות! ' + Math.ceil(m.grace); if (m.grace <= 0) return endMission('cancel', 'נטשת את החנות. המשימה בוטלה.'); } else { m.grace = 20; m.line = 'החנות: ' + Math.round(m.hp) + ' · גל ' + m.wave + '/3 · נשארו ' + left.length; }
+  if (left.length) return;
+  if (m.wave >= 3) { say('שרון: החלון שלם. תודה אחי, מגיע לך.'); m.payout = 450; return endMission('success'); }
+  m.next += dt; if (m.next >= 6) { m.next = 0; say(m.wave === 1 ? 'גל שני בדרך!' : 'גל אחרון!'); spawnWave(); }
+}
+function updateVandal(n, dt) {            // goes for the shop door; turns on the player only when hit or crowded
+  n.cool -= dt; n.act.t = Math.max(0, n.act.t - dt / n.act.dur); n.flinch = Math.max(0, n.flinch - dt * 4);
+  const pd = inside ? 1e9 : dist(n, player); if (pd < 4) n.aggro = true; if (n.aggro && pd > 15) n.aggro = false;
+  const t = n.aggro ? player : SUPER, dx = t.x - n.x, dy = t.y - n.y, d = Math.hypot(dx, dy) || 1; let sp = 0;
+  n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 9);
+  if (d > (n.aggro ? 1.35 : 2)) { sp = n.aggro ? 4.6 : 3.6; n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; collide(n, 0.4); }
+  else if (n.cool <= 0) {
+    if (n.aggro) { const h = NPC_HITS[(rnd() * NPC_HITS.length) | 0]; n.cool = h[2] + rnd() * 0.4; startAct(n, n.wp ? 'swing' : h[0], h[3]); sfx('hit'); hitPlayer(h[1] * (n.wp ? 1.4 : 1), dx / d * h[4], dy / d * h[4]); }
+    else { n.cool = 1.5; startAct(n, n.wp ? 'swing' : 'kick', 0.5); sfx('hit'); if (mis && mis.id === 'defend') mis.hp = Math.max(0, mis.hp - 8); }
+  }
+  n.g.position.set(n.x, H(n.x, n.y) + 0.14 + n.zoff, -n.y); n.g.rotation.y = n.heading; animHuman(n.g, sp, dt, { act: n.act, guard: n.aggro, flinch: n.flinch });
+}
+// rescue
+function rescueStart() {
+  const m = mis; let L = spots.filter(s => { const d = dist(s, CLINIC); return d >= 200 && d <= 350; }); if (!L.length) L = spots.filter(s => dist(s, CLINIC) >= 120);
+  const s = L[(rnd() * L.length) | 0] || { x: CLINIC.x + 150, y: CLINIC.y }, nd = nearestNode(WALKM, s.x, s.y); m.bench = { x: nd.x, y: nd.y }; m.stage = 'tobench';
+}
+function rescueTick(dt) {
+  const m = mis;
+  if (m.stage === 'tobench') { m.line = 'הגע לפצוע'; misTarget(m.bench.x, m.bench.y); if (arrived()) { m.pat = spawnNpc({ name: 'הפצוע', x: m.bench.x + 1, y: m.bench.y, extra: { type: 'civil', state: 'patient', patient: true } }); say('הפצוע: הרגל לא זזה לי. תוליך אותי למרפאה?'); m.stage = 'meet'; } return; }
+  if (m.stage === 'meet') { m.line = 'הפצוע מדבר…'; if (quiet()) { m.stage = 'escort'; m.cond = 100; } return; }
+  if (quiet()) m.cond -= dt / 2.5;
+  if (m.cond <= 0) { m.pat.state = 'dead'; return misFail('הפצוע התמוטט בדרך. לא הספקנו.'); }
+  m.bar = m.cond / 100; misTarget(CLINIC.x, CLINIC.y); m.line = 'הפצוע · מצב: ' + Math.ceil(m.cond) + ' · ' + Math.round(dist(m.pat, CLINIC)) + ' מ׳ למרפאה';
+  if (arrived() && dist(m.pat, player) < 12) { say('האחות: קיבלנו אותו. עשית מצווה.'); m.payout = 350; endMission('success'); }
+}
+function updatePatient(n, dt) {
+  const m = mis; let sp = 0;
+  if (m && m.stage === 'escort') {
+    if (player.car && !m.carSaid) { m.carSaid = 1; say('הפצוע לא מסוגל לעלות לרכב.'); } if (!player.car) m.carSaid = 0;
+    const d = dist(n, player);
+    if (!inside && !player.car) {
+      if (n.wait) { if (d < 8) n.wait = false; }
+      else if (d > 30) { n.wait = true; say('הפצוע נשאר מאחור!'); }
+      else if (d > 2.2) { const dx = player.x - n.x, dy = player.y - n.y; sp = Math.min(3, d); n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; collide(n, 0.4); n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 6); }
+    }
+  }
+  n.g.position.set(n.x, H(n.x, n.y) + 0.14, -n.y); n.g.rotation.y = n.heading; animHuman(n.g, sp, dt, { crouch: !m || m.stage !== 'escort' });
+}
+// evade: the two stars are real and stay if you cancel or fail
+function evadeTick(dt) {
+  const m = mis; if (m.copHarmed) return misFail('שרון: אמרתי בלי לפגוע בשוטרים! העסק בטל.');
+  m.line = wanted > 0 ? 'התנקה מהכוכבים · בלי לפגוע בשוטרים' : 'נקי… עוד ' + Math.ceil(5 - m.clean) + ' שנ׳';
+  if (wanted <= 0) { m.clean += dt; if (m.clean >= 5) { say('שרון: נקי? יפה. קח משהו על ההלם.'); m.payout = 400; endMission('success'); } } else m.clean = 0;
+}
+// collect for Omri
+function collectStart() {
+  const m = mis, B = BAKERY || { x: -165, y: -5 }, P = SHOPS.find(s => s.name === 'פיצה לייק') || { x: -117, y: -153 }, C = SHOPS.find(s => s.name === 'כללית') || { x: -80, y: -40 };
+  m.debtors = [['יוסי', B], ['ניר', P], ['אבי', C]].map(([name, a], k) => { const nd = nodeAround(a.x, a.y, 8, 25); return spawnNpc({ name, x: nd.x, y: nd.y, extra: { type: 'civil', state: 'debtor', debtor: k + 1, threat: 0, paid: false, speed: 4 } }); });
+  m.k = 0; m.collected = 0; m.stage = 'collect';
+}
+function threatening(n) { if (player.car || inside || player.dead) return false; const d = dist(n, player); return curW().kind === 'gun' ? aimTgt === n && d <= 12 : d <= 6; }
+function debtorPay(n) {
+  if (n.paid || !mis || mis.id !== 'collect') return; n.paid = true; n.state = 'surrender'; n.wp = null; n.hp = Math.max(n.hp, 30);
+  say(n.debtor === 1 ? 'יוסי: בסדר, הנה 250. תגיד לעומרי שסגרנו.' : n.debtor === 2 ? 'ניר: טוב, תפסת! הנה הכסף, רק תפסיק לרדוף.' : 'אבי: רגע! יש לי. קח ותסתדר.');
+  mis.coin = addMisPickup(n.x + 0.9, n.y, { misCoin: true });
+}
+function collectTick(dt) {
+  const m = mis; for (const n of m.debtors) if (n.state === 'dead') return misFail('עומרי: אמרתי בלי הרוגים. העסק בטל.');
+  if (m.collected >= 3) { say('עומרי: 750 נכנס. 375 שלך, כפי שהבטחתי.'); m.payout = 375; return endMission('success'); }
+  if (m.coin) { m.line = 'קח את הכסף'; m.bar = null; misTarget(m.coin.x, m.coin.y); if (m.coin.taken) { m.coin = null; m.k++; } return; }
+  const n = m.debtors[m.k], d = dist(n, player), th = threatening(n); misTarget(n.x, n.y);
+  if (n.debtor === 2) {
+    if (n.state === 'debtor' && d < 20) { n.state = 'dflee'; say('ניר בורח!'); }
+    if (n.state === 'dflee' && th && d <= 12) n.state = 'surrender'; else if (n.state === 'surrender' && (!th || d > 12)) n.state = 'dflee';
+    if (n.state !== 'debtor' && d > 150) return misFail('החייב ברח לו. חזור לעומרי.');
+  }
+  if (th && n.state !== 'fight' && n.state !== 'dflee') n.threat += dt;
+  if (n.debtor === 3 && n.state === 'debtor' && n.threat >= 1) { n.state = 'fight'; n.timer = 999; n.wp = WBY.knife; n.cool = 0.8; say('אבי שולף סכין!'); }
+  if (n.debtor !== 3 && n.threat >= 3) debtorPay(n);
+  m.bar = n.state === 'fight' ? null : Math.min(1, n.threat / 3); m.line = 'גבית ' + m.collected + '/3 · ' + n.name + (n.state === 'fight' ? ' · תכניע אותו' : n.state === 'dflee' ? ' · בורח' : th ? ' · מאיים…' : ' · תתקרב ותאיים');
+}
+function updateDebtor(n, dt) {
+  if (n.state === 'dflee') return updateThief(n, dt);
+  const d = dist(n, player); if (d < 15) n.heading += angDiff(n.heading, Math.atan2(player.y - n.y, player.x - n.x)) * Math.min(1, dt * 5);
+  n.g.position.set(n.x, H(n.x, n.y) + 0.14 + n.zoff, -n.y); n.g.rotation.y = n.heading; animHuman(n.g, 0, dt, { crouch: n.state === 'surrender', flinch: n.flinch });
+}
+function newMissionTick(dt) { const id = mis.id; if (id === 'race') raceTick(dt); else if (id === 'defend') defendTick(dt); else if (id === 'rescue') rescueTick(dt); else if (id === 'evade') evadeTick(dt); else if (id === 'collect') collectTick(dt); }
+function newMissionBegin() {
+  const id = mis.id;
+  if (id === 'race') say('המכונאי: רוצה למדוד זמן? סבב אחד מכאן לבית המועצה וחזרה, דרך הנקודות. אל תשבור את הרכב.');
+  else if (id === 'defend') say('שרון: שבוע שלישי שחבורה באה לשבור לי את החלון. תשמור לי על החנות?');
+  else if (id === 'rescue') say('האחות: יש פצוע ברחוב שלא מסוגל להגיע לבד. תביא אותו בשלום.');
+  else if (id === 'evade') say('שרון: שמעתי שהמשטרה מחפשת אותך בגלל פריצה שלא עשית. תתנקה בלי לפגוע באף שוטר.');
+  else if (id === 'collect') say('עומרי: יוסי ליד המאפייה, ניר ליד פיצה לייק, אבי במרכז המסחרי. בסדר הזה.');
+}
+function newMissionStart() {
+  const id = mis.id;
+  if (id === 'race') raceStart(); else if (id === 'defend') defendStart(); else if (id === 'rescue') rescueStart(); else if (id === 'collect') collectStart();
+  else if (id === 'evade') { wanted = 2; HEAT.lx = player.x; HEAT.ly = player.y; HEAT.lose = 0; mis.clean = 0; mis.stage = 'evade'; }      // the mission sets the wanted level directly, on purpose
+}
+
 // HUD card, offer card, result card and the missions tab
 function renderMisCard() {
   const c = $('misCard');
@@ -2378,7 +2534,7 @@ function renderMisCard() {
     const d = mis.tx != null && mis.stage !== 'intro' ? Math.round(Math.hypot(mis.tx - mapX(), mis.ty - mapY())) : null;
     $('mcTitle').textContent = mis.name; $('mcLine').textContent = mis.stage === 'intro' ? 'מתחילים…' : mis.line;
     $('mcInfo').textContent = (d != null ? d + ' מ׳' : '') + (mis.t != null && mis.stage !== 'intro' ? (d != null ? ' · ' : '') + Math.ceil(mis.t) + ' שנ׳' : '');
-    $('mcBar').hidden = mis.t == null; if (mis.t != null) $('mcFill').style.width = Math.max(0, mis.t / (mis.total || 1) * 100) + '%';
+    const bv = mis.bar != null ? mis.bar : mis.t != null ? mis.t / (mis.total || 1) : null; $('mcBar').hidden = bv == null || mis.stage === 'rally'; if (bv != null) $('mcFill').style.width = Math.max(0, bv * 100) + '%';
     $('mcCancel').hidden = false; $('mcRetry').hidden = $('mcClose').hidden = true;
   } else if (misResult) {
     c.hidden = false; c.className = 'hud res'; $('mcTitle').textContent = MBY[misResult.id].name; $('mcLine').textContent = misResult.text; $('mcInfo').textContent = ''; $('mcBar').hidden = true;
@@ -2482,7 +2638,7 @@ function drawWorld(c, w, h, s, cx, cy, big) {
     badge(c, X, Y - r * 1.55, hot ? r * 1.3 : r, CAT[p.cat].col, CAT[p.cat].icon, hot);
     if (big && (BV.z > 2.2 || hot || p.cat === 'home') && (c.font = '700 ' + Math.round(11.5 * k) + 'px Rubik, Arial, sans-serif') && free(X, Y + 9 * k, c.measureText(p.name).width / 2 + 3 * k, 8 * k)) { c.lineWidth = 3.5 * k; c.strokeStyle = 'rgba(10,12,16,.9)'; c.fillStyle = hot ? '#ff9df6' : '#fff'; c.strokeText(p.name, X, Y + 13 * k); c.fillText(p.name, X, Y + 13 * k); }
   }
-  if (big && !mis) for (const mm of MISSIONS) { if (!misAvailable(mm)) continue; const a = mm.at(); if (!a) continue; const [X, Y] = scr(a.x, a.y); badge(c, X + r * 1.6, Y - r * 2.6, r * 0.75, '#ffb21f', 'heavy', false); }
+  if (big && !mis) { const seen = new Map(); for (const mm of MISSIONS) { if (!misAvailable(mm)) continue; const a = mm.at(); if (!a) continue; const key = Math.round(a.x) + ',' + Math.round(a.y), k = seen.get(key) || 0; seen.set(key, k + 1); const [X, Y] = scr(a.x, a.y); badge(c, X + r * (1.6 + k * 1.5), Y - r * 2.6, r * 0.75, '#ffb21f', 'heavy', false); } }
   if (waypoint && !POIS.some(isWp)) { const [X, Y] = scr(waypoint.x, waypoint.y); badge(c, X, Y - r * 2, r * 1.2, '#ff3df0', 'pin', true); }
   const [sx, sy] = scr(mapX(), mapY()); c.setTransform(k, 0, 0, k, sx, sy); c.rotate(-player.heading + Math.PI / 2);
   c.fillStyle = '#fff'; c.strokeStyle = '#0f1217'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 11); c.lineTo(0, 5); c.lineTo(-10, 11); c.closePath(); c.fill(); c.stroke();
