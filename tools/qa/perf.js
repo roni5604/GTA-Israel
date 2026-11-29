@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const mob=process.argv[2]==='m';
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const ctx=await b.newContext(mob?{viewport:{width:800,height:380},hasTouch:true,isMobile:true}:{viewport:{width:800,height:450}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8766/index.html');await p.waitForFunction(()=>window.__game,null,{timeout:150000});await p.evaluate(()=>document.getElementById('go').click());await p.waitForTimeout(3000);
+const r=[];for(const [x,y,yaw] of [[0,0,0.75*Math.PI],[0,0,-0.25*Math.PI],[null,null,0]]){r.push(await p.evaluate(([x,y,yaw])=>{const g=__game,R=g.renderer;if(x!==null){g.player.x=g.myCar.x+3;g.player.y=g.myCar.y;}g.cam.yaw=yaw;return new Promise(res=>setTimeout(()=>{const t0=performance.now();let f=0;const tick=()=>{f++;if(performance.now()-t0<3000)requestAnimationFrame(tick);else res({calls:R.info.render.calls,tris:R.info.render.triangles,fps:+(f/3).toFixed(1),cars:g.cars.length});};tick();},1500));},[x,y,yaw]));}
+console.log(JSON.stringify(r),'ERRS',JSON.stringify(errs));await b.close()})()

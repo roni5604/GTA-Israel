@@ -1,0 +1,12 @@
+# Browser QA scripts
+Run the site locally first: `cd site && python3 -m http.server 8766`, then `node tools/qa/<script>.js`.
+They use Playwright with Chromium in software rendering (swiftshader), so the game runs at about a quarter of real speed and FPS numbers are only relative.
+- qa.js <crawl|carhit|lamp|bike|parkour>: scenarios of the fixes round, screenshots qa_<scenario>_*.png
+- building_hit.js: drive into a building, sample speed and position
+- bike_crash.js: motorbike into a wall at speed, rider thrown, game keeps running
+- crawl_ground.js: height of the bones above the ground while crawling
+- world.js: a moved bus stop, pedestrians inside the road, stuck traffic
+- props_report.js: count of props inside a road (window.__propReport)
+- perf.js d|m: draw calls, triangles and frame rate (desktop or phone emulation)
+- prof.js: CPU profile of the running game
+- vehicles_enter_exit.js <types>: get in, drive, turn, brake and get out of each vehicle type
