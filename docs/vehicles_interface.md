@@ -31,3 +31,19 @@ Keys (at least): `mini` (small city car), `sedan` (family sedan), `suv`, `pickup
 
 ## Visual detail wanted
 Rounded, beveled bodies (ExtrudeGeometry from a side profile, bevel on), separate glass that is semi-transparent dark, wheels with tyre + rim + hub, wheel arches, bumpers, grille, mirrors, door handles, a basic interior (seats, dashboard, steering wheel) visible through the glass and when a door opens, yellow plates front and rear. Bikes: frame, tank, seat, fork, handlebar, exhaust, two wheels with spokes or rims; the scooter with floorboard and front shield.
+
+## Fleet extension (VEH.version 2)
+The first ten keys are unchanged (same look, keys and API; only `TYPES[k].seat.y` of mini, sedan, taxi, suv and pickup dropped, see headroom).
+More keys, same `TYPES` fields and the same `VEH.build` result:
+- cars: `hatch`, `coupe`, `wagon`, `crossover`, `minivan`, `cabrio` (open top), `luxury`, `electric`, `oldcar`, `kei`, `muscle`
+- work and service (kind 'car'): `delivery`, `bus`, `minibus16`, `garbage`, `tow`, `firetruck`, `tractor`, `police`, `ambulance`, `security`, `golfcart`
+- kind 'bike': `ebike`, `bicycle`, `moped`, `chopper`, `dirtbike`, `quad` (four wheels, the front two steer, `v.steering` is the handlebar)
+
+Additions to the API (all additive):
+- `v.setSiren(on, t)` on every vehicle (no-op without such lights), `t` = time in seconds (defaults to the clock). Group A flashes three times, then group B (police: red then blue; ambulance and firetruck: red left then right); amber beacons blink at 2 Hz. `v.hasSiren`, `v.siren`.
+- `TYPES[k].siren`: `'rb'` (police), `'rr'` (ambulance, firetruck), `'amber'` (security, tow, garbage, tractor) or `null`.
+- `TYPES[k].headroom`: roof inner surface above the head centre minus `seat.y` (closed cars, >= 0.97; `null` for open vehicles). Rule: a seated 1.8 m driver's head tops out 0.92 m above the hip point.
+- `TYPES[k].open`: no closed cabin (cabrio, tractor, golfcart, bikes).
+- `TYPES[k].doorSide`: side of the driver's entry door: -1 left (default), +1 right (`bus`: its only entry in `v.doors` is the front right door, `side: 1, front: true`, and `TYPES.bus.door` is the boarding point on the right), 0 = no door (`tractor`, `golfcart`, bikes: `v.doors` is empty).
+- `TYPES[k].wheelCount` (2, 4 or 6 with dual rear wheels; `v.wheels` always has one entry per wheel position), `TYPES.tractor.wheelRF` (front radius; the faster spin of the small front wheels is handled inside, the game keeps using `wheelR`), `TYPES.quad.noLean` (ridden like a bike but must not lean).
+- `VEH.farTint(key)`: cached BufferGeometry (position, normal, color, paint) of the far mesh with pure white body paint, for `InstancedMesh`. Use it with `VEH.material` (tints only the paint vertices by the instance colour; other parts keep their colours) and `mesh.setColorAt(i, VEH.tintColor(hex))` (linear colour).
