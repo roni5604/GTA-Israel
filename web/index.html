@@ -508,6 +508,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
 <script src="js/surface.js"></script>
 <script src="js/post.js"></script>
 <script src="js/dig.js"></script>
+<script src="js/wreck.js"></script>
 <script src="js/vehicles.js"></script>
 <script src="js/kit_house.js"></script>
 <script src="js/kit_street.js"></script>
@@ -530,6 +531,8 @@ const ICONS = {
   shotgun: '<path d="M1 9h22v2H1zM1 12h12l-2 3H7l-1 3H2z"/>',
   rifle: '<path d="M1 9h14V7h3v2h5v2h-5l-1 2v4h-3v-5H9l-2 5H3l2-5H1z"/>',
   sniper: '<path d="M1 11h22v2h-7l-1 2H9l-3 5H3l2-7H1zM8 6h9v3H8z"/>',
+  grenade: '<path d="M10 2h5v3h-1v2.2a7 7 0 1 1-4 0V5h-1V3h1zM15 3h4l2 4h-2l-1-2h-3z"/>',
+  shovel: '<path d="M18 3l3 3-9.5 9.5-3-3zM15.5 2.5 17 1l6 6-1.5 1.5zM9 11l4 4-4 6H3v-6z"/>',
   jump: '<path d="M12 3l8 8h-5v4H9v-4H4zM9 17h6v2H9zM9 20h6v1.5H9z"/>',
   kick: '<path d="M8 2h6v9l6.5 3a2.5 2.5 0 0 1 1.5 2.3V19H6v-5l2-3z"/><path d="M6 20h16v2H6z"/>',
   heavy: '<path d="M12 1.5l2.4 6 6.4.5-4.9 4.2 1.5 6.3L12 15.1l-5.4 3.4 1.5-6.3L3.2 8l6.4-.5z"/>',
@@ -588,11 +591,12 @@ const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d 
 // ---------- terrain height (game coords: x east, y north, h up) ----------
 const HM = new Float32Array(T.h_cm.length); for (let i = 0; i < HM.length; i++) HM[i] = T.h_cm[i] / 100;
 const XMIN = T.x0 + 3, YMIN = T.y0 + 3, XMAX = T.x0 + (T.nx - 1) * CELL - 3, YMAX = T.y0 + (T.ny - 1) * CELL - 3;
+let HOV = null;            // fine height edits on top of the grid (craters, digging): set by js/dig.js, { flag: one byte per cell, at(k, fx, fy) }
 function H(x, y) {
   if (x > 4000) return 0;            // shop interiors live far outside the map on flat ground
   let gx = clamp((x - T.x0) / CELL, 0, T.nx - 1.001), gy = clamp((y - T.y0) / CELL, 0, T.ny - 1.001);
-  const i = gx | 0, j = gy | 0, fx = gx - i, fy = gy - j, k = j * T.nx + i;
-  return HM[k] * (1 - fx) * (1 - fy) + HM[k + 1] * fx * (1 - fy) + HM[k + T.nx] * (1 - fx) * fy + HM[k + T.nx + 1] * fx * fy;
+  const i = gx | 0, j = gy | 0, fx = gx - i, fy = gy - j, k = j * T.nx + i, b = HM[k] * (1 - fx) * (1 - fy) + HM[k + 1] * fx * (1 - fy) + HM[k + T.nx] * (1 - fx) * fy + HM[k + T.nx + 1] * fx * fy;
+  return HOV !== null && HOV.flag[k] !== 0 ? b + HOV.at(k, fx, fy) : b;
 }
 const V3 = (x, y, h) => new THREE.Vector3(x, h, -y);
 
@@ -617,7 +621,7 @@ function resize() { ROT = TOUCH && innerHeight > innerWidth; const long = ROT &&
 addEventListener('orientationchange', () => setTimeout(resize, 250));
 addEventListener('resize', resize); resize();
 // engine libraries (js/eng.js): modules prepare what the world build needs (decoders, textures, animation data)
-const ENG = window.ENG; ENG.boot = { THREE, renderer, scene, camera, canvas, sun, hemi, W, T, HM, H, V3, TOWN, KY, TOUCH, clamp, lerp };
+const ENG = window.ENG; ENG.boot = { THREE, renderer, scene, camera, canvas, sun, hemi, W, T, HM, H, V3, TOWN, KY, TOUCH, clamp, lerp, setHeightOverlay(o) { HOV = o; } };
 ENG.emit('boot', ENG.boot); await ENG.runBefore(ENG.boot, 15000);
 
 // ---------- helpers ----------
@@ -1754,8 +1758,12 @@ const WEAPONS = [
   { id: 'smg', name: 'תת-מקלע', kind: 'gun', dmg: 20, rate: 0.08, range: 55, spread: 0.06, auto: true, price: 3200, pack: 90, packPrice: 260, look: [0.07, 0.42, 0.06, 0x1b1b1d] },
   { id: 'shotgun', name: 'רובה ציד', kind: 'gun', dmg: 17, pellets: 8, rate: 0.9, range: 28, spread: 0.12, long: true, price: 4000, pack: 16, packPrice: 220, look: [0.07, 0.85, 0.07, 0x5a3a22] },
   { id: 'rifle', name: 'רובה סער', kind: 'gun', dmg: 38, rate: 0.11, range: 110, spread: 0.025, auto: true, long: true, price: 6500, pack: 90, packPrice: 380, look: [0.07, 0.8, 0.07, 0x23262b] },
-  { id: 'sniper', name: 'רובה צלפים', kind: 'gun', dmg: 220, rate: 1.4, range: 260, spread: 0.004, long: true, price: 9000, pack: 10, packPrice: 400, look: [0.06, 1.1, 0.06, 0x2f3a2a] }
+  { id: 'sniper', name: 'רובה צלפים', kind: 'gun', dmg: 220, rate: 1.4, range: 260, spread: 0.004, long: true, price: 9000, pack: 10, packPrice: 400, look: [0.06, 1.1, 0.06, 0x2f3a2a] },
+  // items handled by engine modules (ENG.items): the grenade by js/wreck.js, the shovel by js/dig.js. They are sold only when their module runs
+  { id: 'grenade', name: 'רימון יד', kind: 'throw', dmg: 240, rate: 1.1, range: 30, price: 1200, pack: 4, packPrice: 600, look: [0.07, 0.1, 0.07, 0x3d4a2a] },
+  { id: 'shovel', name: 'את חפירה', kind: 'tool', dmg: 0, rate: 0.55, range: 2, act: 'swing', price: 250, look: [0.06, 0.95, 0.1, 0x7a6a55] }
 ];
+const usesAmmo = w => w.kind === 'gun' || w.kind === 'throw';
 const WBY = {}; for (const w of WEAPONS) WBY[w.id] = w;
 
 // ---------- places and residents ----------
@@ -1893,7 +1901,7 @@ function setPeople(v) { showPeople = v; if (typeof MF !== 'undefined') MF.people
 // ---------- weapons in hand ----------
 let slotsHtml = '';
 function renderSlots() {
-  const h = WEAPONS.map((w, i) => player.owned[w.id] ? '<span data-w="' + w.id + '" class="' + (w.id === player.cur ? 'on' : '') + '">' + svg(ICONS[w.id]) + (TOUCH ? '' : '<b>' + (i + 1) + ' ' + w.name + '</b>') + (w.kind === 'gun' ? '<small>' + (player.ammo[w.id] || 0) + '</small>' : '') + '</span>' : '').join('');
+  const h = WEAPONS.map((w, i) => player.owned[w.id] ? '<span data-w="' + w.id + '" class="' + (w.id === player.cur ? 'on' : '') + '">' + svg(ICONS[w.id]) + (TOUCH ? '' : '<b>' + (i + 1) + ' ' + w.name + '</b>') + (usesAmmo(w) ? '<small>' + (player.ammo[w.id] || 0) + '</small>' : '') + '</span>' : '').join('');
   if (h !== slotsHtml) { slotsHtml = h; $('slots').innerHTML = h; }
 }
 function setHeld() { const w = curW(); held.visible = !!w.look; if (w.look) { held.material.color.setHex(w.look[3]); if (player.g.userData.model) gunPose(held, player.g.userData.kind, w.look[1]); else { held.scale.set(w.look[0], w.look[1], w.look[2]); held.position.set(0.02, -0.34 - w.look[1] / 2 + 0.08, 0); } } renderSlots(); }
@@ -2064,6 +2072,7 @@ function move(kind) {
 }
 function fire() {
   if (!started || player.dead || player.jack || player.cool > 0 || paused()) return; const w = curW();
+  if (w.kind === 'throw' || w.kind === 'tool') { if (!player.car && ENG.items[w.id]) ENG.items[w.id](w); return; }
   if (w.kind === 'melee') { if (player.car) return; if (w.id === 'fist') return move('jab'); player.cool = w.rate; startAct(player, w.act, w.rate * 0.9); strike(w.range, w.dmg, w.knock, 0.3, false); return; }
   if (!(player.ammo[w.id] > 0)) { toast('אין תחמושת ל' + w.name + '. קונים בחנות הנשק.'); player.cool = 0.5; return; }
   if (TOUCH && !aimTgt) { let b = null, bd = 30; for (const n of npcs) if (alive(n) && (n.state === 'fight' || n.state === 'shoot')) { const d = Math.hypot(n.x - player.x, n.y - player.y); if (d < bd && clearLine(player.x, player.y, n.x, n.y)) { bd = d; b = n; } } if (b) { cam.yaw = Math.atan2(b.y - player.y, b.x - player.x); cam.free = 2; aimTgt = b; } }      // on phones the fire button turns to whoever is attacking you
@@ -2075,10 +2084,11 @@ function fire() {
     for (const n of npcs) { if (!alive(n) || n.crew) continue; const rx = n.x - ox, ry = n.y - oy, al = rx * dx + ry * dy; if (al < 0.3 || al > end) continue; if (Math.abs(-rx * dy + ry * dx) < 0.45 + al * 0.012) { best = n; end = al; } }
     let bestA = null; for (const a of ANIM) { if (a.dead || a.ridden || !a.near) continue; const rx = a.x - ox, ry = a.y - oy, al = rx * dx + ry * dy; if (al < 0.3 || al > end) continue; if (Math.abs(-rx * dy + ry * dx) < a.r + al * 0.012) { bestA = a; best = null; end = al; } }
     for (let t = 1.5; t < end; t += 1.5) if (inBuilding(ox + dx * t, oy + dy * t)) { end = t; best = null; bestA = null; break; }
+    const hc = ENG.take('rayCar', ox, oy, dx, dy, end); if (hc) { end = hc.t; best = null; bestA = null; }            // a vehicle in the line of fire stops the bullet and takes the damage
     if (!bestA && !best) for (const o of [...BIRDS, ...cats]) { if (o.dead || o.st === 'circle' || (o.g && !o.g.visible)) continue; const rx = o.x - ox, ry = o.y - oy, al = rx * dx + ry * dy; if (al < 0.3 || al > end) continue; if (Math.abs(-rx * dy + ry * dx) < 0.35 + al * 0.015) { bestA = o; end = al; } }
     if (bestA) { shootAnimalLike(bestA, w.dmg, dx, dy); hitT = Math.max(hitT, 0.16); }
     const ex = ox + dx * end, ey = oy + dy * end; tracer(ox + dx * 0.8, oy + dy * 0.8, oz, ex, ey, H(ex, ey) + 1.2);
-    ENG.emit('shot', { who: player, w, x: ox + dx * 0.8, y: oy + dy * 0.8, z: oz, dx, dy, ex, ey, ez: H(ex, ey) + 1.2, hit: best ? 'npc' : bestA ? 'animal' : end < w.range ? 'wall' : 'none', first: p === 0 });
+    ENG.emit('shot', { who: player, w, x: ox + dx * 0.8, y: oy + dy * 0.8, z: oz, dx, dy, ex, ey, ez: H(ex, ey) + 1.2, hit: hc ? 'car' : best ? 'npc' : bestA ? 'animal' : end < w.range ? 'wall' : 'none', first: p === 0 }); if (hc) ENG.emit('carShot', hc.c, w.dmg, ex, ey);
     if (!best || !best.noWanted) loudShot = true; if (best) hurt(best, w.dmg * (end > w.range * 0.7 ? 0.7 : 1), dx * 0.35, dy * 0.35);
   }
   if (loudShot) { alarm(player.x, player.y, 60, true); wanted = Math.min(5, wanted + 0.12); } renderSlots();
@@ -2108,6 +2118,7 @@ function loot(n) {
 function useCar() {
   if (player.car) { const c = player.car; if (Math.abs(c.v) > 4) { toast('תאט לפני שיוצאים'); return; } return startExit(c); }
   let best = null, bd = 3.6; for (const c of cars) { const d = Math.hypot(c.x - player.x, c.y - player.y) - (c.bike ? 0.6 : 0); if (d < bd && c.g.visible) { bd = d; best = c; } }
+  if (best && best.dead) { toast('הרכב הזה שרוף'); return; }
   if (best) startEnter(best);
 }
 function use() {
@@ -2564,8 +2575,9 @@ function shopItems(t) {
   const P = player, it = [], add = (id, name, desc, price, act, owned, blocked) => it.push({ id, name, desc, price, act, owned, blocked });
   if (t === 'gun') {
     for (const w of WEAPONS) {
-      if (!w.price) continue; const gun = w.kind === 'gun';
-      add('w-' + w.id, w.name, gun ? 'נזק ' + w.dmg * (w.pellets || 1) + ' · טווח ' + w.range + ' מ׳ · ' + (w.auto ? 'אש רציפה' : 'ירייה בודדת') + ' · כולל ' + w.pack + ' כדורים' : 'נשק קר · נזק ' + w.dmg, w.price, () => { P.owned[w.id] = true; if (w.pack) P.ammo[w.id] = (P.ammo[w.id] || 0) + w.pack; P.cur = w.id; }, P.owned[w.id]);
+      if (!w.price || ((w.kind === 'throw' || w.kind === 'tool') && !ENG.items[w.id])) continue; const gun = w.kind === 'gun';
+      add('w-' + w.id, w.name, gun ? 'נזק ' + w.dmg * (w.pellets || 1) + ' · טווח ' + w.range + ' מ׳ · ' + (w.auto ? 'אש רציפה' : 'ירייה בודדת') + ' · כולל ' + w.pack + ' כדורים' : w.kind === 'throw' ? 'מתפוצץ אחרי שתי שניות וחצי · כולל ' + w.pack + ' רימונים' : w.kind === 'tool' ? 'חופר בור לפניך. בכריעה ממלא עפר' : 'נשק קר · נזק ' + w.dmg, w.price, () => { P.owned[w.id] = true; if (w.pack) P.ammo[w.id] = (P.ammo[w.id] || 0) + w.pack; P.cur = w.id; }, P.owned[w.id]);
+      if (w.kind === 'throw' && P.owned[w.id]) add('a-' + w.id, w.pack + ' רימונים', 'יש לך ' + (P.ammo[w.id] || 0), w.packPrice, () => { P.ammo[w.id] = (P.ammo[w.id] || 0) + w.pack; });
       if (gun && P.owned[w.id]) add('a-' + w.id, w.pack + ' כדורים ל' + w.name, 'יש לך ' + (P.ammo[w.id] || 0), w.packPrice, () => { P.ammo[w.id] = (P.ammo[w.id] || 0) + w.pack; });
     }
     add('vest', 'אפוד מגן', 'מגן 100, סופג 70% מכל פגיעה', 800, () => { P.armor = 100; }, false, P.armor >= 100);
@@ -2636,7 +2648,8 @@ addEventListener('keydown', e => {
   if (!e.repeat) {
     if (e.code === 'KeyE') use(); else if (e.code === 'KeyF') move('jab'); else if (e.code === 'KeyG') move('kick'); else if (e.code === 'KeyV') move('hook'); else if (e.code === 'KeyB') move('push'); else if (e.code === 'KeyC') setStance(1); else if (e.code === 'KeyN') { if (player.car) toggleAuto(); else toggleRun(); } else if (e.code === 'KeyL' && mis) endMission('cancel'); else if (e.code === 'KeyI' || e.code === 'Tab') { e.preventDefault(); toggleOv('bag'); } else if (e.code === 'KeyJ') roll();
     else if (e.code === 'KeyX') fire(); else if (e.code === 'KeyR') lockOn(); else if (e.code === 'KeyZ') setStance(2); else if (e.code === 'KeyK') useMedkit(); else if (e.code === 'KeyQ') cycleWeapon(1); else if (e.code === 'KeyT') { hour += 1; toast('השעון קודם בשעה'); }
-    else if (/^Digit[1-9]$/.test(e.code)) selectWeapon(WEAPONS[+e.code[5] - 1].id);
+    else if (/^Digit[0-9]$/.test(e.code)) selectWeapon(WEAPONS[(+e.code[5] + 9) % 10].id);
+    else if (e.code === 'Minus' && WEAPONS[10]) selectWeapon(WEAPONS[10].id);
   }
   keys[e.code] = true;
 });
@@ -2915,6 +2928,12 @@ function updateDriving(c, dt) {
   placeCar(c); carFx(c, dt, braking);
   player.x = c.x; player.y = c.y; player.z = c.g.position.y; player.heading = c.heading; player.speed = Math.abs(c.v);
 }
+function reviveCar(c) {            // a burnt-out wreck (js/wreck.js) is replaced by a fresh vehicle while nobody is looking
+  setVehicle(c, c.type, c.col);
+  if (c === myCar) { const n = nearestNode(DRIVEM, spawn.x, spawn.y); c.x = n.x; c.y = n.y; c.v = 0; placeCar(c); tq.push('הרכב שלך הוחלף בחדש ומחכה ליד הבית'); return; }
+  if (c.wasAi) for (let k = 0; k < 40; k++) { const n = DRIVEM[(Math.random() * DRIVEM.length) | 0]; if (!n.e.length || dist(n, player) < 150) continue; c.x = n.x; c.y = n.y; c.v = 0; c.lane = null; c.ai = {}; newRoute(c, n, null); if (c.ai && c.ai.b) c.heading = Math.atan2(c.ai.b.y - n.y, c.ai.b.x - n.x); c.wasAi = false; break; }
+  placeCar(c);
+}
 let ringT = 0;
 function updateTraffic(dt) {
   updateSlots(dt); updateCarLod(dt);
@@ -3063,7 +3082,7 @@ const _white = new THREE.Color(1, 1, 1);
 // ---------- bag (inventory) ----------
 function renderBag() {
   let w = '<section><h3>נשקים · בחר כדי לשלוף</h3>';
-  for (const x of WEAPONS) if (player.owned[x.id]) w += '<button class="bi' + (player.cur === x.id ? ' on' : '') + '" id="bw-' + x.id + '" data-w="' + x.id + '">' + svg(ICONS[x.id]) + '<span>' + x.name + '</span><small>' + (x.kind === 'gun' ? (player.ammo[x.id] || 0) + ' כדורים' : 'נשק קר') + '</small></button>';
+  for (const x of WEAPONS) if (player.owned[x.id]) w += '<button class="bi' + (player.cur === x.id ? ' on' : '') + '" id="bw-' + x.id + '" data-w="' + x.id + '">' + svg(ICONS[x.id]) + '<span>' + x.name + '</span><small>' + (x.kind === 'gun' ? (player.ammo[x.id] || 0) + ' כדורים' : x.kind === 'throw' ? (player.ammo[x.id] || 0) + ' רימונים' : x.kind === 'tool' ? 'כלי עבודה' : 'נשק קר') + '</small></button>';
   w += '</section><section><h3>ציוד</h3>' +
     '<button class="bi" id="bMedUse" data-use="med">' + svg(ICONS.med) + '<span>ערכת עזרה ראשונה</span><small>' + player.medkits + ' · לחץ לשימוש</small></button>' +
     '<div class="bi">' + svg(ICONS.people) + '<span>חיים</span><small>' + Math.round(player.hp) + '/100</small></div>' +
@@ -3890,7 +3909,7 @@ function frame(now) {
       const bb = $('bBribe'); bb.hidden = n < 1 || player.dead; if (!bb.hidden) { $('bribeCost').textContent = HEAT.bribeCd > 0 ? Math.ceil(HEAT.bribeCd) + ' שנ׳' : bribeCost() + ' ₪'; bb.classList.toggle('cd', HEAT.bribeCd > 0); bb.classList.toggle('poor', player.money < bribeCost()); } } $('pop').textContent = 'יום ' + day + ' · ' + npcs.filter(alive).length + ' תושבים בחוץ' + (kills ? ' · ' + kills + ' הרוגים' : '');
     $('street').textContent = inside ? inside.shop.name : streetAt(player.x, player.y) || 'שטח פתוח';
     $('hood').textContent = waypoint ? (job ? 'משלוח: ' + Math.ceil(job.t) + ' שנ׳ · ' : 'יעד בעוד ') + Math.round(Math.hypot(waypoint.x - player.x, waypoint.y - player.y)) + ' מ׳' : TOWN.short;
-    const w = curW(); $('money').textContent = player.money + ' ₪'; $('wname').textContent = w.name + (w.kind === 'gun' ? ' · ' + (player.ammo[w.id] || 0) + ' כדורים' : '') + (player.medkits ? ' · ' + player.medkits + ' ערכות (K)' : '') + (player.stance === 1 ? ' · כפוף' : player.stance === 2 ? ' · שוכב' : '') + (autoRun ? ' · ריצה נעולה' : '');
+    const w = curW(); $('money').textContent = player.money + ' ₪'; $('wname').textContent = w.name + (usesAmmo(w) ? ' · ' + (player.ammo[w.id] || 0) + ' כדורים' : '') + (player.medkits ? ' · ' + player.medkits + ' ערכות (K)' : '') + (player.stance === 1 ? ' · כפוף' : player.stance === 2 ? ' · שוכב' : '') + (autoRun ? ' · ריצה נעולה' : '');
     $('cross').classList.toggle('hot', !!aimTgt); $('tgt').hidden = !aimTgt; if (aimTgt) { $('tgtName').textContent = aimTgt.name + ' · ' + (aimTgt.police ? 'שוטר' : TYPE_HE[aimTgt.type]); $('tgtHp').style.width = clamp(aimTgt.hp, 0, 100) + '%'; }
     $('hp').style.width = Math.max(0, player.hp) + '%'; $('ar').style.width = Math.max(0, player.armor) + '%'; $('cross').hidden = !started || w.kind !== 'gun';
     $('speed').hidden = !c; document.body.classList.toggle('driving', !!c); document.body.classList.toggle('arun', autoRun); if (c) { const kmh = Math.round(Math.abs(c.v) * 3.6); $('kmh').textContent = kmh; $('spdFill').style.width = Math.min(100, kmh / 1.6) + '%'; $('tBoost').style.setProperty('--n', (c.nitro == null ? 1 : c.nitro).toFixed(2)); $('tAuto').classList.toggle('on', !!c.auto); }
@@ -3902,7 +3921,7 @@ function frame(now) {
       const hm = !hint && !inside && homeNear(); if (hm) hint = 'E להיכנס לבית של ' + hm.name;
       if (inside) { const r = inside.room; hint = Math.hypot(r.counter.x - player.x, r.counter.y - player.y) < 2.4 ? (inside.shop.home ? 'E לנוח על הספה' : 'E לקנות בקופה') : Math.hypot(r.door.x - player.x, r.door.y - player.y) < 1.8 ? 'E לצאת החוצה' : ''; }
       if (!hint && player.horse) hint = 'E לרדת מהסוס'; if (!hint && horseNear()) hint = 'E לרכוב על הסוס';
-      if (!hint && !player.horse && !player.jack) for (const o of cars) if (Math.hypot(o.x - player.x, o.y - player.y) < 3.6) { const nm = o.type === 'scooter' ? 'הקטנוע' : o.bike ? 'האופנוע' : 'הרכב'; hint = o.ai ? 'E לגנוב את ' + nm : o === myCar ? 'E להיכנס לרכב שלך' : o.bike ? (o.stolen ? 'E לעלות על ' + nm : 'E לגנוב את ' + nm) : o.stolen ? 'E להיכנס לרכב' : 'E לפרוץ לרכב'; break; }
+      if (!hint && !player.horse && !player.jack) for (const o of cars) if (!o.dead && Math.hypot(o.x - player.x, o.y - player.y) < 3.6) { const nm = o.type === 'scooter' ? 'הקטנוע' : o.bike ? 'האופנוע' : 'הרכב'; hint = o.ai ? 'E לגנוב את ' + nm : o === myCar ? 'E להיכנס לרכב שלך' : o.bike ? (o.stolen ? 'E לעלות על ' + nm : 'E לגנוב את ' + nm) : o.stolen ? 'E להיכנס לרכב' : 'E לפרוץ לרכב'; break; }
     }
     if (started && c && Math.abs(c.v) < 4) hint = c.bike ? 'E לרדת' : 'E לצאת מהרכב';
     $('hint').hidden = !hint; if (TOUCH) { if (hint !== lastHint) $('hint').innerHTML = svg(ICONS.use) + '<span>' + hint.replace(/^E /, '') + '</span>'; const ic = w.id; if (ic !== fireIc) { fireIc = ic; $('tFire').innerHTML = svg(ICONS[ic]); $('tFire').classList.toggle('gun', w.kind === 'gun'); } $('tCrouch').classList.toggle('act', player.stance === 1); $('tProne').classList.toggle('act', player.stance === 2);  $('tRun').classList.toggle('act', autoRun); $('tMed').hidden = false; $('tMed').classList.toggle('empty', !player.medkits); $('tMedN').textContent = player.medkits; } else $('hint').textContent = hint; lastHint = hint;
@@ -3922,7 +3941,7 @@ Object.assign(window.__game, { THREE, scene, camera, canvas, sun, hemi, T, CELL,
   BGRID, BC, RSEG, OC, obsCell, addObs, obbPush, inOBB, collide, collideBld, collideObs, inBuilding, inYard, clearLine, pushFromCars, camBlocked, offRoad, placeCar, carPt, VT,
   sfx, toast, haptic, alarm, bleed, bloodPool: pool, dust, tracer, glassBits, fling, stunNpc, killNpc, provoke, alive, startAct, hurtAnimal, animHuman, makeHuman, MODELS, HIGH, curW, paused, ANIMALS: ANIM, cats, skyDome, clouds, stars, SKY, paintChunk, groundTick,
   get started() { return started; }, get night() { return NIGHT; }, get day() { return day; }, get kills() { return kills; }, get shake() { return shake; }, set shake(v) { shake = v; }, addShake(v) { shake = Math.max(shake, v); },
-  get hitMark() { return hitT; }, set hitMark(v) { hitT = v; } });
+  get hitMark() { return hitT; }, set hitMark(v) { hitT = v; }, knockProp, reviveCar, renderSlots, setHeld, audio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} return AC; } });
 ENG.game = window.__game; ENG.emit('init', ENG.game);
 $('go').disabled = false; $('go').textContent = 'התחל לשחק';
 $('go').addEventListener('click', () => { started = true; document.body.classList.add('started'); $('start').hidden = true; canvas.focus(); toast('שלו רודן, ארבל 27. הרכב שלך חונה לידך.'); haptic(15);

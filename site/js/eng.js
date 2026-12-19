@@ -20,6 +20,7 @@
     mods: {},                // name -> module object (set by register)
     status: {},              // name -> 'off' | 'loading' | 'ready' | 'failed: ...'
     h: {},                   // takeover handlers: one provider each, see the interface doc
+    items: {},               // weapon id -> function (weapon): what a 'tool' or 'throw' item does when used (the shovel, the grenade)
     // is a module allowed to run? (?off=phys,fx  or  ?only=fx  or the saved settings of the options screen)
     enabled: function (name) { if (off[name]) return false; if (only) return only.indexOf(name) >= 0; return saved[name] !== false; },
     setEnabled: function (name, v) { saved[name] = !!v; try { localStorage.setItem('am_libs', JSON.stringify(saved)); } catch (_) {} },
