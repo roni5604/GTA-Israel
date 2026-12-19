@@ -516,6 +516,17 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="js/eng.js"></script>
+<script src="lib/fastnoiselite/FastNoiseLite.js"></script>
+<script src="js/noise.js"></script>
+<script src="js/meshopt_rt.js"></script>
+<script src="js/anim_ozz.js"></script>
+<script src="js/phys.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/surface.js"></script>
+<script src="js/post.js"></script>
+<script src="js/dig.js"></script>
 <script src="js/vehicles.js"></script>
 <script src="js/kit_house.js"></script>
 <script src="js/kit_street.js"></script>
@@ -624,6 +635,9 @@ function resize() { ROT = TOUCH && innerHeight > innerWidth; const long = ROT &&
   const w = ROT ? long : innerWidth, h = ROT ? innerWidth : innerHeight; document.documentElement.style.height = ROT ? long + 'px' : ''; document.body.classList.toggle('rot', ROT); document.body.style.width = ROT ? w + 'px' : ''; document.body.style.height = ROT ? h + 'px' : ''; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('orientationchange', () => setTimeout(resize, 250));
 addEventListener('resize', resize); resize();
+// engine libraries (js/eng.js): modules prepare what the world build needs (decoders, textures, animation data)
+const ENG = window.ENG; ENG.boot = { THREE, renderer, scene, camera, canvas, sun, hemi, W, T, HM, H, V3, TOWN, KY, TOUCH, clamp, lerp };
+ENG.emit('boot', ENG.boot); await ENG.runBefore(ENG.boot, 15000);
 
 // ---------- helpers ----------
 function pointInPoly(x, y, p) {
@@ -1715,7 +1729,7 @@ function updateRide(dt) {
 }
 function placeDriver(n, c) { const s = seatOf(c), p = carPt(c, s.x, s.z); n.x = p.x; n.y = p.y; n.heading = c.heading; n.g.position.set(p.x, c.g.position.y + s.y - SEAT_DROP, -p.y); n.g.rotation.y = c.heading; animHuman(n.g, 0, 0.016, { drive: true }); }
 const glassM = new THREE.MeshBasicMaterial({ color: 0xbfe3ec, transparent: true, opacity: 0.8 });
-function glassBits(x, y, z) { for (let k = 0; k < 10; k++) { const m = new THREE.Mesh(new THREE.TetrahedronGeometry(0.04 + Math.random() * 0.04), glassM); m.position.set(x + (Math.random() - 0.5) * 0.4, z, -y + (Math.random() - 0.5) * 0.4); scene.add(m); const vx = (Math.random() - 0.5) * 2, vz = (Math.random() - 0.5) * 2; let vy = 1 + Math.random() * 2, t = 0; const tick = () => { t += 0.016; vy -= 9.8 * 0.016; m.position.x += vx * 0.016; m.position.z += vz * 0.016; m.position.y = Math.max(z - 1.05, m.position.y + vy * 0.016); m.rotation.x += 0.2; if (t < 1.6) requestAnimationFrame(tick); else { scene.remove(m); m.geometry.dispose(); } }; tick(); } }
+function glassBits(x, y, z) { if (ENG.take('glass', x, y, z)) return; for (let k = 0; k < 10; k++) { const m = new THREE.Mesh(new THREE.TetrahedronGeometry(0.04 + Math.random() * 0.04), glassM); m.position.set(x + (Math.random() - 0.5) * 0.4, z, -y + (Math.random() - 0.5) * 0.4); scene.add(m); const vx = (Math.random() - 0.5) * 2, vz = (Math.random() - 0.5) * 2; let vy = 1 + Math.random() * 2, t = 0; const tick = () => { t += 0.016; vy -= 9.8 * 0.016; m.position.x += vx * 0.016; m.position.z += vz * 0.016; m.position.y = Math.max(z - 1.05, m.position.y + vy * 0.016); m.rotation.x += 0.2; if (t < 1.6) requestAnimationFrame(tick); else { scene.remove(m); m.geometry.dispose(); } }; tick(); } }
 // parked cars: every parking slot (kerb, driveway, car park) is drawn as a cheap instanced far model; the slots next to the player become real cars
 const SLOTG = new Map(), SLOT_IN = TOUCH ? 52 : 76, SLOT_OUT = SLOT_IN + 32, slotPools = {}, _zero = new THREE.Matrix4().makeScale(0, 0, 0);
 function slotPool(type) { if (slotPools[type]) return slotPools[type]; let g = null; try { g = VEHX && VEHX.farTint && VEHX.farTint(type); } catch (_) {} const t = VT(type) || { L: 4.4, W: 1.8, H: 1.5 };
@@ -1923,7 +1937,7 @@ function sfx(kind) {
   } catch (_) {}
 }
 const tracers = [], trMat = new THREE.LineBasicMaterial({ color: 0xffe08a });
-function tracer(x0, y0, z0, x1, y1, z1) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(x0, y0, z0), V3(x1, y1, z1)]), trMat); scene.add(l); tracers.push({ l, t: 0.07 }); }
+function tracer(x0, y0, z0, x1, y1, z1) { if (ENG.take('tracer', x0, y0, z0, x1, y1, z1)) return; const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(x0, y0, z0), V3(x1, y1, z1)]), trMat); scene.add(l); tracers.push({ l, t: 0.07 }); }
 function inBuilding(x, y) { const cell = BGRID.get(bkey(Math.floor(x / BC) + 2048, Math.floor(y / BC) + 2048)); if (!cell) return false; for (const b of cell) if (x >= b.bb[0] && x <= b.bb[2] && y >= b.bb[1] && y <= b.bb[3] && pointInPoly(x, y, b.poly)) return true; return false; }
 function clearLine(x0, y0, x1, y1) { const k = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 1.5); for (let i = 1; i < k; i++) if (inBuilding(x0 + (x1 - x0) * i / k, y0 + (y1 - y0) * i / k)) return false; return true; }
 
@@ -1943,13 +1957,13 @@ function alarm(x, y, r, gun) {
     if (n.type === 'armed' && d < 45) provoke(n); else if (n.type === 'fighter' && d < 14 && !gun) provoke(n); else { n.state = 'flee'; n.timer = 7 + rnd() * 5; n.path = null; n.at = null; }
   }
 }
-function killNpc(n) { n.state = 'dead'; n.timer = n.friend ? 45 : 150; if (n.friend) { n.crew = false; n.angry = 0; } n.fall = 0; if (!n.vz && !n.zoff) pool(n.x, n.y); n.loot = n.misNpc ? null : { money: n.money, w: null, ammo: 0 }; if (n.police && mis && mis.id === 'evade') mis.copHarmed = true; if (n.wp && !n.misNpc) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; if (!n.noWanted) wanted = Math.min(5, wanted + (n.police ? 2 : 1)); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
+function killNpc(n) { n.state = 'dead'; ENG.emit('npcDie', n); n.timer = n.friend ? 45 : 150; if (n.friend) { n.crew = false; n.angry = 0; } n.fall = 0; if (!n.vz && !n.zoff) pool(n.x, n.y); n.loot = n.misNpc ? null : { money: n.money, w: null, ammo: 0 }; if (n.police && mis && mis.id === 'evade') mis.copHarmed = true; if (n.wp && !n.misNpc) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; if (!n.noWanted) wanted = Math.min(5, wanted + (n.police ? 2 : 1)); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
 function hurt(n, dmg, kx, ky) {
   if (n.patient) return;            // the injured man is protected from the player, like a crew member
   if (n.police && mis && mis.id === 'evade' && mis.stage === 'evade') mis.copHarmed = true;
   if (n.debtor && mis && mis.id === 'collect') { if (n.paid) return; if (n.hp - dmg <= 30) { n.hp = 30; n.flinch = 1; debtorPay(n); return; } }      // debtors never die from the player or the crew
   if (!n.friend) crewTarget = n;
-  if (!alive(n)) return; n.hp -= dmg; n.flinch = 1; hitT = n.hp <= 0 ? 0.4 : 0.16; $('hitm').classList.toggle('kill', n.hp <= 0); bleed(n.x, n.y, H(n.x, n.y) + 1.2, dmg > 60 ? 9 : 5);
+  if (!alive(n)) return; n.hp -= dmg; n.flinch = 1; hitT = n.hp <= 0 ? 0.4 : 0.16; $('hitm').classList.toggle('kill', n.hp <= 0); bleed(n.x, n.y, H(n.x, n.y) + 1.2, dmg > 60 ? 9 : 5); ENG.emit('npcHurt', n, dmg, kx, ky);
   if (kx || ky) { n.x += kx; n.y += ky; collide(n, 0.4); }
   if (n.hp <= 0) { const l = Math.hypot(kx, ky) || 1, pw = clamp(dmg / 22, 1.5, 7); fling(n, kx / l * pw, ky / l * pw, 1.2 + pw * 0.35); killNpc(n); } else if (n.state !== 'stun') provoke(n);
 }
@@ -1957,6 +1971,7 @@ function hurt(n, dmg, kx, ky) {
 const bloodM = new THREE.MeshBasicMaterial({ color: 0x8a0f0f }), dropG = new THREE.SphereGeometry(0.045, 5, 4), poolG = new THREE.CircleGeometry(1, 14); poolG.rotateX(-Math.PI / 2);
 const drops = [], pools = [];
 function bleed(x, y, h, count) {
+  if (ENG.take('bleed', x, y, h, count)) return;
   for (let i = 0; i < count; i++) {
     let d = drops.find(d => d.t <= 0); if (!d) { if (drops.length > 70) return; d = { m: new THREE.Mesh(dropG, bloodM), t: 0 }; scene.add(d.m); drops.push(d); }
     d.m.visible = true; d.m.position.set(x, h, -y); d.vx = (Math.random() - 0.5) * 4; d.vy = Math.random() * 3.5; d.vz = (Math.random() - 0.5) * 4; d.t = 0.5 + Math.random() * 0.4;
@@ -1970,7 +1985,7 @@ function updateFx(dt) {
   for (const d of drops) if (d.t > 0) { d.t -= dt; d.vy -= 12 * dt; d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += d.vz * dt; if (d.t <= 0) d.m.visible = false; }
   for (const p of pools) if (p.s < p.r) { p.s = Math.min(p.r, p.s + dt * p.r * 0.5); p.m.scale.setScalar(p.s); }
 }
-function fling(n, vx, vy, vz) { n.vx = vx; n.vy = vy; n.vz = vz; n.zoff = Math.max(n.zoff, 0.02); }
+function fling(n, vx, vy, vz) { if (ENG.take('fling', n, vx, vy, vz)) return; n.vx = vx; n.vy = vy; n.vz = vz; n.zoff = Math.max(n.zoff, 0.02); }
 function stunNpc(n, t) { n.state = 'stun'; n.timer = t; n.path = null; n.at = null; }
 function physNpc(n, dt) {
   if (n.hitCd > 0) n.hitCd -= dt; if (!n.vx && !n.vy && !n.vz && !n.zoff) return;
@@ -1984,7 +1999,7 @@ function runOver(n, c, cx, cy) {            // slow hit: knocked down and gets u
   if (n.patient) { if (mis && mis.cond != null) mis.cond -= 15; n.hitCd = 1.5; return; }
   if (n.debtor && mis && mis.id === 'collect') { n.hitCd = 1.5; if (!n.paid) debtorPay(n); return; }
   if (n.police && mis && mis.id === 'evade' && mis.stage === 'evade') mis.copHarmed = true;
-  const sp = Math.abs(c.v), sg = Math.sign(c.v), side = (rnd() - 0.5) * 3, fast = sp >= 6; n.hitCd = 0.7; n.flinch = 1; haptic(40); shake = Math.max(shake, 0.25); sfx('hit'); bleed(n.x, n.y, H(n.x, n.y) + 1, fast ? 10 : 5);
+  const sp = Math.abs(c.v), sg = Math.sign(c.v), side = (rnd() - 0.5) * 3, fast = sp >= 6; n.hitCd = 0.7; n.flinch = 1; haptic(40); shake = Math.max(shake, 0.25); sfx('hit'); bleed(n.x, n.y, H(n.x, n.y) + 1, fast ? 10 : 5); ENG.emit('runOver', n, c, sp);
   n.hp -= fast ? 40 + sp * 8 : 15 + sp * 3; const k = fast ? 0.9 : 0.6;
   fling(n, cx * sg * sp * k - cy * side * (fast ? 1 : 0.3), cy * sg * sp * k + cx * side * (fast ? 1 : 0.3), fast ? 3.5 + sp * 0.25 : 2.5);
   if (n.hp <= 0) { killNpc(n); toast(n.name + ' נדרס ומת'); } else { stunNpc(n, fast ? 4 : 2.5); toast(n.name + ' נדרס ונפצע'); }
@@ -2082,6 +2097,7 @@ function fire() {
     if (!bestA && !best) for (const o of [...BIRDS, ...cats]) { if (o.dead || o.st === 'circle' || (o.g && !o.g.visible)) continue; const rx = o.x - ox, ry = o.y - oy, al = rx * dx + ry * dy; if (al < 0.3 || al > end) continue; if (Math.abs(-rx * dy + ry * dx) < 0.35 + al * 0.015) { bestA = o; end = al; } }
     if (bestA) { shootAnimalLike(bestA, w.dmg, dx, dy); hitT = Math.max(hitT, 0.16); }
     const ex = ox + dx * end, ey = oy + dy * end; tracer(ox + dx * 0.8, oy + dy * 0.8, oz, ex, ey, H(ex, ey) + 1.2);
+    ENG.emit('shot', { who: player, w, x: ox + dx * 0.8, y: oy + dy * 0.8, z: oz, dx, dy, ex, ey, ez: H(ex, ey) + 1.2, hit: best ? 'npc' : bestA ? 'animal' : end < w.range ? 'wall' : 'none', first: p === 0 });
     if (!best || !best.noWanted) loudShot = true; if (best) hurt(best, w.dmg * (end > w.range * 0.7 ? 0.7 : 1), dx * 0.35, dy * 0.35);
   }
   if (loudShot) { alarm(player.x, player.y, 60, true); wanted = Math.min(5, wanted + 0.12); } renderSlots();
@@ -2413,7 +2429,7 @@ function toggleCrew(n) {
   else { toast(n.name + ' חוזר הביתה'); let k = 0; for (const o of npcs) if (o.crew) o.slot = k++; }
 }
 function friendShoot(n, t, d) {
-  const w = n.wp; sfx('shot'); tracer(n.x, n.y, H(n.x, n.y) + 1.4, t.x, t.y, H(t.x, t.y) + 1.2);
+  const w = n.wp; sfx('shot'); tracer(n.x, n.y, H(n.x, n.y) + 1.4, t.x, t.y, H(t.x, t.y) + 1.2); ENG.emit('shot', { who: n, w, x: n.x, y: n.y, z: H(n.x, n.y) + 1.4, dx: (t.x - n.x) / (Math.hypot(t.x - n.x, t.y - n.y) || 1), dy: (t.y - n.y) / (Math.hypot(t.x - n.x, t.y - n.y) || 1), ex: t.x, ey: t.y, ez: H(t.x, t.y) + 1.2, hit: 'npc', first: true });
   if (rnd() < clamp(0.9 - d / w.range * 0.8, 0.3, 0.85)) hurt(t, w.dmg * (w.pellets ? 3.5 : 1) * 0.85, (t.x - n.x) / d * 0.3, (t.y - n.y) / d * 0.3);
 }
 function updateFriend(n, dt) {
@@ -2677,7 +2693,9 @@ click('wpClear', () => { clearWaypoint(); renderMapSide(); drawBig(); });
 // ---------- light props that a fast car knocks down: they tip over around their base, bounce once and lie still ----------
 const FALLS = [], _fq2 = new THREE.Quaternion(), _fup = new THREE.Vector3(0, 1, 0), _fq = new THREE.Quaternion(), _fp = new THREE.Vector3(), _fa = new THREE.Vector3(), _fs = new THREE.Vector3(1, 1, 1), _fm = new THREE.Matrix4();
 function knockProp(o, dx, dy, v) {
-  if (o.dead) return; o.dead = true; const l = Math.hypot(dx, dy) || 1;
+  if (o.dead) return; const l = Math.hypot(dx, dy) || 1;
+  if (ENG.take('knockProp', o, dx / l, dy / l, v)) { sfx('hit'); clang(dist({ x: o.cx, y: o.cy }, player)); haptic(20); return; }            // a physics module topples it as a real rigid body
+  o.dead = true;
   if (FALLS.length >= CFG.fall.max) { const old = FALLS.shift(); standProp(old); }
   FALLS.push({ o, ax: -dy / l, az: -dx / l, th: 0, w: clamp(v / 7, 0.7, 2.6), t: 0, rest: false });
   sfx('hit'); clang(dist({ x: o.cx, y: o.cy }, player)); haptic(20);
@@ -2728,6 +2746,7 @@ function carCollide(c) {            // buildings, props and other vehicles: slid
   const along = (tx * Math.cos(mv) + ty * Math.sin(mv)) / n * sgn, imp = Math.abs(c.v) * Math.max(0, -along);
   if (hitCar && imp > 3 && hitCar.ai) hitCar.stun = 4;
   if (imp > 5) { haptic(Math.min(80, imp * 4)); shake = Math.max(shake, Math.min(0.5, imp * 0.03)); sfx('hit'); }
+  if (imp > 2) ENG.emit('carHit', c, imp, hitCar, tx / n, ty / n);            // tx, ty: unit push direction away from what was hit
   if (c.bike && imp > CFG.bike.crash) { bikeCrash(c); return true; }
   if (along < -0.25) c.v = imp > 4 ? -c.v * 0.2 : c.v * (1 + along * 0.8);            // head-on: bounce back (reverse out of a wall works), glancing: keep sliding and lose speed
   return false;
@@ -2990,6 +3009,7 @@ function updateNPC(n, dt) {
           n.cool = Math.max(0.4, n.wp.rate * 2.5) + rnd() * 0.6; n.timer = Math.max(n.timer, 12); if (pd < 90) sfx('shot');
           const chance = clamp(0.7 - pd / n.wp.range * 0.6, 0.1, 0.7) * (player.car ? 0.6 : 1) * (player.speed > 5 ? 0.7 : 1) * [1, 0.7, 0.45][player.stance], hit = rnd() < chance, mx = hit ? 0 : (rnd() - 0.5) * 3;
           tracer(n.x, n.y, H(n.x, n.y) + 1.4, player.x + mx, player.y + mx, player.z + 1.1);
+          ENG.emit('shot', { who: n, w: n.wp, x: n.x, y: n.y, z: H(n.x, n.y) + 1.4, dx: pdx / pd, dy: pdy / pd, ex: player.x + mx, ey: player.y + mx, ez: player.z + 1.1, hit: hit ? 'player' : 'none', first: true });
           if (hit) hitPlayer(n.wp.dmg * (n.wp.pellets ? 2.5 : 1) * 0.35, 0, 0);
         }
       }
@@ -3269,7 +3289,7 @@ function trySlide() {
 }
 function slideSound() { try { if (!AC) return; const n = AC.sampleRate * 0.6, buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) * 0.5; const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = buf; f.type = 'bandpass'; f.frequency.value = 900; g.gain.value = 0.25; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); } catch (_) {} }
 const dustM = new THREE.MeshBasicMaterial({ color: 0xcdbb98, transparent: true, opacity: 0.6, depthWrite: false }), dusts = [];
-function dust(x, y) { let d = dusts.find(q => q.t <= 0); if (!d) { if (dusts.length > 40) return; d = { m: new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 4), dustM.clone()) }; scene.add(d.m); dusts.push(d); } d.t = 0.6; d.m.visible = true; d.m.position.set(x + (Math.random() - 0.5) * 0.5, H(x, y) + 0.15, -(y + (Math.random() - 0.5) * 0.5)); d.m.scale.setScalar(0.5); }
+function dust(x, y) { if (ENG.take('dust', x, y)) return; let d = dusts.find(q => q.t <= 0); if (!d) { if (dusts.length > 40) return; d = { m: new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 4), dustM.clone()) }; scene.add(d.m); dusts.push(d); } d.t = 0.6; d.m.visible = true; d.m.position.set(x + (Math.random() - 0.5) * 0.5, H(x, y) + 0.15, -(y + (Math.random() - 0.5) * 0.5)); d.m.scale.setScalar(0.5); }
 function updateDust(dt) { for (const d of dusts) if (d.t > 0) { d.t -= dt; d.m.position.y += dt * 0.6; d.m.scale.setScalar(0.5 + (0.6 - d.t) * 2.5); d.m.material.opacity = Math.max(0, d.t); if (d.t <= 0) d.m.visible = false; } }
 function updateSlide(dt) {
   player.slideT -= dt; const f = Math.cos(player.heading), g = Math.sin(player.heading), steer = joyX || ((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0));
@@ -3845,7 +3865,7 @@ $('zMe').addEventListener('click', () => { BV.cx = mapX(); BV.cy = mapY(); BV.z 
 // ---------- main loop ----------
 let stIc = -1, camSnap = false, last = performance.now(), hudT = 0, lastHint = null, fireIc = '';
 const camPos = new THREE.Vector3();
-const INDOOR = new THREE.Color(0x15181d);
+const INDOOR = new THREE.Color(0x15181d), engLast = { x: 0, y: 0, inside: false };
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (started && !paused()) {
@@ -3857,7 +3877,7 @@ function frame(now) {
     if ((fireHeld || keys.KeyX) && (curW().auto || (TOUCH && fireHeld))) fire();
     updatePlayer(dt); updateTraffic(dt); worldTick(dt, player.x, player.y); rehomeTick(dt); relocateAnimals(dt); for (const n of npcs) updateNPC(n, dt); updateRoute(dt);
     for (let i = tracers.length - 1; i >= 0; i--) { const t = tracers[i]; t.t -= dt; if (t.t <= 0) { scene.remove(t.l); t.l.geometry.dispose(); tracers.splice(i, 1); } }
-    updateWanted(dt);
+    updateWanted(dt); ENG.emit('tick', dt);
     hurtFlash = Math.max(0, hurtFlash - dt * 1.6); $('hurt').style.opacity = hurtFlash;
   } else if (!started) cam.yaw += dt * 0.05;
   cam.free -= dt;
@@ -3877,7 +3897,10 @@ function frame(now) {
   camPos.set(gx, gz, -gy); if (shake > 0) { camPos.x += (Math.random() - 0.5) * shake; camPos.y += (Math.random() - 0.5) * shake; camPos.z += (Math.random() - 0.5) * shake; shake = Math.max(0, shake - dt * 1.3); }
   if (hitT > 0) hitT -= dt; $('hitm').style.opacity = hitT > 0 ? 1 : 0; camera.position.lerp(camPos, started && !camSnap ? Math.min(1, dt * 14) : 1); camSnap = false; camera.lookAt(sx + fx * la, ty + 0.1 * aimK - Math.tan(cam.pitch) * la * 0.35, -(sy + fy * la));
   engineSound(c, dt); { const fv = 62 + (c ? Math.min(16, Math.abs(c.v) * 0.33) : 0); if (Math.abs(camera.fov - fv) > 0.05) { camera.fov += (fv - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); } }
-  updateSky(); if (inside) scene.background = INDOOR; renderer.render(scene, camera);
+  updateSky(); if (inside) scene.background = INDOOR;
+  { const pin = !!inside, jump = Math.hypot(player.x - engLast.x, player.y - engLast.y) > 30; if (pin !== engLast.inside) { engLast.inside = pin; ENG.emit('inside', pin); } else if (jump) ENG.emit('teleport', player.x, player.y); engLast.x = player.x; engLast.y = player.y; }
+  ENG.emit('frame', dt);
+  if (ENG.h.render) ENG.take('render', scene, camera, dt); else { renderer.render(scene, camera); ENG.emit('afterScene', null); }            // a post-processing module may take over the render; effects draw on 'afterScene'
   hudT -= dt;
   if (hudT <= 0) {
     hudT = 0.12; drawMap(); renderSlots();
@@ -3913,6 +3936,13 @@ window.__propReport = (function () { const seen = new Set(), inRoad = []; for (c
 window.__game = { makeCar, nearestNode, DRIVE, CTX, POOLS, AP, autopilot, CFG, LOTS, PSLOTS, TCH, HOMEB, KP, OBST, floorAt, spotFree, roadInfo, carObb, FALLS, get myCar() { return myCar; }, setVehicle, HANDLING, ANIM, BIRDS, STABLE, quietNow() { tq.length = 0; toastT = 0; }, get mis() { return mis; }, MISSION_DONE, openOffer, startMission, endMission, tq, renderer, WALK, findPath, nearestNode, spots, player, cars, npcs, W, H, SHOPS, LANDMARKS: PLABELS, TOWN, POOLS, STATICS, pickups, enterShop, get inside() { return inside; }, cops, lockOn, startJob, get aimTgt() { return aimTgt; }, get job() { return job; }, WEAPONS, keys, cam, fire, move, use, hurt, hitPlayer, openOv, closeOv, setWaypoint, selectWeapon,
   get hour() { return hour; }, set hour(v) { hour = v; }, get wanted() { return wanted; }, set wanted(v) { wanted = v; }, get route() { return route; }, get waypoint() { return waypoint; },
   start() { started = true; document.body.classList.add('started'); $('start').hidden = true; } };
+// the game context for the engine-library modules (js/eng.js, docs/libs_interface.md): everything in window.__game plus the internals below
+Object.assign(window.__game, { THREE, scene, camera, canvas, sun, hemi, T, CELL, HM, V3, TOUCH, RNG, KY, XMIN, XMAX, YMIN, YMAX, clamp, lerp, angDiff, dist, pointInPoly, densify, geo, mergeParts, splitStatic, makePool, kitPool, KITMAT, wallMat, lampMat,
+  BGRID, BC, RSEG, OC, obsCell, addObs, obbPush, inOBB, collide, collideBld, collideObs, inBuilding, inYard, clearLine, pushFromCars, camBlocked, offRoad, placeCar, carPt, VT,
+  sfx, toast, haptic, alarm, bleed, bloodPool: pool, dust, tracer, glassBits, fling, stunNpc, killNpc, provoke, alive, startAct, hurtAnimal, animHuman, makeHuman, MODELS, HIGH, curW, paused, ANIMALS: ANIM, cats, skyDome, clouds, stars, SKY, paintChunk, groundTick,
+  get started() { return started; }, get night() { return NIGHT; }, get day() { return day; }, get kills() { return kills; }, get shake() { return shake; }, set shake(v) { shake = v; }, addShake(v) { shake = Math.max(shake, v); },
+  get hitMark() { return hitT; }, set hitMark(v) { hitT = v; } });
+ENG.game = window.__game; ENG.emit('init', ENG.game);
 $('go').disabled = false; $('go').textContent = 'התחל לשחק';
 $('go').addEventListener('click', () => { started = true; document.body.classList.add('started'); $('start').hidden = true; canvas.focus(); toast('שלו רודן, ארבל 27. הרכב שלך חונה לידך.'); haptic(15);
   let seen = false; try { seen = localStorage.getItem('am_tips') === '1'; localStorage.setItem('am_tips', '1'); } catch (_) {}
