@@ -53,7 +53,9 @@ Reference clones of all the repositories (read only, shallow) are in `/tmp/claud
 | `npcDie` | `n` | a person died |
 | `runOver` | `n, car, speed` | a car hit a person |
 | `carHit` | `car, impactSpeed, otherCar or null, nx, ny` | a car hit a building, an obstacle or another car (impact above 2 m/s; nx, ny: unit push direction away from what was hit) |
-| `explosion` | `{ x, y, z, r, power, by }` | something exploded (emitted by `js/dig.js`'s owner code in the game: car explosions, grenades) |
+| `explosion` | `{ x, y, z, r, power, by }` | something exploded (emitted by `js/wreck.js`: car explosions, grenades). DIG answers with a crater, FX with the blast effect, PHYS with an impulse |
+| `carShot` | `car, dmg, x, y` | a bullet of the player hit a vehicle (needs the `rayCar` handler) |
+| `carWreck` | `car` | a vehicle exploded and is now a burnt wreck (`car.dead`) |
 | `terrainEdit` | `{ x0, y0, x1, y1 }` | the height field changed inside this rectangle (emitted by DIG): colliders and navigation must refresh |
 | `status` | `name, status` | a module changed status |
 
@@ -68,8 +70,16 @@ Reference clones of all the repositories (read only, shallow) are in `/tmp/claud
 | `glass` | `x, y, z` | glass shards |
 | `fling` | `n, vx, vy, vz` | a person is thrown (hit by a car, killed by a strong hit): `n.vx, n.vy, n.vz, n.zoff` ballistic arc |
 | `knockProp` | `o, dx, dy, v` | a lamp post or sign tipped over by a car. The handler must set `o.dead = true` and later stand it up again as the game does (see `FALLS`, `standProp`, `poseProp`) |
+| `rayCar` | `ox, oy, dx, dy, maxT` | nothing (bullets pass through vehicles). Returns `{ c, t }`: the first vehicle the ray meets and the distance. Provided by `js/wreck.js` |
 
 A module may need more hooks. Add them in `web/index.html` in the same style (`ENG.emit` or `ENG.take`, one short statement at the call site), list them in this file, and keep each change to the game small and local so that the modules, which are written in parallel, merge cleanly.
+
+### Other hooks
+
+- `ENG.items[weaponId] = function (weapon)`: what a weapon of kind `'throw'` or `'tool'` does when the player uses it. The weapon shop sells such an item only while its function exists (`grenade`: `js/wreck.js`, `shovel`: `js/dig.js`).
+- `ENG.boot.setHeightOverlay({ flag, at })`: a sparse fine height layer on top of the 6 m grid. `flag[k]` (one byte per terrain cell) marks edited cells, `at(k, fx, fy)` returns the offset in metres inside cell `k`. `H(x, y)` adds it, so everything that asks the ground height follows dug ground. Only `js/dig.js` uses it.
+- `ENG.game.reviveCar(car)`: replaces a burnt wreck with a fresh vehicle (the game calls nothing by itself: `js/wreck.js` decides when).
+- `js/libs_ui.js` adds the "engine" section of the rules screen: module status, switches (`ENG.setEnabled`), quality tier (`ENG.setTier`), and a button for `DIG.reset()`.
 
 ## Game facts every module needs
 - Coordinates: game `(x, y)` is east and north in metres, `h` is up. three.js position is `(x, h, -y)`. A game heading `a` means direction `(cos a, sin a)` in game coordinates; a model facing that way has `rotation.y = a` (see `placeCar` and the people code for the exact conventions).
