@@ -60,6 +60,7 @@ Reference clones of all the repositories (read only, shallow) are in `/tmp/claud
 ### Takeover handlers the game asks
 | Handler | Arguments | Built-in behaviour it replaces |
 |---|---|---|
+| `gltfLoader` | `loader` | nothing: called for each `THREE.GLTFLoader` the game creates, so a module can attach decoders (`setMeshoptDecoder`) |
 | `render` | `scene, camera, dt` | `renderer.render(scene, camera)`. The provider must emit `afterScene` itself with the scene target still bound |
 | `tracer` | `x0, y0, z0, x1, y1, z1` | the yellow bullet line |
 | `bleed` | `x, y, h, count` | blood drops |

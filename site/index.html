@@ -1432,7 +1432,7 @@ const HERO = { hair: { style: 'fade', color: 0x9a7b4f }, stripe: 0xf2f2f2, long:
 
 let MODELS = [];
 async function loadModels() {
-  const L = new THREE.GLTFLoader(), ld = u => new Promise((res, rej) => L.load(u, res, undefined, rej)), limit = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  const L = new THREE.GLTFLoader(); ENG.take('gltfLoader', L); const ld = u => new Promise((res, rej) => L.load(u, res, undefined, rej)), limit = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
   if (QUALITY === 'high') {
     try {
       const [anim, male, female] = await limit(Promise.all([ld('models/q/ual1.glb'), ld('models/q/male.gltf'), ld('models/q/female.gltf')]), 60000);
@@ -3326,7 +3326,7 @@ function animalClone(key, tint, all) {
   return { g, inner, mixer: new THREE.AnimationMixer(inner), clips: M.clips, actions: {}, cur: '', a: null };
 }
 (async function () {
-  const L = new THREE.GLTFLoader(), ld = u => new Promise((res, rej) => L.load(u, res, undefined, rej));
+  const L = new THREE.GLTFLoader(); ENG.take('gltfLoader', L); const ld = u => new Promise((res, rej) => L.load(u, res, undefined, rej));
   for (const key of ['horse', 'husky', 'shiba', 'pig']) {
     try {
       const g = await ld('models/animals/' + key + '.glb');
