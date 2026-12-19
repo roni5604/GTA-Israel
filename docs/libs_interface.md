@@ -71,6 +71,7 @@ Reference clones of all the repositories (read only, shallow) are in `/tmp/claud
 | `fling` | `n, vx, vy, vz` | a person is thrown (hit by a car, killed by a strong hit): `n.vx, n.vy, n.vz, n.zoff` ballistic arc |
 | `knockProp` | `o, dx, dy, v` | a lamp post or sign tipped over by a car. The handler must set `o.dead = true` and later stand it up again as the game does (see `FALLS`, `standProp`, `poseProp`) |
 | `rayCar` | `ox, oy, dx, dy, maxT` | nothing (bullets pass through vehicles). Returns `{ c, t }`: the first vehicle the ray meets and the distance. Provided by `js/wreck.js` |
+| `treeMaterial` | `KITMAT` | the plain kit material. Asked once while the tree pools are built; returns the material trees and bushes are drawn with. Provided by `js/wind.js` (FastNoise Lite wind sway) |
 
 A module may need more hooks. Add them in `web/index.html` in the same style (`ENG.emit` or `ENG.take`, one short statement at the call site), list them in this file, and keep each change to the game small and local so that the modules, which are written in parallel, merge cleanly.
 

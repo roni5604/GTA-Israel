@@ -509,6 +509,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
 <script src="js/post.js"></script>
 <script src="js/dig.js"></script>
 <script src="js/wreck.js"></script>
+<script src="js/wind.js"></script>
 <script src="js/libs_ui.js"></script>
 <script src="js/vehicles.js"></script>
 <script src="js/kit_house.js"></script>
@@ -1200,8 +1201,8 @@ function simpleTree(sp, lod) {            // stand-in shapes, used only when the
   return mergeParts([trunk(th, small ? 0.1 : 0.2), ball(th + r * 0.7, r, C, sp === 'pine' ? 0.8 : sp === 'eucalyptus' ? 1.3 : 0.9)]);
 }
 (function () {
-  const d = new THREE.Object3D(), tr = W.trees, pools = new Map();
-  const pool = (sp, v) => { const k = sp + v; let p = pools.get(k); if (!p) { const has = KS && KS.TREES && KS.TREES[sp]; p = makePool(has ? KS.tree(sp, v, 0) : simpleTree(sp, 0), KITMAT, { geo1: has ? KS.tree(sp, v, 1) : simpleTree(sp, 1), sw: 85, range: 520, shadow: !TOUCH }); pools.set(k, p); } return p; };
+  const d = new THREE.Object3D(), tr = W.trees, pools = new Map(), TREEMAT = ENG.take('treeMaterial', KITMAT) || KITMAT;            // js/wind.js: a copy of the kit material that sways
+  const pool = (sp, v) => { const k = sp + v; let p = pools.get(k); if (!p) { const has = KS && KS.TREES && KS.TREES[sp]; p = makePool(has ? KS.tree(sp, v, 0) : simpleTree(sp, 0), TREEMAT, { geo1: has ? KS.tree(sp, v, 1) : simpleTree(sp, 1), sw: 85, range: 520, shadow: !TOUCH }); pools.set(k, p); } return p; };
   const LOW = { bushRound: 1, bougainTree: 1.6, cactus: 1.5, agave: 0.9, lawnTuft: 0.2 };
   let n = 0;
   for (const t of tr) {
