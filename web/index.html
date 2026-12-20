@@ -3939,11 +3939,11 @@ window.__game = { makeCar, nearestNode, DRIVE, CTX, POOLS, AP, autopilot, CFG, L
   get hour() { return hour; }, set hour(v) { hour = v; }, get wanted() { return wanted; }, set wanted(v) { wanted = v; }, get route() { return route; }, get waypoint() { return waypoint; },
   start() { started = true; document.body.classList.add('started'); $('start').hidden = true; } };
 // the game context for the engine-library modules (js/eng.js, docs/libs_interface.md): everything in window.__game plus the internals below
-Object.assign(window.__game, { THREE, scene, camera, canvas, sun, hemi, T, CELL, HM, V3, TOUCH, RNG, KY, XMIN, XMAX, YMIN, YMAX, clamp, lerp, angDiff, dist, pointInPoly, densify, geo, mergeParts, splitStatic, makePool, kitPool, KITMAT, wallMat, lampMat,
+Object.defineProperties(window.__game, Object.getOwnPropertyDescriptors({ THREE, scene, camera, canvas, sun, hemi, T, CELL, HM, V3, TOUCH, RNG, KY, XMIN, XMAX, YMIN, YMAX, clamp, lerp, angDiff, dist, pointInPoly, densify, geo, mergeParts, splitStatic, makePool, kitPool, KITMAT, wallMat, lampMat,
   BGRID, BC, RSEG, OC, obsCell, addObs, obbPush, inOBB, collide, collideBld, collideObs, inBuilding, inYard, clearLine, pushFromCars, camBlocked, offRoad, placeCar, carPt, VT,
   sfx, toast, haptic, alarm, bleed, bloodPool: pool, dust, tracer, glassBits, fling, stunNpc, killNpc, provoke, alive, startAct, hurtAnimal, animHuman, makeHuman, MODELS, HIGH, curW, paused, ANIMALS: ANIM, cats, skyDome, clouds, stars, SKY, paintChunk, groundTick,
   get started() { return started; }, get night() { return NIGHT; }, get day() { return day; }, get kills() { return kills; }, get shake() { return shake; }, set shake(v) { shake = v; }, addShake(v) { shake = Math.max(shake, v); },
-  get hitMark() { return hitT; }, set hitMark(v) { hitT = v; }, knockProp, reviveCar, renderSlots, setHeld, audio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} return AC; } });
+  get hitMark() { return hitT; }, set hitMark(v) { hitT = v; }, knockProp, reviveCar, renderSlots, setHeld, audio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} return AC; } }));
 ENG.game = window.__game; ENG.emit('init', ENG.game);
 $('go').disabled = false; $('go').textContent = 'התחל לשחק';
 $('go').addEventListener('click', () => { started = true; document.body.classList.add('started'); $('start').hidden = true; canvas.focus(); toast('שלו רודן, ארבל 27. הרכב שלך חונה לידך.'); haptic(15);
