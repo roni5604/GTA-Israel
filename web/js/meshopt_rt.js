@@ -33,7 +33,11 @@
     var d = m.MeshoptDecoder; if (!d || !d.supported) throw new Error('WebAssembly is not available');
     return d.ready.then(function () { MOPT.decoder = d; S.decoder = 'ready'; ENG.h.gltfLoader = hookLoader; return d; });
   });
-  decoderP.catch(function (e) { S.decoder = 'failed'; console.warn('[meshopt] decoder not available: the packed models cannot load, the game uses its simple figures.', e && e.message || e); });
+  decoderP.catch(function (e) {
+    S.decoder = 'failed'; console.warn('[meshopt] decoder not available: the packed models cannot load, the game uses its simple figures.', e && e.message || e);
+    // every shipped model is packed: fail each load at once and cleanly (three.js would fetch the file, then throw from several promises)
+    ENG.h.gltfLoader = function (L) { L.load = function (url, onLoad, onProgress, onError) { setTimeout(function () { if (onError) onError(new Error('meshopt decoder not available: ' + url)); }, 0); }; };
+  });
   ENG.before(function () { return decoderP.catch(function () {}); });            // the world build loads the character models: wait for the decoder
   function hookLoader(L) {
     L.setMeshoptDecoder(MOPT.decoder);
@@ -170,8 +174,9 @@
       var frames = 0;
       ENG.on('frame', function (dt) {
         if (++frames < 3) return;            // the first frames belong to the game
+        // (the start screen is read from the page: ENG.game.started is a copy of the flag taken at init, always false)
         scanT -= dt; if (scanT <= 0) { scanT = 2; if (seen < G.POOLS.length) { S.done = false; scan(); } }
-        if (queue.length) slice(!G.started ? CFG.budgetStart : ENG.tier === 'low' ? CFG.budgetLow : CFG.budgetHigh);
+        if (queue.length) slice(!document.body.classList.contains('started') ? CFG.budgetStart : ENG.tier === 'low' ? CFG.budgetLow : CFG.budgetHigh);
       });
     });
   }

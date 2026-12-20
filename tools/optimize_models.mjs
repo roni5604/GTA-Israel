@@ -110,7 +110,7 @@ function worldMatrices(json) {
 // ---------- what the game sees of a model: named nodes, meshes in bind pose, clips ----------
 function describe(g) {
   const j = g.json, { W, parent } = worldMatrices(j), name = i => j.nodes[i].name || '#' + i;
-  const nodes = new Map(); j.nodes.forEach((n, i) => { if (n.name) nodes.set(n.name, { parent: parent[i] >= 0 ? (j.nodes[parent[i]].name || null) : null, t: n.translation || [0, 0, 0], r: n.rotation || [0, 0, 0, 1], s: n.scale || [1, 1, 1], matrix: n.matrix || null, mesh: n.mesh != null, skin: n.skin != null }); });
+  const nodes = new Map(); j.nodes.forEach((n, i) => { if (n.name) nodes.set(n.name, { parent: parent[i] >= 0 ? (j.nodes[parent[i]].name || null) : null, t: n.translation || [0, 0, 0], r: n.rotation || [0, 0, 0, 1], s: n.scale || [1, 1, 1], matrix: n.matrix || null, mesh: n.mesh != null, meshName: n.mesh != null ? j.meshes[n.mesh].name || null : null, skin: n.skin != null }); });
   // meshes: grouped by the nearest named node above the mesh and by material name; world-space vertices in bind pose
   const groups = new Map();
   j.nodes.forEach((n, ni) => {
@@ -168,6 +168,7 @@ function compare(rel, srcFile, outFile, rule) {
     const dt = Math.hypot(a.t[0] - b.t[0], a.t[1] - b.t[1], a.t[2] - b.t[2]), dr = quatDeg(a.r, b.r), ds = Math.max(...a.s.map((x, k) => Math.abs(x - b.s[k])));
     if (dt > 1e-5 || dr > 0.01 || ds > 1e-5) fail.push('node ' + nm + ' rest transform moved: ' + dt.toExponential(2) + ' m, ' + dr.toFixed(3) + ' deg');
     if (!rule.stripMeshes && (a.mesh !== b.mesh || a.skin !== b.skin)) fail.push('node ' + nm + ': mesh or skin attachment changed');
+    if (!rule.stripMeshes && a.meshName !== b.meshName) fail.push('node ' + nm + ': mesh name ' + b.meshName + ' (was ' + a.meshName + ')');
   }
   for (const nm of O.nodes.keys()) if (!S.nodes.has(nm)) note.push('new node: ' + nm);
   // skins: the same bones (the game maps weights to bones by name)
@@ -247,6 +248,14 @@ function repairDurations(buf, src) {
   if (json.buffers[0].uri || (json.buffers[0].extensions && json.buffers[0].extensions.EXT_meshopt_compression)) throw new Error('repairDurations: buffer 0 is not the GLB buffer');
   const nb = Buffer.concat([bin, Buffer.alloc((4 - bin.length % 4) % 4)].concat(add)); json.buffers[0].byteLength = nb.length; return buildGlb(json, nb);
 }
+// gltfpack writes meshes without names; three.js names the objects of a multi-primitive mesh after the mesh, so give
+// every packed mesh the name of the source mesh hanging on the node of the same name.
+function restoreMeshNames(d, src) {
+  const glb = isGlb(d), { json, bin } = glb ? parseGlb(d) : { json: JSON.parse(d.toString('utf8')), bin: null }, byNode = new Map(); let n = 0;
+  for (const nd of src.json.nodes || []) if (nd.name && nd.mesh != null && src.json.meshes[nd.mesh].name) byNode.set(nd.name, src.json.meshes[nd.mesh].name);
+  for (const nd of json.nodes || []) { const nm = nd.mesh != null && byNode.get(nd.name); if (nm && json.meshes[nd.mesh].name !== nm) { json.meshes[nd.mesh].name = nm; n++; } }
+  return !n ? d : glb ? buildGlb(json, bin) : Buffer.from(JSON.stringify(json));
+}
 async function packOne(rel, rule) {
   const src = path.join(SRC, rel), out = path.join(OUT, rel), g = loadGltf(src), rate = animRate(g);
   const flags = BASE.concat(rule.flags, ['-af', String(rate)]); if (rule.keepConst) flags.push('-ac');
@@ -268,6 +277,7 @@ async function packOne(rel, rule) {
     let d = data;
     if (path.resolve(p) === path.resolve(vout) && restTracks) { const glb = parseGlb(d); glb.json.asset.extras = Object.assign({}, glb.json.asset.extras, { restTracks }); d = buildGlb(glb.json, glb.bin); }
     if (path.resolve(p) === path.resolve(vout) && rate === 0 && isGlb(d)) d = repairDurations(d, g);
+    if (path.resolve(p) === path.resolve(vout) && !rule.stripMeshes) d = restoreMeshNames(d, g);
     fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, d);
   }
   // buffers of the source that the packed file no longer uses (gltfpack names its buffer after the output file)

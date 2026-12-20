@@ -10,3 +10,4 @@ They use Playwright with Chromium in software rendering (swiftshader), so the ga
 - perf.js d|m: draw calls, triangles and frame rate (desktop or phone emulation)
 - prof.js: CPU profile of the running game
 - vehicles_enter_exit.js <types>: get in, drive, turn, brake and get out of each vehicle type
+- meshopt_check.js [url] [towns] [screenshot folder]: packed models against their sources (names, clips, bone positions while playing), both towns with the meshoptimizer geometry work off and on (triangles, draw calls, vertices, memory at three viewpoints), phone tier, and a blocked decoder

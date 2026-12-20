@@ -2,7 +2,6 @@
   "name": "gta-israel-tools",
   "private": true,
   "description": "Offline asset tools for the game. npm install here, then: node optimize_models.mjs",
-  "type": "module",
   "scripts": {
     "models": "node optimize_models.mjs",
     "models:check": "node optimize_models.mjs --check"
