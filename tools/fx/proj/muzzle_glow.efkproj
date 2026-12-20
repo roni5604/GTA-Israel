@@ -497,14 +497,14 @@
           <Type>4</Type>
           <SingleEasing>
             <Start>
-              <Center>0.37</Center>
-              <Max>0.42</Max>
-              <Min>0.32</Min>
+              <Center>0.46</Center>
+              <Max>0.52</Max>
+              <Min>0.4</Min>
             </Start>
             <End>
-              <Center>0.55</Center>
-              <Max>0.6</Max>
-              <Min>0.5</Min>
+              <Center>0.675</Center>
+              <Max>0.75</Max>
+              <Min>0.6</Min>
             </End>
             <Type>11</Type>
           </SingleEasing>
@@ -548,20 +548,20 @@
                     <Sampling>2</Sampling>
                     <Key0>
                       <Frame>0</Frame>
-                      <Value>245</Value>
+                      <Value>240</Value>
                       <LeftX>0</LeftX>
-                      <LeftY>245</LeftY>
+                      <LeftY>240</LeftY>
                       <RightX>0</RightX>
-                      <RightY>245</RightY>
+                      <RightY>240</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key0>
                     <Key1>
                       <Frame>100</Frame>
-                      <Value>200</Value>
+                      <Value>180</Value>
                       <LeftX>100</LeftX>
-                      <LeftY>200</LeftY>
+                      <LeftY>180</LeftY>
                       <RightX>100</RightX>
-                      <RightY>200</RightY>
+                      <RightY>180</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key1>
                   </G>
@@ -569,20 +569,20 @@
                     <Sampling>2</Sampling>
                     <Key0>
                       <Frame>0</Frame>
-                      <Value>225</Value>
+                      <Value>200</Value>
                       <LeftX>0</LeftX>
-                      <LeftY>225</LeftY>
+                      <LeftY>200</LeftY>
                       <RightX>0</RightX>
-                      <RightY>225</RightY>
+                      <RightY>200</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key0>
                     <Key1>
                       <Frame>100</Frame>
-                      <Value>140</Value>
+                      <Value>90</Value>
                       <LeftX>100</LeftX>
-                      <LeftY>140</LeftY>
+                      <LeftY>90</LeftY>
                       <RightX>100</RightX>
-                      <RightY>140</RightY>
+                      <RightY>90</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key1>
                   </B>

@@ -154,12 +154,12 @@
       <Node>
         <CommonValues>
           <MaxGeneration>
-            <Value>16</Value>
+            <Value>24</Value>
           </MaxGeneration>
           <Life>
-            <Center>24</Center>
-            <Max>36</Max>
-            <Min>13</Min>
+            <Center>28</Center>
+            <Max>42</Max>
+            <Min>15</Min>
           </Life>
           <Generation>
             <GenerationTime>
@@ -195,26 +195,26 @@
           <Easing>
             <Start>
               <X>
-                <Center>0.022</Center>
-                <Max>0.022</Max>
-                <Min>0.022</Min>
+                <Center>0.032</Center>
+                <Max>0.032</Max>
+                <Min>0.032</Min>
               </X>
               <Y>
-                <Center>0.32</Center>
-                <Max>0.42</Max>
-                <Min>0.22</Min>
+                <Center>0.39</Center>
+                <Max>0.5</Max>
+                <Min>0.28</Min>
               </Y>
             </Start>
             <End>
               <X>
-                <Center>0.012</Center>
-                <Max>0.012</Max>
-                <Min>0.012</Min>
+                <Center>0.016</Center>
+                <Max>0.016</Max>
+                <Min>0.016</Min>
               </X>
               <Y>
-                <Center>0.05</Center>
-                <Max>0.05</Max>
-                <Min>0.05</Min>
+                <Center>0.07</Center>
+                <Max>0.07</Max>
+                <Min>0.07</Min>
               </Y>
             </End>
             <Type>1</Type>
@@ -260,20 +260,20 @@
                       <InterpolationType>1</InterpolationType>
                     </Key0>
                     <Key1>
-                      <Frame>35</Frame>
+                      <Frame>30</Frame>
                       <Value>255</Value>
-                      <LeftX>35</LeftX>
+                      <LeftX>30</LeftX>
                       <LeftY>255</LeftY>
-                      <RightX>35</RightX>
+                      <RightX>30</RightX>
                       <RightY>255</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key1>
                     <Key2>
-                      <Frame>80</Frame>
+                      <Frame>75</Frame>
                       <Value>255</Value>
-                      <LeftX>80</LeftX>
+                      <LeftX>75</LeftX>
                       <LeftY>255</LeftY>
-                      <RightX>80</RightX>
+                      <RightX>75</RightX>
                       <RightY>255</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key2>
@@ -291,28 +291,28 @@
                     <Sampling>2</Sampling>
                     <Key0>
                       <Frame>0</Frame>
-                      <Value>250</Value>
+                      <Value>245</Value>
                       <LeftX>0</LeftX>
-                      <LeftY>250</LeftY>
+                      <LeftY>245</LeftY>
                       <RightX>0</RightX>
-                      <RightY>250</RightY>
+                      <RightY>245</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key0>
                     <Key1>
-                      <Frame>35</Frame>
-                      <Value>205</Value>
-                      <LeftX>35</LeftX>
-                      <LeftY>205</LeftY>
-                      <RightX>35</RightX>
-                      <RightY>205</RightY>
+                      <Frame>30</Frame>
+                      <Value>190</Value>
+                      <LeftX>30</LeftX>
+                      <LeftY>190</LeftY>
+                      <RightX>30</RightX>
+                      <RightY>190</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key1>
                     <Key2>
-                      <Frame>80</Frame>
+                      <Frame>75</Frame>
                       <Value>110</Value>
-                      <LeftX>80</LeftX>
+                      <LeftX>75</LeftX>
                       <LeftY>110</LeftY>
-                      <RightX>80</RightX>
+                      <RightX>75</RightX>
                       <RightY>110</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key2>
@@ -330,29 +330,29 @@
                     <Sampling>2</Sampling>
                     <Key0>
                       <Frame>0</Frame>
-                      <Value>225</Value>
+                      <Value>200</Value>
                       <LeftX>0</LeftX>
-                      <LeftY>225</LeftY>
+                      <LeftY>200</LeftY>
                       <RightX>0</RightX>
-                      <RightY>225</RightY>
+                      <RightY>200</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key0>
                     <Key1>
-                      <Frame>35</Frame>
-                      <Value>110</Value>
-                      <LeftX>35</LeftX>
-                      <LeftY>110</LeftY>
-                      <RightX>35</RightX>
-                      <RightY>110</RightY>
+                      <Frame>30</Frame>
+                      <Value>80</Value>
+                      <LeftX>30</LeftX>
+                      <LeftY>80</LeftY>
+                      <RightX>30</RightX>
+                      <RightY>80</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key1>
                     <Key2>
-                      <Frame>80</Frame>
-                      <Value>30</Value>
-                      <LeftX>80</LeftX>
-                      <LeftY>30</LeftY>
-                      <RightX>80</RightX>
-                      <RightY>30</RightY>
+                      <Frame>75</Frame>
+                      <Value>25</Value>
+                      <LeftX>75</LeftX>
+                      <LeftY>25</LeftY>
+                      <RightX>75</RightX>
+                      <RightY>25</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key2>
                     <Key3>
@@ -377,21 +377,21 @@
                       <InterpolationType>1</InterpolationType>
                     </Key0>
                     <Key1>
-                      <Frame>35</Frame>
+                      <Frame>30</Frame>
                       <Value>255</Value>
-                      <LeftX>35</LeftX>
+                      <LeftX>30</LeftX>
                       <LeftY>255</LeftY>
-                      <RightX>35</RightX>
+                      <RightX>30</RightX>
                       <RightY>255</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key1>
                     <Key2>
-                      <Frame>80</Frame>
-                      <Value>200</Value>
-                      <LeftX>80</LeftX>
-                      <LeftY>200</LeftY>
-                      <RightX>80</RightX>
-                      <RightY>200</RightY>
+                      <Frame>75</Frame>
+                      <Value>220</Value>
+                      <LeftX>75</LeftX>
+                      <LeftY>220</LeftY>
+                      <RightX>75</RightX>
+                      <RightY>220</RightY>
                       <InterpolationType>1</InterpolationType>
                     </Key2>
                     <Key3>

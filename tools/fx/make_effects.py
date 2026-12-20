@@ -127,8 +127,8 @@ def muzzle_glow(q=1.0):
             node('roll', life=0.06, rot=spin(rot=(0, (0, 360), 0)), children=[
                 node('tongue a', move=still((0, 0.26, 0)), **tongue),
                 node('tongue b', move=still((0, 0.26, 0)), rot=turned((0, 90, 0)), **tongue)])]),
-        node('star', life=0.05, move=still((0, 0, 0.06)), rot=ANYROT, scale=grow((0.32, 0.42), (0.5, 0.6)), draw=sprite('flash.png', 'add', 'spin'),
-             tint=colour((0, 255, 245, 225, 255), (100, 255, 200, 140, 0))),
+        node('star', life=0.05, move=still((0, 0, 0.06)), rot=ANYROT, scale=grow((0.4, 0.52), (0.6, 0.75)), draw=sprite('flash.png', 'add', 'spin'),
+             tint=colour((0, 255, 240, 200, 255), (100, 255, 180, 90, 0))),
         node('light', life=0.07, move=still((0, 0, 0.15)), scale=size(1.5), draw=sprite('soft.png', 'add'),
              tint=colour((0, 255, 190, 110, 90), (100, 255, 150, 60, 0))),
     ]
@@ -161,9 +161,9 @@ def impact_sparks_glow(q=1.0):
     return [
         node('flash', life=0.05, rot=ANYROT, scale=grow((0.3, 0.42), (0.5, 0.65)), draw=sprite('flash.png', 'add', 'spin'),
              tint=colour((0, 255, 245, 220, 255), (100, 255, 190, 110, 0))),
-        node('sparks', count=n_(16, q), life=(0.22, 0.6), move=fly(vel=((-4.5, 4.5), (-3.0, 5.5), (1.5, 10.0))), forces=[gravity(9.8), drag(1.2)],
-             scale=grow_xyz((0.022, (0.22, 0.42), 1), (0.012, 0.05, 1), 'linear'), draw=sprite('streak.png', 'add', 'dir'),
-             tint=colour((0, 255, 250, 225, 255), (35, 255, 205, 110, 255), (80, 255, 110, 30, 200), (100, 190, 40, 10, 0))),
+        node('sparks', count=n_(24, q), life=(0.25, 0.7), move=fly(vel=((-4.5, 4.5), (-3.0, 5.5), (1.5, 10.0))), forces=[gravity(9.8), drag(1.2)],
+             scale=grow_xyz((0.032, (0.28, 0.5), 1), (0.016, 0.07, 1), 'linear'), draw=sprite('streak.png', 'add', 'dir'),
+             tint=colour((0, 255, 245, 200, 255), (30, 255, 190, 80, 255), (75, 255, 110, 25, 220), (100, 190, 40, 10, 0))),
         node('light', life=0.09, scale=size(1.1), draw=sprite('soft.png', 'add'),
              tint=colour((0, 255, 190, 110, 70), (100, 255, 150, 60, 0))),
     ]
@@ -187,29 +187,29 @@ def dust_puff_lit(q=1.0):
         node('puff', count=n_(4, q), life=(0.6, 1.0), move=fly(pos=((-0.12, 0.12), (0.05, 0.15), (-0.12, 0.12)), vel=((-0.9, 0.9), (0.25, 0.9), (-0.9, 0.9))),
              forces=[drag(2.2)], rot=spin(rot=(0, 0, (0, 360)), vel=(0, 0, (-30, 30))), scale=grow((0.28, 0.42), (0.9, 1.35)),
              draw=sprite(blend='blend', billboard='spin', **DUST), sort=True,
-             tint=colour((0, 205, 190, 162, 0), (12, 205, 190, 162, 120), (100, 200, 186, 160, 0))),
+             tint=colour((0, 205, 190, 162, 0), (12, 205, 190, 162, 155), (100, 200, 186, 160, 0))),
     ]
 
 
 # ---------- tyre smoke: a skid or a burnout. Origin on the ground under the wheel ----------
 def tire_smoke_lit(q=1.0):
     return [
-        node('smoke', count=n_(3, q), life=(0.9, 1.6), move=fly(pos=((-0.15, 0.15), (0.05, 0.2), (-0.15, 0.15)), vel=((-0.5, 0.5), (0.35, 1.0), (-0.5, 0.5))),
-             forces=[drag(1.2)], rot=spin(rot=(0, 0, (0, 360)), vel=(0, 0, (-30, 30))), scale=grow((0.45, 0.7), (1.7, 2.5)),
-             draw=sprite(blend='blend', billboard='spin', **DUST), sort=True,
-             tint=colour((0, 236, 236, 238, 0), (10, 236, 236, 238, 135), (50, 232, 232, 234, 80), (100, 228, 228, 230, 0))),
+        node('smoke', count=n_(4, q), life=(1.1, 1.9), move=fly(pos=((-0.15, 0.15), (0.1, 0.3), (-0.15, 0.15)), vel=((-0.6, 0.6), (0.4, 1.1), (-0.6, 0.6))),
+             forces=[drag(1.2)], rot=spin(rot=(0, 0, (0, 360)), vel=(0, 0, (-30, 30))), scale=grow((0.6, 0.9), (2.2, 3.2)),
+             draw=sprite(blend='blend', billboard='spin', **SMOKE), sort=True,
+             tint=colour((0, 240, 240, 242, 0), (8, 240, 240, 242, 175), (45, 236, 236, 238, 115), (100, 230, 230, 232, 0))),
     ]
 
 
 # ---------- glass: a window breaks ----------
 def glass_lit(q=1.0):
     return [
-        node('shards', count=n_(18, q), life=(0.55, 0.9), move=fly(pos=((-0.25, 0.25), (-0.25, 0.25), (-0.25, 0.25)), vel=((-2.6, 2.6), (-0.5, 3.2), (-2.6, 2.6))),
+        node('shards', count=n_(24, q), life=(0.55, 0.9), move=fly(pos=((-0.25, 0.25), (-0.25, 0.25), (-0.25, 0.25)), vel=((-2.6, 2.6), (-0.5, 3.2), (-2.6, 2.6))),
              forces=[gravity(9.8)], rot=spin(rot=((0, 360), (0, 360), (0, 360)), vel=((-720, 720), (-720, 720), (-720, 720))),
-             scale=size_rng((0.06, 0.16)), draw=sprite(blend='blend', billboard='free', **SHARD),
+             scale=size_rng((0.09, 0.22)), draw=sprite(blend='blend', billboard='free', **SHARD),
              tint=colour((0, 225, 240, 255, 235), (80, 225, 240, 255, 235), (100, 225, 240, 255, 0))),
-        node('glints', count=n_(8, q), life=(0.12, 0.3), delay=(0, 0.35), move=fly(pos=((-0.5, 0.5), (-0.6, 0.4), (-0.5, 0.5)), vel=((-1.5, 1.5), (-2, 1), (-1.5, 1.5))),
-             rot=ANYROT, scale=size_rng((0.10, 0.22)), draw=sprite('flash.png', 'add', 'spin'),
+        node('glints', count=n_(14, q), life=(0.12, 0.3), delay=(0, 0.35), move=fly(pos=((-0.5, 0.5), (-0.6, 0.4), (-0.5, 0.5)), vel=((-1.5, 1.5), (-2, 1), (-1.5, 1.5))),
+             rot=ANYROT, scale=size_rng((0.16, 0.32)), draw=sprite('flash.png', 'add', 'spin'),
              tint=colour((0, 255, 255, 255, 0), (40, 255, 255, 255, 230), (100, 255, 255, 255, 0))),
         node('powder', count=n_(3, q), life=(0.4, 0.7), move=fly(vel=((-0.8, 0.8), (-0.2, 0.6), (-0.8, 0.8))), forces=[drag(3.0)],
              rot=ANYROT, scale=grow((0.25, 0.4), (0.7, 1.0)), draw=sprite(blend='blend', billboard='spin', **DUST),

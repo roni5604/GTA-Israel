@@ -6,7 +6,7 @@
       <Node>
         <CommonValues>
           <MaxGeneration>
-            <Value>18</Value>
+            <Value>24</Value>
           </MaxGeneration>
           <Life>
             <Center>43</Center>
@@ -92,9 +92,9 @@
           <Type>3</Type>
           <SinglePVA>
             <Scale>
-              <Center>0.11</Center>
-              <Max>0.16</Max>
-              <Min>0.06</Min>
+              <Center>0.155</Center>
+              <Max>0.22</Max>
+              <Min>0.09</Min>
             </Scale>
           </SinglePVA>
         </ScalingValues>
@@ -270,7 +270,7 @@
       <Node>
         <CommonValues>
           <MaxGeneration>
-            <Value>8</Value>
+            <Value>14</Value>
           </MaxGeneration>
           <Life>
             <Center>12</Center>
@@ -339,9 +339,9 @@
           <Type>3</Type>
           <SinglePVA>
             <Scale>
-              <Center>0.16</Center>
-              <Max>0.22</Max>
-              <Min>0.1</Min>
+              <Center>0.24</Center>
+              <Max>0.32</Max>
+              <Min>0.16</Min>
             </Scale>
           </SinglePVA>
         </ScalingValues>

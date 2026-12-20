@@ -6,7 +6,7 @@
 //                                    o = { scale, dx, dy, dz (direction, for effects that have one), attach (an object with x, y and
 //                                          optionally z and heading: the effect follows it), speed, dark (0..1, smoke: grey to black) }
 //                                    handle = { alive, stop(), setPos(x, y, z), setDark(k) }
-//   FX.stopAll()   FX.stats()   FX.draw(renderTarget)   FX.names
+//   FX.stopAll()   FX.stats()   FX.draw(renderTarget)   FX.names   FX.hold = true freezes every effect (photos, tests)
 //
 // Every game effect is a recipe of one or two Effekseer files: <file>_glow (fire, flashes, sparks: drawn as authored) and
 // <file>_lit (smoke, dust, blood, glass: multiplied by the light of the hour, because Effekseer effects are not lit by the scene).
@@ -82,6 +82,7 @@
     }
     r.hs = hs; r.lt = light; if (r.rc.dir) place(r); tint(r);
   }
+  function started() { return document.body.classList.contains('started'); }
   function near(x, y) { var ax = x - cx, ay = y - cy; return ax * ax + ay * ay < CFG.cull * CFG.cull && (x > CFG.indoorX) === indoors; }
 
   function play(name, x, y, z, o) {
@@ -112,11 +113,13 @@
   // ---------- every frame ----------
   function update(dt) {
     if (!ctx) return;
-    var run = G.started && !G.paused();
+    // window.__game copies its getters 'started' and 'night' as values (Object.assign), so they are read from the page instead:
+    // the body gets the class 'started' with the game, and the game sets the walls' night glow to 0.9 x night every frame
+    var run = started() && !G.paused() && !FX.hold;
     if (!recs.length) { if (quiet > 6) return; quiet += dt; }      // a few seconds after the last effect nothing is left to simulate
     var t0 = performance.now(), i, r, a;
     cx = cam.position.x; cy = -cam.position.z;
-    var n = G.night || 0, l = 1 - 0.74 * n; lightB = 1 + 0.16 * n; var relit = Math.abs(l - light) > 0.02; if (relit) light = l;
+    var n = G.wallMat ? Math.min(1, G.wallMat.emissiveIntensity / 0.9) : 0, l = 1 - 0.74 * n; lightB = 1 + 0.16 * n; var relit = Math.abs(l - light) > 0.02; if (relit) light = l;
     if (run) for (i = recs.length - 1; i >= 0; i--) {
       r = recs[i]; a = r.at;
       if (a) {
@@ -124,10 +127,11 @@
         if (r.ah != null && a.heading != null) { var da = a.heading - r.ah, c = Math.cos(da), s = Math.sin(da); ox = r.ox * c - r.oy * s; oy = r.ox * s + r.oy * c; }
         r.x = a.x + ox; r.y = a.y + oy; r.z = (a.z != null ? a.z : G.H(a.x, a.y)) + r.oz;
       }
+      r.t += dt;
       if (r.rc.loop) {            // a loop far away or on the other side of a door is not simulated at all; it starts again when it is near
         var show = near(r.x, r.y);
         if (show && !r.hs) begin(r); else if (!show && r.hs) halt(r, false);
-      } else { r.t += dt; if (r.t > r.dur) { r.alive = false; r.hs = null; recs.splice(i, 1); continue; } }
+      } else if (r.t > r.dur) { r.alive = false; r.hs = null; recs.splice(i, 1); continue; }
       if (r.hs) { if (a) place(r); if (relit) tint(r); }
     }
     if (run) ctx.update(dt * 60);
@@ -229,15 +233,16 @@
       var jobs = [];
       Object.keys(RECIPES).forEach(function (name) {
         var rc = RECIPES[name], ps = [];
-        rc.parts.forEach(function (p) { if (LOW && p.extra) return; jobs.push(loadEffect(p.f + (LOW && p.lo ? '_lo' : '')).then(function (e) { if (e) ps.push({ e: e, lit: !!p.lit }); })); });
+        // played (and so drawn) in a fixed order whatever order the files arrive in: lit parts (smoke, dust) first, glowing parts over them
+        rc.parts.forEach(function (p, i) { if (LOW && p.extra) return; jobs.push(loadEffect(p.f + (LOW && p.lo ? '_lo' : '')).then(function (e) { if (e) ps.push({ e: e, lit: !!p.lit, k: (p.lit ? 0 : 10) + i }); })); });
         rc._ps = ps;
       });
       return Promise.all(jobs);
     }).then(function () {
-      var names = []; Object.keys(RECIPES).forEach(function (name) { var rc = RECIPES[name]; if (rc._ps.length) { rc.ps = rc._ps; names.push(name); } });
+      var names = []; Object.keys(RECIPES).forEach(function (name) { var rc = RECIPES[name]; if (rc._ps.length) { rc.ps = rc._ps.sort(function (a, b) { return a.k - b.k; }); names.push(name); } });
       if (!names.length) throw new Error('no effect file could be loaded');
       wire();
-      FX.names = names; FX.play = play; FX.stopAll = stopAll; FX.draw = draw; FX.stats = stats; FX.recipes = RECIPES; FX.config = CFG; FX.context = ctx; FX.ready = true;
+      FX.hold = false; FX.names = names; FX.play = play; FX.stopAll = stopAll; FX.draw = draw; FX.stats = stats; FX.recipes = RECIPES; FX.config = CFG; FX.context = ctx; FX.ready = true;
     });
   });
 })();
