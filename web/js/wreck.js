@@ -37,6 +37,7 @@
       if (wantSmoke && !c.fxSmoke) c.fxSmoke = fxPlay('smoke', p, { scale: c.smoking >= 2 ? 1.25 : 0.8, attach: c.fxAt = { x: p.x, y: p.y, z: p.z } });
       if (wantFire && near && !c.fxFire) c.fxFire = fxPlay('fire', p, { scale: c.bike ? 0.7 : 1.2, attach: c.fxAt || (c.fxAt = { x: p.x, y: p.y, z: p.z }) });
       if (c.fxAt) { c.fxAt.x = p.x; c.fxAt.y = p.y; c.fxAt.z = p.z; }
+      if (c.fxSmoke && c.fxSmoke.setDark) { var dk = c.burn > 0 ? 0.85 : c.smoking >= 2 ? 0.6 : 0; if (c.fxDark !== dk) { c.fxDark = dk; c.fxSmoke.setDark(dk); } }
       if (!near && (c.fxSmoke || c.fxFire)) stopFx(c);
       if (near && !c.fxSmoke && Math.random() < dt * (c.smoking >= 2 ? 9 : 4)) G.dust(p.x, p.y);
       if (c.smoking >= 2 && Math.abs(c.v) > 9) c.v *= 1 - 0.6 * dt;            // a dying engine loses power

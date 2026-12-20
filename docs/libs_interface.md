@@ -59,6 +59,8 @@ Reference clones of all the repositories (read only, shallow) are in `/tmp/claud
 | `terrainEdit` | `{ x0, y0, x1, y1 }` | the height field changed inside this rectangle (emitted by DIG): colliders and navigation must refresh |
 | `status` | `name, status` | a module changed status |
 | `melee` | `x, y, fx, fy, range, dmg, knock` | the player struck (punch or kick) from (x, y) facing (fx, fy): loose objects in reach get pushed |
+| `drive` | `car, slide, boosting, dt` | every frame the player drives (tyre smoke, dust off the road) |
+| `land` | `player, vz` | the player landed after a fall faster than 3 m/s |
 | `material` | `material, kind, info` | the game created a material: `kind` is `'road:<type>'`, `'wall'`, `'roof'`, `'kit'`, `'groundFar'` or `'ground'` (a painted terrain chunk, `info` is the chunk). Used by `js/surface.js` to add texture detail |
 
 ### Takeover handlers the game asks
