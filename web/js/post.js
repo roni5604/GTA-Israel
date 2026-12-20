@@ -727,12 +727,15 @@
   // Whether it happens depends on which mesh is drawn first after a recompile, and switching the chain on or off recompiles every material
   // (render targets use no tone mapping and linear output). Guard: an instanced mesh without colours is drawn with a shared white colour
   // attribute (multiplying by one changes nothing), so every program agrees. The game's own data is never touched.
-  var white = null;
+  var white = null, holder = null;
   function guardInstanceColor() {
     var orig = R.renderBufferDirect;
     R.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
       if (object && object.isInstancedMesh && !object.instanceColor) {
-        if (!white || white.count < object.count) { var n = Math.max(1024, object.count * 2), a = new Float32Array(n * 3); a.fill(1); white = new T.InstancedBufferAttribute(a, 3); }
+        if (!white || white.count < object.count) { var n = Math.max(16384, object.count * 2), a = new Float32Array(n * 3); a.fill(1); white = new T.InstancedBufferAttribute(a, 3); if (holder) holder.instanceColor = white; }
+        // three uploads instance colours while it collects the scene (before this call), so a buffer set only here never reaches the GPU
+        // and WebGL reads the default (0, 0, 0): black. The holder, a tiny never-visible instanced mesh in the scene, gets it uploaded.
+        if (!holder) { holder = new T.InstancedMesh(new T.BufferGeometry(), new T.MeshBasicMaterial(), 1); holder.instanceColor = white; holder.frustumCulled = false; holder.name = 'postWhiteHolder'; holder.geometry.setAttribute("position", new T.BufferAttribute(new Float32Array(9), 3)); ENG.boot.scene.add(holder); }
         object.instanceColor = white;
         try { return orig.apply(this, arguments); } finally { object.instanceColor = null; }
       }
