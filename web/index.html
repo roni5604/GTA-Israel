@@ -3921,7 +3921,7 @@ window.__game = { makeCar, nearestNode, DRIVE, CTX, POOLS, AP, autopilot, CFG, L
 Object.assign(window.__game, { THREE, scene, camera, canvas, sun, hemi, T, CELL, HM, V3, TOUCH, RNG, KY, XMIN, XMAX, YMIN, YMAX, clamp, lerp, angDiff, dist, pointInPoly, densify, geo, mergeParts, splitStatic, makePool, kitPool, KITMAT, wallMat, lampMat,
   BGRID, BC, RSEG, OC, obsCell, addObs, obbPush, inOBB, collide, collideBld, collideObs, inBuilding, inYard, clearLine, pushFromCars, camBlocked, offRoad, placeCar, carPt, VT,
   sfx, toast, haptic, alarm, bleed, bloodPool: pool, dust, tracer, glassBits, fling, stunNpc, killNpc, provoke, alive, startAct, hurtAnimal, animHuman, makeHuman, MODELS, HIGH, curW, paused, ANIMALS: ANIM, cats, skyDome, clouds, stars, SKY, paintChunk, groundTick,
-  get started() { return started; }, get night() { return NIGHT; }, get day() { return day; }, get kills() { return kills; }, get shake() { return shake; }, set shake(v) { shake = v; }, addShake(v) { shake = Math.max(shake, v); },
+  get started() { return started; }, get audio() { return AC; }, get night() { return NIGHT; }, get day() { return day; }, get kills() { return kills; }, get shake() { return shake; }, set shake(v) { shake = v; }, addShake(v) { shake = Math.max(shake, v); },
   get hitMark() { return hitT; }, set hitMark(v) { hitT = v; } });
 ENG.game = window.__game; ENG.emit('init', ENG.game);
 $('go').disabled = false; $('go').textContent = 'התחל לשחק';
