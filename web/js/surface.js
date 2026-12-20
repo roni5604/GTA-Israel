@@ -87,7 +87,7 @@
   // A plain surface: one texture set, a projection, a contrast for the albedo and a strength for the normal.
   // proj: 'top' (world x / north, for flat ground), 'uvwall' (the wall UVs, 4 m by 3 m per unit), 'box' (facing-based pick)
   var PLAIN = {
-    'road:asphalt': { m: 'asphalt', s: 3.2, c: 0.55, n: 0.8, proj: 'top', cav: 0.25 },
+    'road:asphalt': { m: 'asphalt', s: 3.2, c: 0.45, n: 0.8, proj: 'top', cav: 0.25 },
     'road:walk': { m: 'pavers', s: 1.7, c: 0.45, lo: 0.5, n: 0.8, proj: 'top', cav: 0.3 },
     'road:path': { m: 'gravel', s: 1.6, c: 0.6, n: 0.9, proj: 'top', cav: 0.3 },
     'road:pav': { m: 'concrete', s: 2.5, c: 0.5, n: 0.6, proj: 'top', cav: 0.2 },
@@ -180,7 +180,7 @@
     s.push(
       '  }',
       '  if (wsum > 0.0) { float iw = 1.0 / wsum; vec3 md = acc * iw; diffuseColor.rgb *= mix(vec3(1.0), md, sk);',
-      '    float rs = wRock / max(ctl.r + ctl.g + ctl.b + ctl.a + wRock, 0.001); diffuseColor.rgb = mix(diffuseColor.rgb, rockA * iw * 1.05, clamp(rs * 0.8, 0.0, 0.8) * sk);',
+      far ? '' : '    float rs = wRock / max(ctl.r + ctl.g + ctl.b + ctl.a + wRock, 0.001); diffuseColor.rgb = mix(diffuseColor.rgb, rockA * iw * 1.05, clamp(rs * 0.6, 0.0, 0.6) * sk);',            // far chunks: rock only as detail, so they keep the painted chunks\' brightness
       far ? '' : '    vec4 nn = nacc * iw; vec3 Np = sBend(N, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, -1.0), sTN(nn), sGround.z * sk); sLit = mix(1.0, sLitK(N, Np), sk); sAO = 1.0 - 0.3 * sk * clamp(1.0 - nn.b * 1.6, 0.0, 1.0);',
       '  }',
       // Terrain3D macro_variation.glsl: two noise lookups tint the ground, less on steep slopes
