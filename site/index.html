@@ -1441,7 +1441,7 @@ async function loadModels() {
   const L = new THREE.GLTFLoader(); ENG.take('gltfLoader', L); const ld = u => new Promise((res, rej) => L.load(u, res, undefined, rej)), limit = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
   if (QUALITY === 'high') {
     try {
-      const [anim, male, female] = await limit(Promise.all([ld('models/q/ual1.glb'), ld('models/q/male.gltf'), ld('models/q/female.gltf')]), 60000);
+      const [anim, male, female] = await limit(Promise.all([ENG.take('animClips', 'q') || ld('models/q/ual1.glb'), ld('models/q/male.gltf'), ld('models/q/female.gltf')]), 60000);            // an animation module (js/anim_ozz.js) may bring the clips itself
       const clips = {}; for (const c of anim.animations) clips[c.name] = c; return [male, female].map(g => prepQ(g.scene, clips));
     } catch (e) { console.warn('high quality characters failed, trying lite', e); QUALITY = 'lite'; }
   }
@@ -1465,7 +1465,7 @@ function setModel(g, idx, o) {
     addHair(inner, o.hair || randomHair(idx % 2 === 1));
     if (o.chain) { const nk = inner.getObjectByName('neck_01'); if (nk) { const ch = new THREE.Mesh(HAIRG.chain, new THREE.MeshLambertMaterial({ color: 0xe0b020, emissive: 0x6b4a00 })); ch.rotation.x = Math.PI / 2 + 0.45; ch.position.set(0, 0.035, 0.035); nk.add(ch); } }
   }
-  g.add(inner); Object.assign(u, { inner, b: inner, kind: M.kind, set: CLIPSETS[M.kind], mixer: new THREE.AnimationMixer(inner), clips: M.clips, actions: {}, cur: '', lastT: 0, lastFire: false, hand: inner.getObjectByName(M.hand), baseRY: inner.rotation.y, thighL: inner.getObjectByName('thigh_l'), calfL: inner.getObjectByName('calf_l'), spine: inner.getObjectByName('spine_02'), thigh: inner.getObjectByName('thigh_r'), armR: inner.getObjectByName('upperarm_r'), armL: inner.getObjectByName('upperarm_l'), foreR: inner.getObjectByName('lowerarm_r'), foreL: inner.getObjectByName('lowerarm_l'), neck: inner.getObjectByName('neck_01'), calf: inner.getObjectByName('calf_r') });
+  g.add(inner); Object.assign(u, { inner, b: inner, kind: M.kind, set: CLIPSETS[M.kind], mixer: ENG.take('mixer', inner, M) || new THREE.AnimationMixer(inner), clips: M.clips, actions: {}, cur: '', lastT: 0, lastFire: false, hand: inner.getObjectByName(M.hand), baseRY: inner.rotation.y, thighL: inner.getObjectByName('thigh_l'), calfL: inner.getObjectByName('calf_l'), spine: inner.getObjectByName('spine_02'), thigh: inner.getObjectByName('thigh_r'), armR: inner.getObjectByName('upperarm_r'), armL: inner.getObjectByName('upperarm_l'), foreR: inner.getObjectByName('lowerarm_r'), foreL: inner.getObjectByName('lowerarm_l'), neck: inner.getObjectByName('neck_01'), calf: inner.getObjectByName('calf_r') });
 }
 function gunPose(mesh, M, len) { if (M === 'q') { mesh.scale.set(0.035, len, 0.05); mesh.position.set(0, 0.1 + len / 2 - 0.06, 0.03); } else { mesh.scale.set(len / 2.25, 0.035, 0.03); mesh.position.set(-0.36 - len / 4.5, 0, 0); } }
 function makeHuman(o) {
