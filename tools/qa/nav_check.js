@@ -160,17 +160,17 @@ function pageInit() {
   QA.topView = (span) => {            // look straight down at the player with the overlay on (north is up)
     const g = __game, T3 = g.THREE, P = g.player, a = innerWidth / innerHeight, cam = new T3.OrthographicCamera(-span / 2 * a, span / 2 * a, span / 2, -span / 2, 1, 900);
     cam.position.set(P.x, g.H(P.x, P.y) + 300, -P.y); cam.up.set(0, 0, -1); cam.lookAt(P.x, 0, -P.y); cam.updateProjectionMatrix();
-    QA.fog = g.scene.fog; g.scene.fog = null; ENG.h.render = scene => { g.renderer.render(scene, cam); return true; };
+    const f = g.scene.fog; QA.fog = [f.near, f.far]; f.near = 1e5; f.far = 2e5; ENG.h.render = scene => { g.renderer.render(scene, cam); return true; };
     document.body.classList.add('qa-shot');
   };
-  QA.normalView = () => { delete ENG.h.render; __game.scene.fog = QA.fog; document.body.classList.remove('qa-shot'); };
+  QA.normalView = () => { delete ENG.h.render; const f = __game.scene.fog; f.near = QA.fog[0]; f.far = QA.fog[1]; document.body.classList.remove('qa-shot'); };
 }
 
 // ---------- node side ----------
 const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[(s.length - 1) >> 1] : null; };
 async function open(browser, town, query, errs) {
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
-  page.on('pageerror', e => errs.push(town + ' ' + query + ': ' + e.message));
+  page.on('pageerror', e => errs.push(town + ' ' + query + ': ' + e.message + ' @ ' + String(e.stack || '').split('\n').slice(1, 3).join(' <- ').trim()));
   page.on('console', m => { if (m.type() === 'error' && !/GPU stall|Failed to load resource/.test(m.text())) errs.push(town + ' ' + query + ': CON ' + m.text().slice(0, 200)); });
   await page.addInitScript(pageInit);
   await page.addInitScript(() => { const st = document.createElement('style'); st.textContent = 'body.qa-shot > *:not(canvas){visibility:hidden!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(st)); });
@@ -242,8 +242,8 @@ const savePng = (file, url) => fs.writeFileSync(path.join(OUT, file), Buffer.fro
       rows.push([town, k + ' (path ' + med(A.sites[k].map(s => s.path)) + ' m, straight ' + med(A.sites[k].map(s => s.straight)) + ' m)', f(b), t(b), f(a), t(a)]);
     }
     if (A.on.flee.length) rows.push([town, 'flee: metres from the player after 10 s (start ' + med(A.sites.flee.map(s => s.d0)) + ' m)', '', A.off.flee.map(q => q.dist).join(' / '), '', A.on.flee.map(q => q.dist).join(' / ')]);
-    if (A.on.follow.length) { const f = r => r.map(q => q ? 'mean ' + q.mean + ' max ' + q.max + ' far ' + q.farSec + ' s tp ' + q.teleports : '-').join(' | '); rows.push([town, 'follow around the house (' + A.sites.follow.map(s => s.len).join(', ') + ' m)', '', f(A.off.follow), '', f(A.on.follow)]); }
-    if (A.on.crowd.length) rows.push([town, 'crowd of 5: arrived, closest pair', '', A.off.crowd.map(q => q.arrived + ', ' + q.minPair + ' m').join(' | '), '', A.on.crowd.map(q => q.arrived + ', ' + q.minPair + ' m').join(' | ')]);
+    if (A.on.follow.length) { const f = r => r.map(q => q ? 'mean ' + q.mean + ' max ' + q.max + ' far ' + q.farSec + ' s tp ' + q.teleports : '-').join(' ; '); rows.push([town, 'follow around the house (' + A.sites.follow.map(s => s.len).join(', ') + ' m)', '', f(A.off.follow), '', f(A.on.follow)]); }
+    if (A.on.crowd.length) rows.push([town, 'crowd of 5: arrived, closest pair', '', A.off.crowd.map(q => q.arrived + ', ' + q.minPair + ' m').join(' ; '), '', A.on.crowd.map(q => q.arrived + ', ' + q.minPair + ' m').join(' ; ')]);
   }
   console.log('\n| town | scenario | reached, straight line | time | reached, nav | time |\n|---|---|---|---|---|---|');
   for (const r of rows) console.log('| ' + r.join(' | ') + ' |');
