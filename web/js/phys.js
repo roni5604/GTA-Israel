@@ -56,7 +56,9 @@
       spin: 0.35                      // tumble (rad/s per m/s of throw speed) given at the start
     },
     shot: 16, shotRag: 28,            // impulse (N s) of a bullet on a loose object or debris, and on a ragdoll
-    maxDv: 16                         // PHYS.impulse never changes a body's speed by more than this (m/s)
+    maxDv: 16,                        // PHYS.impulse never changes a body's speed by more than this (m/s)
+    blastNs: 900, blastMaxNs: 4000,   // 'explosion' event: impulse (N s) at the centre per unit of the event's power, and its cap
+    blastReach: 1.25                  // ... and its radius as a part of the event's radius
   };
 
   var NOSTATS = { ready: false, bodies: 0, dynamic: 0, awake: 0, statics: 0, kinematic: 0, debris: 0, ragdolls: 0, things: 0, stepMs: 0, stepMsAvg: 0, stepMsMax: 0, steps: 0, fellThrough: 0 };
@@ -421,7 +423,7 @@
     r1.Set(src.p.x, src.p.y, src.p.z); q1.Set(src.q.x, src.q.y, src.q.z, src.q.w);
     var cs = new J.BodyCreationSettings(th.shape, r1, q1, J.EMotionType_Dynamic, L_DYN), c = th.cls;
     cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = th.mass;
-    cs.mFriction = c.fr || 0.55; cs.mRestitution = c.re || 0.12; cs.mLinearDamping = 0.05; cs.mAngularDamping = 0.25; cs.mMaxLinearVelocity = 45;
+    cs.mFriction = c.fr || 0.55; cs.mRestitution = c.re || 0.12; cs.mLinearDamping = 0.05; cs.mAngularDamping = c.shape === 'cyl' ? 0.8 : 0.25; cs.mMaxLinearVelocity = 45;      // cylinders: in place of rolling resistance (a can on a slope would roll away forever)
     cs.mMotionQuality = J.EMotionQuality_LinearCast; th.u = reg({ what: th.kind, ref: th }); cs.mUserData = th.u;
     var b = BI.CreateBody(cs); J.destroy(cs); if (!b || J.getPointer(b) === 0) { unreg(th.u); th.u = 0; return null; }
     if (th.o) { th.o.dead = true; th.o._live = true; obsDrop(th.o); }
@@ -464,7 +466,7 @@
     if (f.bottom > g + 0.25 || f.bottom < g - 0.3) { p.y += g - f.bottom; f = footprint(th, p, q); poseThing(th, p, q); }      // frozen in the air (or under the ground): put it down
     dropBody(th); th.state = 2; th.t = 0;
     if (th.kind === 'loose') {
-      if (th.e) looseMoved(th.e, f.cx, f.cy);
+      if (th.e) looseMoved(th.e, f.cx, f.cy); noteAway(th);
       if (th.o) { var o = th.o; obsMove(o, { cx: f.cx, cy: f.cy, ux: f.ux, uy: f.uy, hl: Math.max(0.08, f.hl), hw: Math.max(0.08, f.hw), base: f.bottom, h: Math.max(0.1, f.top - f.bottom) }); o._live = false; o.dead = false; obsSync(o); }
     }
   }
@@ -498,13 +500,14 @@
     thingT -= dt; if (thingT > 0) return; thingT = 0.5;
     // respawn rules: fallen props stand up after a while when the player is far (as in the game), loose objects go back much later
     for (k = FALLEN.length - 1; k >= 0; k--) { th = FALLEN[k]; th.t += 0.5; if (th.t > CFG.fallRespawn && Math.hypot(th.o.cx - P.x, th.o.cy - P.y) > 40) standThing(th); }
-    for (k = AWAY.length - 1; k >= 0; k--) { th = AWAY[k]; if (th.state !== 2) { AWAY.splice(k, 1); continue; } th.t += 0.5; if (th.t > CFG.looseRespawn && Math.hypot(th.pose.p.x - P.x, -th.pose.p.z - P.y) > 70 && Math.hypot(th.home.p.x - P.x, -th.home.p.z - P.y) > 70) { standThing(th); AWAY.splice(k, 1); } }
+    for (k = AWAY.length - 1; k >= 0; k--) { th = AWAY[k]; if (th.state === 0) { AWAY.splice(k, 1); continue; } if (th.state !== 2) continue; th.t += 0.5; if (th.t > CFG.looseRespawn && Math.hypot(th.pose.p.x - P.x, -th.pose.p.z - P.y) > 70 && Math.hypot(th.home.p.x - P.x, -th.home.p.z - P.y) > 70) { standThing(th); AWAY.splice(k, 1); } }
   }
   var AWAY = [];      // displaced loose things (for the slow respawn)
-  // push from a car: an impulse at bumper height, sized so that the hit point leaves at about the car's speed
-  function carKick(th, dx, dy, v) {
-    var b = th.body, m = th.mass, hgt = th.hi.y - th.lo.y, w = Math.max(th.hi.x - th.lo.x, th.hi.z - th.lo.z);
-    var cy = (th.lo.y + th.hi.y) / 2, hitY = Math.min(0.5, th.lo.y + hgt * 0.45), d = cy - hitY, I = m * (hgt * hgt + w * w) / 12, Jn = m * Math.min(v, 40) * 1.05 / (1 + m * d * d / I);
+  // push from a car: an impulse at bumper height, sized so that the hit point leaves at about the speed of an almost
+  // inelastic hit with a car of mass M (a light bin leaves at the car's speed, a dumpster a bit slower)
+  function carKick(th, dx, dy, v, M) {
+    var b = th.body, m = th.mass, hgt = th.hi.y - th.lo.y, w = Math.max(th.hi.x - th.lo.x, th.hi.z - th.lo.z), cm = M || 1300;
+    var cy = (th.lo.y + th.hi.y) / 2, hitY = Math.min(0.5, th.lo.y + hgt * 0.45), d = cy - hitY, I = m * (hgt * hgt + w * w) / 12, Jn = m * Math.min(v, 40) * 1.05 * cm / (cm + m) / (1 + m * d * d / I);
     var p = th.pose.p; P1.set(0, hitY, 0).applyQuaternion(th.pose.q);
     v1.Set(dx * Jn, Jn * 0.14, -dy * Jn); r1.Set(p.x + P1.x, p.y + P1.y, p.z + P1.z);
     BI.AddImpulse(b.GetID(), v1, r1);
@@ -527,7 +530,7 @@
     if (v < need) return false;
     var th = wakeThing(looseThing(o.loose)); if (!th) return false;
     var mv = c.mv == null ? c.heading : c.mv, sg = Math.sign(c.v) || 1;
-    carKick(th, Math.cos(mv) * sg, Math.sin(mv) * sg, v); noteAway(th);
+    carKick(th, Math.cos(mv) * sg, Math.sin(mv) * sg, v, mass); noteAway(th);
     c.v *= 1 - Math.min(0.5, cls.slow * 1300 / mass);
     if (G.addShake) G.addShake(Math.min(0.3, 0.04 + cls.mass * 0.0015)); if (G.sfx && cls.mass > 30) G.sfx('hit');
     return true;
@@ -552,7 +555,7 @@
       if (Math.abs(c.v) < 1.5) return; var sg = Math.sign(c.v), ch = Math.cos(c.heading), sh = Math.sin(c.heading), hl = c.L / 2 + 0.25, hw = (c.Wd || 1.8) / 2 + 0.2;
       var a = LG.get(lkey(c.x + ch * hl * sg, c.y + sh * hl * sg)); if (!a) return;
       for (var k = a.length - 1; k >= 0; k--) { var e = a[k], th = e._th; if (th && th.state === 1) continue; var dx = e.x - c.x, dy = e.y - c.y, lx = dx * ch + dy * sh, ly = -dx * sh + dy * ch;
-        if (Math.abs(lx) > hl || Math.abs(ly) > hw || lx * sg < 0) continue; th = wakeThing(looseThing(e)); if (th) { carKick(th, ch * sg, sh * sg, Math.abs(c.v)); noteAway(th); } }
+        if (Math.abs(lx) > hl || Math.abs(ly) > hw || lx * sg < 0) continue; th = wakeThing(looseThing(e)); if (th) { carKick(th, ch * sg, sh * sg, Math.abs(c.v), c.T && c.T.mass); noteAway(th); } }
     });
     if (P && !P.car && !P.dead) {
       var a = LG.get(lkey(P.x, P.y)); if (!a) return;
@@ -931,6 +934,14 @@
     // things that already lie around, and ragdolls on the ground
     for (k = 0; k < LIVE.length && !done; k++) { var t2 = LIVE[k], qx = t2.pose.p.x - x, qy = -t2.pose.p.z - y, qd = Math.hypot(qx, qy); if (qd < r + 0.5 && (qx * fx + qy * fy) / (qd || 1) > 0.2 && t2.mass < 70) { var J2 = Math.min(160, 30 + (dmg || 10) * 1.2 + (knock || 0) * 22); BI.ActivateBody(t2.body.GetID()); kickAt(t2, fx * J2, J2 * 0.25, -fy * J2, t2.pose.p.x, t2.pose.p.y + 0.2, t2.pose.p.z); done = 1; } }
   }
+  // the game's 'explosion' event. Its power is a factor (1: a hand grenade, 1.4: a car); values above 20 are taken as N s.
+  // The blast reaches a bit further for loose things than the game's damage radius, and is centred a little above the ground
+  function onExplosion(e) {
+    if (!e || !(e.x === e.x) || !(e.y === e.y)) return 0;
+    var pw = e.power == null ? 1 : +e.power || 0, ns = pw > 20 ? pw : pw * CFG.blastNs, r = (e.r || 6) * CFG.blastReach;
+    var z = e.z == null ? G.H(e.x, e.y) + 0.3 : Math.max(e.z, G.H(e.x, e.y) + 0.2);
+    return impulse(e.x, e.y, z, r, Math.min(ns, CFG.blastMaxNs));
+  }
   // a crash: what stands right next to the impact is shaken loose
   function onCarHit(c, imp, other, nx, ny) {
     if (dead || !c || imp < 6 || G.inside) return;
@@ -1002,7 +1013,7 @@
     ENG.h.knockProp = guard(onKnockProp); ENG.h.knockLoose = guard(onKnockLoose); ENG.h.fling = guard(onFling);
     ENG.on('tick', guard(tick));
     ENG.on('shot', guard(onShot)); ENG.on('melee', guard(onMelee)); ENG.on('carHit', guard(onCarHit));
-    ENG.on('explosion', guard(function (e) { if (e) impulse(e.x, e.y, e.z == null ? G.H(e.x, e.y) + 0.3 : e.z, e.r || 6, e.power || 300); }));
+    ENG.on('explosion', guard(onExplosion));
     ENG.on('terrainEdit', guard(function (e) {
       if (!TER.body) return; var P = G.player; buildTerrain(TER.cx, TER.cy);
       for (var k = 0; k < LIVE.length; k++) BI.ActivateBody(LIVE[k].body.GetID());
