@@ -2824,7 +2824,7 @@ function updatePlayer(dt) {
   if (player.z > ground + 3) { player.z = ground; player.vz = 0; }      // a teleport or a cliff edge: never hang in the air
   if (onG && player.vz <= 0 && player.z > ground && player.z - ground < 0.32) player.z = ground;      // walking downhill or off a low step: stay on the ground
   player.vz -= CFG.jump.grav * dt; player.z += player.vz * dt;
-  if (player.z < ground) { if (player.vz < CFG.jump.hardLand) { startAct(player, 'land', 0.32); shake = Math.max(shake, 0.07); haptic(15); } player.z = ground - player.z < 0.5 && player.airT === 0 ? Math.min(ground, player.z + Math.max(dt * 5, -player.vz * dt)) : ground; if (player.z >= ground - 0.001) player.vz = 0; else player.vz = 0; }
+  if (player.z < ground) { if (player.vz < -3) ENG.emit('land', player, player.vz); if (player.vz < CFG.jump.hardLand) { startAct(player, 'land', 0.32); shake = Math.max(shake, 0.07); haptic(15); } player.z = ground - player.z < 0.5 && player.airT === 0 ? Math.min(ground, player.z + Math.max(dt * 5, -player.vz * dt)) : ground; if (player.z >= ground - 0.001) player.vz = 0; else player.vz = 0; }
   player.speed = sp;
   const pr = player.stance === 2 ? -1.45 : 0; player.g.rotation.z += (pr - player.g.rotation.z) * Math.min(1, dt * 6); const pk = -player.g.rotation.z / 1.45, bk = player.g.userData.kind === 'q' ? 0.78 * pk : 0;            // lying down: pivot near the hips, chest just above the ground
   player.g.position.set(player.x - Math.cos(player.heading) * bk, player.z + (player.g.userData.kind === 'q' ? CRAWL_LIFT : 0.29) * pk + (player.g.userData.kickLift || 0), -(player.y - Math.sin(player.heading) * bk)); player.g.rotation.y = player.heading;
@@ -2912,7 +2912,7 @@ function updateDriving(c, dt) {
   if (Math.abs(c.v) > 3) for (const a of ANIM) if (a.near && !a.dead && !a.ridden && Math.hypot(a.x - c.x - cx * Math.sign(c.v) * 1.6, a.y - c.y - cy * Math.sign(c.v) * 1.6) < a.r + 1) { hurtAnimal(a, 25 + Math.abs(c.v) * 6, cx * Math.sign(c.v) * 2, cy * Math.sign(c.v) * 2); haptic(30); }
   for (const n of npcs) if (n.g.visible && n.state !== 'dead' && !(n.hitCd > 0) && !n.zoff && Math.abs(c.v) > 2.5 && Math.hypot(n.x - c.x - cx * Math.sign(c.v) * 1.4, n.y - c.y - cy * Math.sign(c.v) * 1.4) < 1.5) runOver(n, c, cx, cy);
   if (Math.abs(c.v) > 8) for (const n of npcs) if (n.state === 'walk' && Math.hypot(n.x - c.x - cx * 9, n.y - c.y - cy * 9) < 4) { n.state = 'flee'; n.timer = 2.5; }
-  placeCar(c); carFx(c, dt, braking);
+  placeCar(c); carFx(c, dt, braking); ENG.emit('drive', c, slide, boosting, dt);
   player.x = c.x; player.y = c.y; player.z = c.g.position.y; player.heading = c.heading; player.speed = Math.abs(c.v);
 }
 let ringT = 0;
