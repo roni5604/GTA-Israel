@@ -20,7 +20,7 @@
   // msaa: 'auto' | 0 | 2 | 4 (samples of the HDR scene target, WebGL 2 only). fxaa: 'auto' (on when there is no MSAA) | true | false
   var S = {
     hdr: 'auto', sky: true, clouds: true, stars: 0.6, weatherAuto: true, rainSound: true,
-    tonemap: true, exposure: 1.0, nightExposure: 1.05, indoorExposure: 1.0,
+    tonemap: true, exposure: 1.0, nightExposure: 1.05, indoorExposure: 1.2,
     bloom: true, bloomThreshold: 1.2, bloomThresholdDay: 2.6, bloomStrength: 0.6,
     shafts: true, shaftStrength: 0.5,
     msaa: 'auto', fxaa: 'auto', sharpen: 0.12, vignette: 0.22, contrast: 1.03, saturation: 1.08, brightness: 0.0, dither: true,
@@ -777,7 +777,7 @@
     ST.sunUp = sunUp;
     // twilight: the eye adapts while the sun sets (Wicked measures the luminance and adapts the exposure). The game has no such measure,
     // so the sky's sunlight term is raised as the sun goes down; the moon term is not.
-    var tw = sat((0.01 - sy) / 0.16), adapt = 1 + 8 * tw * tw * (3 - 2 * tw);
+    var tw = sat((0.01 - sy) / 0.16), adapt = 1 + 8 * tw * tw * (3 - 2 * tw) * sat((sy + 0.3) / 0.12);            // back to 1 once it is fully dark (the term is then only the faint multiple scattering)
     // probes of the atmosphere on the CPU (same model as the table on the GPU): only when the sun has moved a little
     if (Math.abs(sy - ST.lastProbeY) > 0.004 || ST.lastCov !== oc) {
       ST.lastProbeY = sy; ST.lastCov = oc;
@@ -827,10 +827,10 @@
     sky.starAng += dt * 0.004; U.uStarRot.value.set(Math.cos(sky.starAng), 0, Math.sin(sky.starAng), 0, 1, 0, -Math.sin(sky.starAng), 0, Math.cos(sky.starAng));
     U.uTime.value = clock;
     // clouds: lit by the sun through the atmosphere (red at dusk), or by the moon; ambient from the sky above them
-    var cs = useMoon ? 0.14 * moonUp * (1 - 0.6 * oc) : 9.0 * sat(sy * 5 + 0.12) * (1 - 0.55 * oc), cl = U.uCloudSun.value;
+    var cs = useMoon ? 0.14 * moonUp * (1 - 0.6 * oc) : 9.0 * sat(sy * 5 + 0.12) * (1 - 0.55 * oc) * (1 - 0.5 * WX.rain), cl = U.uCloudSun.value;
     if (useMoon) cl.set(cs * 0.75, cs * 0.85, cs); else cl.set(cs * T3[0], cs * T3[1], cs * T3[2]);
     U.uCloudLightDir.value.copy(L); if (U.uCloudLightDir.value.y < 0.03) { U.uCloudLightDir.value.y = 0.03; U.uCloudLightDir.value.normalize(); }
-    var amb = 1.15 * (1 - 0.45 * oc * WX.rain); U.uCloudAmb.value.set((zc.r * 0.8 + sky.hor.r * 0.5) * amb, (zc.g * 0.8 + sky.hor.g * 0.5) * amb, (zc.b * 0.8 + sky.hor.b * 0.5) * amb);
+    var amb = 1.15 * (1 - 0.45 * oc * WX.rain) * (1 - 0.3 * WX.rain);            // rain clouds are dark U.uCloudAmb.value.set((zc.r * 0.8 + sky.hor.r * 0.5) * amb, (zc.g * 0.8 + sky.hor.g * 0.5) * amb, (zc.b * 0.8 + sky.hor.b * 0.5) * amb);
     sky.wx = (sky.wx || 0) + dt * WX.wind[0] * 0.0016 * (1 + WX.rain * 2); sky.wz = (sky.wz || 0) + dt * WX.wind[1] * 0.0016 * (1 + WX.rain * 2);
     U.uCloud.value.set(S.clouds ? WX.clouds : 0, 1 + 0.8 * oc, sky.wx % 1, sky.wz % 1);
     U.uDither.value = chainOn ? 0 : 1 / 255;
