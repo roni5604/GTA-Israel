@@ -911,7 +911,7 @@ function collideBld(o, r) {
 
 // ---------- tuning: every threshold of movement, collisions, parkour and props in one place ----------
 const CFG = {
-  player: { r: 0.45 },
+  player: { r: 0.45, carPad: 0.22 },
   jump: { v: 5.6, grav: 14, coyote: 0.12, buffer: 0.15, airCtl: 2.5, hardLand: -7.5 },
   parkour: { reach: 1.15, hop: 0.55, vault: 1.35, climb: 2.15, vaultT: 0.55, mountT: 0.5, climbT: 1.0, overT: 0.4 },
   crawl: { speed: 0.95, stride: 0.75 },
@@ -2832,7 +2832,7 @@ function updatePlayer(dt) {
   if (onG || player.horse) { player.vx = dvx; player.vy = dvy; } else { const k = Math.min(1, dt * CFG.jump.airCtl); player.vx = (player.vx || 0) + (dvx - (player.vx || 0)) * k * (f || s ? 1 : 0.15); player.vy = (player.vy || 0) + (dvy - (player.vy || 0)) * k * (f || s ? 1 : 0.15); }
   const ox = player.x, oy = player.y; player.x += player.vx * dt; player.y += player.vy * dt;
   if (aiming) player.heading += angDiff(player.heading, aimTgt ? Math.atan2(aimTgt.y - player.y, aimTgt.x - player.x) : cam.yaw) * Math.min(1, dt * 14);
-  for (let it = 0; it < 2; it++) { collideBld(player, CFG.player.r); collideObs(player, CFG.player.r, player.z); if (!inside) pushFromCars(player, CFG.player.r, null); }
+  for (let it = 0; it < 2; it++) { collideBld(player, CFG.player.r); collideObs(player, CFG.player.r, player.z); if (!inside) pushFromCars(player, CFG.player.r + CFG.player.carPad, null); }            // a little extra room around cars: arms and shoulders never sink into the body
   for (const n of npcs) { if (!n.g.visible || n.state === 'dead' || n.zoff) continue; const dx = player.x - n.x, dy = player.y - n.y, d = Math.hypot(dx, dy); if (d < 0.75 && d > 0.001) { player.x = n.x + dx / d * 0.75; player.y = n.y + dy / d * 0.75; } }
   if (inside) roomCollide(); else { player.x = clamp(player.x, XMIN, XMAX); player.y = clamp(player.y, YMIN, YMAX); }
   if (player.stance === 2) player.crawlPh = (player.crawlPh || 0) + Math.hypot(player.x - ox, player.y - oy) / CFG.crawl.stride * Math.PI;
@@ -2918,7 +2918,7 @@ function updateDriving(c, dt) {
   if (c.nitro == null) c.nitro = 1; const boosting = (DRV.boost || keys.ShiftLeft || keys.ShiftRight) && c.nitro > 0.02 && thr > 0; c.nitro = clamp(c.nitro + (boosting ? -0.32 : 0.05) * dt, 0, 1); if (boosting) { shake = Math.max(shake, 0.04); if (rnd() < dt * 10) haptic(4); }
   const T = c.T, bo = (c.boost || 1) * (boosting ? 1.55 : 1); if (thr > 0) c.v += (c.v < 0 ? T.brk * 0.9 : T.acc * bo * (1 - Math.max(0, c.v) / (T.top * bo))) * dt; else if (thr < 0) c.v -= (c.v > 0 ? T.brk : T.acc * 0.6 * (1 - Math.max(0, -c.v) / (c.bike ? 3 : 10))) * dt;
   c.offT = (c.offT || 0) - dt; if (c.offT <= 0) { c.offT = 0.25; c.off = roadDist(c.x, c.y) > 1.2; }
-  if (c.off) { c.v -= c.v * T.off * dt; if (Math.abs(c.v) > 4) { shake = Math.max(shake, 0.05); if (rnd() < dt * 6) haptic(4); } }      // grass and dirt slow the car and shake it
+  if (c.off && Math.abs(c.v) > 4) { shake = Math.max(shake, 0.035); if (rnd() < dt * 4) haptic(3); }      // grass, sand and dirt only shake the car a little: no speed is lost off the road
   const braking = (thr < 0 && c.v > 0.5) || !!hb;
   c.v -= c.slope * 9.8 * 0.55 * dt; c.v -= c.v * (hb ? 2.6 : 0.22) * dt; if (!thr && Math.abs(c.v) < 0.25) c.v = 0;
   const maxSteer = T.steer / (1 + Math.abs(c.v) * (c.bike ? 0.05 : 0.075)); c.steer += (st * maxSteer - c.steer) * Math.min(1, dt * T.resp);
