@@ -21,7 +21,7 @@
   var S = {
     hdr: 'auto', sky: true, clouds: true, stars: 0.6, weatherAuto: true, rainSound: true,
     tonemap: true, exposure: 1.0, nightExposure: 1.05, indoorExposure: 1.0,
-    bloom: true, bloomThreshold: 1.15, bloomStrength: 0.85,
+    bloom: true, bloomThreshold: 1.2, bloomThresholdDay: 2.6, bloomStrength: 0.6,
     shafts: true, shaftStrength: 0.5,
     msaa: 'auto', fxaa: 'auto', sharpen: 0.12, vignette: 0.22, contrast: 1.03, saturation: 1.08, brightness: 0.0, dither: true,
     wet: true, glow: 1.0, scale: 1.0
@@ -61,6 +61,16 @@
   // The game was authored without tone mapping (colours simply clip at 1). The ACES curve is darker in the mid tones, so a fixed
   // gain puts a mid grey back where it was: with exposure 1 the daytime picture keeps its brightness and only gains a soft shoulder and toe.
   var ACES_GAIN = 1.6;
+  // The ACES toe also crushes the darkest tones (a linear 0.01 comes out six times darker), which turns the game's dark cars and shadows black.
+  // Below a luminance of about 0.35 the curve is blended back toward the untouched colour. This is the one change made to Wicked's curve.
+  var GL_TONEMAP = GL_ACES + [
+    '',
+    'vec3 gameTonemap(vec3 c) {',
+    '  vec3 a = wiACESFitted(c * ' + ACES_GAIN.toFixed(2) + ');',
+    '  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));',
+    '  return mix(clamp(c, 0.0, 1.0), a, smoothstep(0.0, 0.35, l));',
+    '}'
+  ].join('\n');
 
   // =====================================================================================================================
   // Atmosphere: constants and CPU side (look-up tables that never change, and a few sky probes for the fog and light colours)
@@ -530,11 +540,11 @@
     'uniform sampler2D tDepth; uniform sampler2D tNoise; uniform vec3 uFwd; uniform vec3 uRight; uniform vec3 uUp; uniform vec3 uCamPos; uniform vec2 uNearFar;',
     'uniform float uWet; uniform vec3 uSkyRefl; uniform vec3 uLightDir; uniform vec3 uLightCol; uniform mat4 uViewProj; uniform float uTime;',
     '#endif',
-    GL_ACES,
+    GL_TONEMAP,
     'vec3 ApplySRGBCurve_Fast(vec3 x) { return mix(1.13005 * sqrt(max(x - 0.00228, 0.0)) - 0.13448 * x + 0.005719, 12.92 * x, vec3(lessThan(x, vec3(0.0031308)))); }',
     'vec3 toDisplay(vec3 hdr) {',
     '#ifdef TONEMAP',
-    '  return ApplySRGBCurve_Fast(wiACESFitted(hdr * ' + ACES_GAIN.toFixed(2) + '));',
+    '  return ApplySRGBCurve_Fast(gameTonemap(hdr));',
     '#else',
     '  return ApplySRGBCurve_Fast(clamp(hdr, 0.0, 1.0));            // TONEMAP_FLAG_CLAMP',
     '#endif',
@@ -697,8 +707,8 @@
     // The ACES fit goes into three.js' custom tone mapping slot, so that on the cheap path (no render targets at all) every material of the game
     // tone-maps its own output. A negative exposure means "leave the colour alone": that is what the HDR chain uses while it fills its target.
     T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
-      GL_ACES + '\nvec3 CustomToneMapping( vec3 color ) { if ( toneMappingExposure < 0.0 ) return color; return wiACESFitted( color * toneMappingExposure ); }');
-    if (T.ShaderChunk.tonemapping_pars_fragment.indexOf('wiACESFitted') < 0) throw new Error('tone mapping chunk not found');
+      GL_TONEMAP + '\nvec3 CustomToneMapping( vec3 color ) { if ( toneMappingExposure < 0.0 ) return color; return gameTonemap( color * toneMappingExposure ); }');
+    if (T.ShaderChunk.tonemapping_pars_fragment.indexOf('gameTonemap') < 0) throw new Error('tone mapping chunk not found');
     R.toneMapping = T.CustomToneMapping; R.toneMappingExposure = -1;
     fsCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); fsScene = new T.Scene(); fsScene.autoUpdate = false; emptyScene = new T.Scene(); emptyScene.autoUpdate = false;
     fsMesh = new T.Mesh(new T.PlaneGeometry(2, 2), null); fsMesh.frustumCulled = false; fsScene.add(fsMesh);
@@ -709,6 +719,25 @@
     POST.lutMs = +(performance.now() - t0).toFixed(1);
     if (ENG.debug) console.info('[post] atmosphere tables built in', POST.lutMs, 'ms; half-float targets:', caps.half, 'webgl2:', caps.gl2, 'max samples:', caps.maxSamples);
     POST.caps = caps;
+    guardInstanceColor();
+  }
+
+  // three.js r128 keeps a material's program when an InstancedMesh without instance colours is drawn with a material whose program was built for
+  // one with instance colours (the game's pools share materials that way), and then fails with "reading 'isInterleavedBufferAttribute'".
+  // Whether it happens depends on which mesh is drawn first after a recompile, and switching the chain on or off recompiles every material
+  // (render targets use no tone mapping and linear output). Guard: an instanced mesh without colours is drawn with a shared white colour
+  // attribute (multiplying by one changes nothing), so every program agrees. The game's own data is never touched.
+  var white = null;
+  function guardInstanceColor() {
+    var orig = R.renderBufferDirect;
+    R.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
+      if (object && object.isInstancedMesh && !object.instanceColor) {
+        if (!white || white.count < object.count) { var n = Math.max(1024, object.count * 2), a = new Float32Array(n * 3); a.fill(1); white = new T.InstancedBufferAttribute(a, 3); }
+        object.instanceColor = white;
+        try { return orig.apply(this, arguments); } finally { object.instanceColor = null; }
+      }
+      return orig.apply(this, arguments);
+    };
   }
 
   // ---------- sky ----------
@@ -746,6 +775,9 @@
     ST.sunDir.set(Math.cos(a) * 260, el * 320, 120).normalize(); ST.moonDir.copy(ST.sunDir).negate();
     var sy = ST.sunDir.y, sunUp = sat(sy * 6 + 0.25), moonUp = sat(-sy * 6 - 0.35), oc = WX.overcast;
     ST.sunUp = sunUp;
+    // twilight: the eye adapts while the sun sets (Wicked measures the luminance and adapts the exposure). The game has no such measure,
+    // so the sky's sunlight term is raised as the sun goes down; the moon term is not.
+    var tw = sat((0.01 - sy) / 0.16), adapt = 1 + 8 * tw * tw * (3 - 2 * tw);
     // probes of the atmosphere on the CPU (same model as the table on the GPU): only when the sun has moved a little
     if (Math.abs(sy - ST.lastProbeY) > 0.004 || ST.lastCov !== oc) {
       ST.lastProbeY = sy; ST.lastCov = oc;
@@ -753,10 +785,10 @@
       for (i = 0; i < 5; i++) {            // horizon ring, 5 directions from toward the sun to away from it (the ring is symmetric)
         var az = i / 4 * PI, cx = Math.cos(az), cz = Math.sin(az), dx = (ux * cx - uz * cz) * 0.9986, dz = (uz * cx + ux * cz) * 0.9986, w = i === 0 || i === 4 ? 0.125 : 0.25;
         skyProbe(dx, 0.052, dz, sx, sy, sz, _p); skyProbe(dx, 0.052, dz, -sx, -sy, -sz, _q);
-        hr += (_p[0] + _q[0] * mI * 0.75) * w; hg += (_p[1] + _q[1] * mI * 0.85) * w; hb += (_p[2] + _q[2] * mI) * w;
+        hr += (_p[0] * adapt + _q[0] * mI * 0.75) * w; hg += (_p[1] * adapt + _q[1] * mI * 0.85) * w; hb += (_p[2] * adapt + _q[2] * mI) * w;
       }
       skyProbe(0, 1, 0, sx, sy, sz, _p); skyProbe(0, 1, 0, -sx, -sy, -sz, _q);
-      zr = _p[0] + _q[0] * mI * 0.75; zg = _p[1] + _q[1] * mI * 0.85; zb = _p[2] + _q[2] * mI;
+      zr = _p[0] * adapt + _q[0] * mI * 0.75; zg = _p[1] * adapt + _q[1] * mI * 0.85; zb = _p[2] * adapt + _q[2] * mI;
       var gn = sky.gain; sky.hor.setRGB(hr * gn, hg * gn, hb * gn); ST.zenith.setRGB(zr * gn, zg * gn, zb * gn);
       if (sy > -0.02) transmittance(AT.viewH, Math.max(sy, 0.0), sky.sunT); else sky.sunT[0] = sky.sunT[1] = sky.sunT[2] = 0;
       transmittance(AT.viewH, Math.max(-sy, 0.0), sky.moonT);
@@ -764,11 +796,11 @@
     // sky-view table: redraw when the sun moved by about a tenth of a degree
     if (Math.abs(sy - ST.lastSunY) > 0.0015) {
       ST.lastSunY = sy; var lm = sky.lutMat.uniforms, gI = sky.gain, mi = 0.022 * moonUp * gI;
-      lm.uSunCos.value = sy; lm.uSunI.value.set(gI, gI, gI); lm.uMoonI.value.set(mi * 0.75, mi * 0.85, mi);
+      lm.uSunCos.value = sy; lm.uSunI.value.set(gI * adapt, gI * adapt, gI * adapt); lm.uMoonI.value.set(mi * 0.75, mi * 0.85, mi);
       var prev = R.getRenderTarget(); pass(sky.lutMat, sky.lut); R.setRenderTarget(prev);
     }
     // lights of the scene. The game set them a moment ago in its own updateSky; the sky model replaces colour and direction, weather dims the sun.
-    var T3 = sky.sunT, mx = Math.max(T3[0], T3[1], T3[2], 1e-4), sun = B.sun, hemi = B.hemi, night = g.night;
+    var T3 = sky.sunT, mx = Math.max(T3[0], T3[1], T3[2], 1e-4), sun = B.sun, hemi = B.hemi, night = gameNight();
     var useMoon = sy < -0.06, L = useMoon ? ST.moonDir : ST.sunDir; ST.lightDir.copy(L);
     var px = g.player.x, py = g.player.y, pz = g.player.z, ly = Math.max(L.y, 0.14), ln = 420 / Math.hypot(L.x, ly, L.z);
     sun.position.set(px + L.x * ln, pz + ly * ln, -py + L.z * ln); sun.target.position.set(px, pz, -py);
@@ -820,7 +852,7 @@
     if (instant) { WX.clouds = wxT.clouds; WX.overcast = wxT.overcast; WX.rain = wxT.rain; WX.wet = wxT.rain; }
   }
   function updateWeather(dt) {
-    if (WX.auto && S.weatherAuto && G.started) {
+    if (WX.auto && S.weatherAuto && gameStarted()) {
       wxNext -= dt;
       if (wxNext <= 0) {            // a slow cycle that mostly stays clear: this is Israel
         var r = Math.random(), k = WX.kind;
@@ -860,11 +892,23 @@
     }
     rainSound(dt);
   }
-  // soft rain sound through the game's own Web Audio context (the game creates it on its first sound effect)
+  // The game context copies its 'started', 'night' and 'audio' getters as values (Object.assign in index.html calls them once at init),
+  // so they are read here from their sources: the body class, the hour (same formula as the game's updateSky), and an audio context
+  // created after the player has clicked start (the game's own context is not reachable).
+  function gameStarted() { return document.body.classList.contains('started'); }
+  function gameNight() { return 1 - sat(Math.sin((G.hour - 6) / 12 * PI) * 3 + 0.25); }
+  var ownAC = null;
+  function gameAudio() {
+    var d = G && Object.getOwnPropertyDescriptor(G, 'audio'); if (d && d.get && G.audio) return G.audio;
+    if (!ownAC) { try { ownAC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ownAC = false; } }
+    if (ownAC && ownAC.state === 'suspended') ownAC.resume().catch(function () {});
+    return ownAC || null;
+  }
+  // soft rain sound through Web Audio
   function rainSound() {
-    var want = S.rainSound && G.started ? WX.rain * (G.inside ? 0.35 : 1) : 0, sn = rain.snd;
+    var want = S.rainSound && gameStarted() ? WX.rain * (G.inside ? 0.35 : 1) : 0, sn = rain.snd;
     if (!sn) {
-      var AC = G.audio; if (want <= 0.01 || !AC) return;
+      if (want <= 0.01) return; var AC = gameAudio(); if (!AC) return;
       try {
         var len = AC.sampleRate * 2 | 0, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0), i, last = 0;
         for (i = 0; i < len; i++) { var wn = Math.random() * 2 - 1; last = last * 0.72 + wn * 0.28; d[i] = wn * 0.55 + last * 0.9; }
@@ -984,7 +1028,7 @@
     }
     // 4. bloom: bright pass at quarter resolution, four blurred half-size levels, one mix
     if (f.bloom) {
-      var su = m.sep.uniforms; su.tInput.value = t.scene.texture; su.uRcp.value.set(1 / W, 1 / H); su.uExposure.value = E; su.uThreshold.value = S.bloomThreshold;
+      var su = m.sep.uniforms; su.tInput.value = t.scene.texture; su.uRcp.value.set(1 / W, 1 / H); su.uExposure.value = E; su.uThreshold.value = S.bloomThreshold + (S.bloomThresholdDay - S.bloomThreshold) * (1 - gameNight());            // the bright daytime sky and sunlit walls must not haze the picture
       pass(m.sep, t.b0); n++;
       var bl = m.blur.uniforms;
       for (i = 1; i <= 4; i++) {
@@ -1007,7 +1051,7 @@
     try { renderChain(scene, camera, dt); }
     catch (e) {            // never leave the player with a black screen: fall back to the game's own render for good
       console.warn('[post] HDR chain switched off:', e && e.message || e); chainFailed = String(e && e.message || e); chainOn = false; delete ENG.h.render; POST.mode = 'direct'; msFlag = true;
-      try { R.setRenderTarget(null); R.autoClear = true; R.info.autoReset = true; R.toneMappingExposure = S.tonemap ? ST.exposure * ACES_GAIN : -1; R.render(scene, camera); ENG.emit('afterScene', null); } catch (_) {}
+      try { R.setRenderTarget(null); R.autoClear = true; R.info.autoReset = true; R.toneMappingExposure = S.tonemap ? ST.exposure : -1; R.render(scene, camera); ENG.emit('afterScene', null); } catch (_) {}
       ENG.setStatus('post', 'ready (no HDR: ' + chainFailed + ')');
     }
     return true;
@@ -1034,7 +1078,7 @@
       if (sky) { var on = !!(sky.noise && S.clouds); if (on !== sky.cloudsOn) { sky.cloudsOn = on; if (on) sky.mat.defines.CLOUDS = 1; else delete sky.mat.defines.CLOUDS; sky.mat.needsUpdate = true; } }
     }
     updateWeather(dt);
-    var night = g.night, inside = !!g.inside;
+    var night = gameNight(), inside = !!g.inside;
     if (sky) {
       if (S.sky) updateSkyState(dt);
       else if (sky.dome.visible || ST.skyOff !== true) { sky.dome.visible = false; B.hemi.color.copy(base.hemiSky); g.scene.fog.near = base.fogNear; g.scene.fog.far = base.fogFar; }
@@ -1046,8 +1090,8 @@
     if (chainOn) {
       // lights that should glow get more energy than the old 0..1 colours could hold: lamp bulbs and lit windows
       var gl = S.glow; if (gl > 0 && g.lampMat) g.lampMat.color.multiplyScalar(1 + 2.6 * night * gl); if (gl > 0 && g.wallMat) g.wallMat.emissiveIntensity *= 1 + 0.9 * gl;
-      if (inside && g.scene.background && g.scene.background.isColor) g.scene.background = _indoor.copy(g.scene.background).convertSRGBToLinear().multiplyScalar(1 / (ACES_GAIN * ST.exposure));
-    } else R.toneMappingExposure = S.tonemap ? ST.exposure * ACES_GAIN : -1;
+      if (inside && g.scene.background && g.scene.background.isColor) g.scene.background = _indoor.copy(g.scene.background).convertSRGBToLinear().multiplyScalar(1 / ST.exposure);            // dark: the tone curve leaves it as it is
+    } else R.toneMappingExposure = S.tonemap ? ST.exposure : -1;
     cpuAcc += performance.now() - t0; if (++cpuN >= 60) { POST.frameMs = +(cpuAcc / cpuN).toFixed(3); cpuAcc = 0; cpuN = 0; }
   }
   var _indoor = null;
