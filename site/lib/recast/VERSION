@@ -1,0 +1,29 @@
+recast-navigation-js 0.44.0
+  repository: https://github.com/isaac-mason/recast-navigation-js  (tag v0.44.0, commit 8a2ece9)
+  npm packages: @recast-navigation/core 0.44.0 and @recast-navigation/wasm 0.44.0 (MIT)
+  inside the WebAssembly file: Recast Navigation, https://github.com/recastnavigation/recastnavigation (zlib),
+    built by the wrapper from the fork https://github.com/isaac-mason/recastnavigation at commit
+    599fd0f023181c0a484df2a18cf1d75a3553852e (Recast, Detour, DetourCrowd, DetourTileCache, DebugUtils, FastLZ)
+
+Files
+  recast-navigation.mjs        one ES module: @recast-navigation/core bundled with the JavaScript glue of @recast-navigation/wasm
+                               (the "wasm" flavour, which loads a separate .wasm file). Not modified, only bundled and minified.
+                               It exports everything @recast-navigation/core exports, plus initWasm(wasmUrl).
+  recast-navigation.wasm.wasm  the WebAssembly binary, copied unchanged from @recast-navigation/wasm/dist
+                               (sha256 00bafffb2048740b76ca3ec865f49338af65335f6e55b968f8d98b92e8ec92dc)
+  LICENSE                      the zlib licence of Recast Navigation, the MIT licence of recast-navigation-js, the MIT licence of FastLZ
+
+How the files were produced (Node 22, esbuild 0.28.2)
+  npm install @recast-navigation/core@0.44.0 @recast-navigation/wasm@0.44.0 esbuild
+  entry.mjs:
+    import RecastWasm from '@recast-navigation/wasm';
+    import { init } from '@recast-navigation/core';
+    export * from '@recast-navigation/core';
+    export const initWasm = (wasmUrl) => init(() => RecastWasm(wasmUrl ? { locateFile: () => wasmUrl } : undefined));
+  npx esbuild entry.mjs --bundle --format=esm --minify --target=es2020 \
+    --alias:@recast-navigation/wasm=$PWD/node_modules/@recast-navigation/wasm/dist/recast-navigation.wasm.js \
+    --outfile=recast-navigation.mjs
+  cp node_modules/@recast-navigation/wasm/dist/recast-navigation.wasm.wasm .
+
+The generators package (@recast-navigation/generators) is not vendored: the game builds its navigation mesh tile by tile
+with its own pipeline over the core Recast functions (web/js/nav.js), because the mesh is streamed around the player.

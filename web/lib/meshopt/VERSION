@@ -1,0 +1,13 @@
+meshoptimizer 1.3 (JavaScript + WebAssembly builds)
+Repository: https://github.com/zeux/meshoptimizer
+Release:    v1.3, commit 9e1f07b159d3cb777f1c67ed31fc11fd117986f4
+Licence:    MIT (see LICENSE)
+Source of these files: the npm package meshoptimizer@1.3.0 (the release build of the js/ folder of the repository), copied unchanged:
+  meshopt_decoder.mjs     sha256 10b313edaa0e322b0c1b46443f6c8b186b42139fe1eca189d50c09511d0ebedc   decoder for EXT_meshopt_compression (loaded before the models)
+  meshopt_simplifier.js   sha256 c3098ee4cb4fc242b84f064c88898e76e44bf58b0e1f693507f323c08cdbb5ed   simplifier (far levels of detail of geometry built in code)
+  meshopt_encoder.js      sha256 22c128be3e22b187e2d2661882fc62f51e995f409c0fe14c9f6358cfbaff1611   only reorderMesh is used: vertex cache and vertex fetch optimisation
+Each file is an ES module with the WebAssembly binary embedded as text (no separate .wasm, no network requests of its own).
+They are loaded by web/js/meshopt_rt.js with ENG.loadModule (dynamic import).
+To update: cd tools && npm install meshoptimizer@<version> gltfpack@<version>, copy the three files and LICENSE.md again, update this file,
+then re-run node tools/optimize_models.mjs and node tools/qa/meshopt_check.js.
+The offline packer is gltfpack 1.3.0 from the same repository (tools/package.json; not shipped with the game).

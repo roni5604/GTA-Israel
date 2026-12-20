@@ -4,3 +4,6 @@ unreal/AlfeiMenashe/Intermediate/
 unreal/AlfeiMenashe/Saved/
 unreal/AlfeiMenashe/DerivedDataCache/
 unreal/AlfeiMenashe/Binaries/
+node_modules/
+*.png.tmp
+.claude/worktrees/

@@ -10,3 +10,7 @@ They use Playwright with Chromium in software rendering (swiftshader), so the ga
 - perf.js d|m: draw calls, triangles and frame rate (desktop or phone emulation)
 - prof.js: CPU profile of the running game
 - vehicles_enter_exit.js <types>: get in, drive, turn, brake and get out of each vehicle type
+- ozz_check.js [--shots dir] [--only ozz|off]: ozz animation path active (pack, wasm, ozz mixers, no ual1.glb), scenes (walk, sprint, punch, kick, crawl, car, die), and the ?off=anim fallback; PASS/FAIL lines
+- ozz_compare.js [--clips all|game] [--pack file]: bone world positions of three's mixer against the ozz mixer over all clips, loops, one-shots and cross-fades
+- ozz_perf.js: animation CPU time per frame, memory per character, download size and load time, ozz against three's mixer
+- meshopt_check.js [url] [towns] [screenshot folder]: packed models against their sources (names, clips, bone positions while playing), both towns with the meshoptimizer geometry work off and on (triangles, draw calls, vertices, memory at three viewpoints), phone tier, and a blocked decoder

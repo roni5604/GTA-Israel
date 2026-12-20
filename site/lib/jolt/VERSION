@@ -1,0 +1,14 @@
+Jolt Physics, WebAssembly build
+Library:    https://github.com/jrouwe/JoltPhysics (MIT, Copyright (c) 2021 Jorrit Rouwe)
+JS port:    https://github.com/jrouwe/JoltPhysics.js (MIT, Copyright (c) 2022-2024 Jorrit Rouwe)
+Release:    npm package jolt-physics 1.1.2 (https://registry.npmjs.org/jolt-physics/-/jolt-physics-1.1.2.tgz)
+            the port at that release builds JoltPhysics commit 1a14e5e68d25c425a70fd1f04dcad21339176615
+Files:      jolt-physics.wasm.js    copied unchanged from the package's dist/ folder (ES module, default export: the init function)
+            jolt-physics.wasm.wasm  copied unchanged from the package's dist/ folder (loaded by the .js next to it)
+            LICENSE                 the package's licence file
+How:        npm pack jolt-physics@1.1.2, then copy the three files. Nothing was rebuilt or edited.
+Build kind: single threaded WebAssembly with a separate .wasm file ("wasm" flavour). It needs no SharedArrayBuffer and no
+            cross-origin isolation headers, so it runs from any static host. 0.97 MB + 2.03 MB on disk, about 0.14 MB + 0.75 MB gzipped.
+            The "wasm-compat" flavour (wasm embedded as base64 in one 3.2 MB file) and the multi-threaded flavours were not taken.
+sha256:     dbf26c49be76946b9f881961862512d2dafed687a36a8314e140c7c09c18ef6d  jolt-physics.wasm.js
+            13de99d6b111f8a9ed934d39bfa9093ea767e05a2cc1b30ff1025d5f175b5080  jolt-physics.wasm.wasm

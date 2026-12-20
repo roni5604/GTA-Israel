@@ -83,13 +83,15 @@ window.TOWNDRESS = function (ctx) {
     seesaw: [130, 0, 1.6, 1.5, 0.25, 0.6], climber: [170, 1, 2.5, 2.2, 0.85, 1.4], springRider: [110, 0, 0.7, 0.5, 0.2, 0.8], carousel: [130, 0, 1.25, 0.95, 0.95, 0.5], sandbox: [130, 0, 1.9, 1.7, 1.7, 0.3],
     picnicTable: [130, 1, 1.2, 0.9, 0.78, 0.76], drinkingFountain: [100, 0, 0.5, 0.42, 0.22, 1.0], outdoorGym: [130, 0, 0.9, 0.6, 0.45, 1.4], basketHoop: [220, 1, 0.3, 0.12, 0.12, 99], footballGoal: [220, 0, 1.6, 0],
     dogAgility: [130, 0, 1.4, 0], shadeSail: [240, 1, 0, 0], rubberFloor: [200, 0, 0, 0], roundaboutCentre: [300, 0, 0, 0], tree: [200, 0, 0, 0] };
+  const LOOSE = { trashCan: 'bin', bollard: 'bollard', hydrant: 'hydrant', postBox: 'postbox', bikeRack: 'rack', bench: 'bench', picnicTable: 'table', recyclingCage: 'cage', dumpster: 'dumpster' };            // loose object class of a piece
   const pool = (name, args, range, shadow) => kitPool('td:' + name + ':' + (args || []).join(','), () => { const g = K[name].apply(K, args || []); return g.geo || g; }, null, range == null ? PC[name][0] : range, { shadow: !!(shadow == null ? PC[name][1] : shadow) && !ctx.TOUCH });
   // one instance on the ground with its collision box. o: { obs: [hl, hw, h] or false, off: [lx, lz] (box centre in the piece's frame), sx, sy, sz, h, dh, n (count under this name), R }
   function thing(name, args, x, y, rot, o) {
     o = o || {}; const d = PC[name], p = pool(name, args); if (!p) return -1;
     const i = p.addAt(x, y, (o.h != null ? o.h : H(x, y)) + (o.dh || 0), rot, o.sx == null ? 1 : o.sx, o.sy == null ? (o.sx == null ? 1 : o.sx) : o.sy, o.sz == null ? (o.sx == null ? 1 : o.sx) : o.sz);
     const c = o.off ? toWorld(x, y, rot, o.off[0], o.off[1]) : [x, y], b = o.obs || (o.obs === false ? null : d[5] ? [d[3], d[4], d[5]] : null);
-    if (b) addObs(c[0], c[1], rot, b[0], b[1], b[2], d[6] ? { kind: d[6], len: d[7], parts: [{ im: p, i, y: 0, ry: rot }] } : null);
+    const ob = b ? addObs(c[0], c[1], rot, b[0], b[1], b[2], d[6] ? { kind: d[6], len: d[7], parts: [{ im: p, i, y: 0, ry: rot }] } : null) : null;
+    if (ob && LOOSE[name] && ctx.looseObj && !o.sx) ctx.looseObj(LOOSE[name], p, i, ob);            // a physics module may knock it loose (js/phys.js)
     const R = o.R != null ? o.R : d[2] * (o.sx || 1); if (R > 0) OCC.add(c[0], c[1], [c[0], c[1], R]);
     cnt(o.n || name); return i;
   }
