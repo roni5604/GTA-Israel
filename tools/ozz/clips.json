@@ -1,0 +1,21 @@
+{
+  "comment": "Conversion config of tools/ozz/convert.py: which clips of the Universal Animation Library go into the ozz pack the game loads (web/js/anim_ozz.js). 'clips' are the ones the game uses (CLIPSETS.q in web/index.html, the converter fails when one is missing). 'extra_clips' are the rest of the library: they cost little (see docs/libs/ozz.md) and keep the pack a full replacement of ual1.glb. To add a clip, add its name to one of the lists and run tools/ozz/build.sh convert.",
+  "source": "assets/models/q/ual1.glb",
+  "output": "web/models/q/ual1.ozzpack",
+  "optimize": true,
+  "tolerance": 0.00025,
+  "distance": 0.1,
+  "sampling_rate": 0,
+  "iframe_interval": 10,
+  "clips": [
+    "Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Sitting_Idle_Loop",
+    "Jump_Loop", "Death01", "Pistol_Aim_Neutral", "Pistol_Shoot", "Sword_Idle", "Hit_Chest", "Roll", "Punch_Jab", "Punch_Cross",
+    "Driving_Loop", "Jump_Land", "Sitting_Enter", "Sitting_Exit", "Interact", "Sword_Attack"
+  ],
+  "extra_clips": [
+    "A_TPose", "Dance_Loop", "Fixing_Kneeling", "Hit_Head", "Idle_Talking_Loop", "Idle_Torch_Loop", "Jump_Start", "PickUp_Table",
+    "Pistol_Aim_Down", "Pistol_Aim_Up", "Pistol_Idle_Loop", "Pistol_Reload", "Push_Loop", "Sitting_Talking_Loop",
+    "Spell_Simple_Enter", "Spell_Simple_Exit", "Spell_Simple_Idle_Loop", "Spell_Simple_Shoot", "Swim_Fwd_Loop", "Swim_Idle_Loop",
+    "Walk_Formal_Loop"
+  ]
+}
