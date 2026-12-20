@@ -2420,7 +2420,7 @@ function updateFriend(n, dt) {
   if (n.crew && (player.car || inside || player.dead)) { n.g.visible = false; n.away = true; return; }
   if (n.away) { n.away = false; n.g.visible = true; const a = player.heading + Math.PI + (n.slot - 1) * 0.6; n.x = player.x + Math.cos(a) * 2.2; n.y = player.y + Math.sin(a) * 2.2; collide(n, 0.4); }
   const pdx = player.x - n.x, pdy = player.y - n.y, pd = Math.hypot(pdx, pdy) || 1; let sp = 0, aim = false, guard = false;
-  const go = (dx, dy, d, v) => { sp = v; n.x += dx / d * v * dt; n.y += dy / d * v * dt; collide(n, 0.4); };
+  const go = (dx, dy, d, v) => { sp = v; navStep(n, n.x + dx, n.y + dy, v, dt); };
   if (n.angry > 0 && !player.dead) {
     n.angry -= dt; guard = true; n.heading += angDiff(n.heading, Math.atan2(pdy, pdx)) * Math.min(1, dt * 9);
     if (pd > 1.4) go(pdx, pdy, pd, 4.8);
@@ -2947,6 +2947,14 @@ function updateTraffic(dt) {
   }
 }
 const NPC_HITS = [['jabR', 7, 0.7, 0.3, 0], ['jabL', 7, 0.7, 0.3, 0], ['hook', 12, 1.1, 0.5, 0.4], ['kick', 13, 1.2, 0.5, 1.4], ['upper', 16, 1.3, 0.45, 0.5]];
+// People who chase, follow or flee ask the navigation module (js/nav.js) for a direction along its mesh; without it they walk a straight line as before.
+// away: 1 = run away from (tx, ty), 2 = a few steps back from it. Returns true when the module steered.
+function navStep(n, tx, ty, v, dt, away) {
+  const s = ENG.take(away ? 'steerAway' : 'steer', n, tx, ty, away === 2); let dx, dy;
+  if (s) { dx = s.x; dy = s.y; if (s.turn && (dx || dy)) n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 30); }
+  else { dx = away ? n.x - tx : tx - n.x; dy = away ? n.y - ty : ty - n.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; }
+  n.x += dx * v * dt; n.y += dy * v * dt; collide(n, 0.4); return !!s;
+}
 function updateNPC(n, dt) {
   physNpc(n, dt);
   if (n.state === 'stun') { if (n.g.userData.model) animHuman(n.g, 0, dt, { dead: true }); else n.g.rotation.z = Math.PI / 2; n.timer -= dt; if (n.timer <= 0 && !n.zoff) { n.g.rotation.z = 0; n.state = 'idle'; n.at = null; provoke(n); } return; }
@@ -2964,13 +2972,13 @@ function updateNPC(n, dt) {
   if (n.vandal && n.state !== 'dead' && n.state !== 'stun') return updateVandal(n, dt);
   if (n.debtor && (n.state === 'debtor' || n.state === 'surrender' || n.state === 'dflee')) return updateDebtor(n, dt);
   if (n.state === 'leave') {            // the police walk off and disappear once out of sight
-    n.timer -= dt; const ax = n.x - player.x, ay = n.y - player.y, ad = Math.hypot(ax, ay) || 1; n.x += ax / ad * 2.2 * dt; n.y += ay / ad * 2.2 * dt; collide(n, 0.4); n.heading = Math.atan2(ay, ax);
+    n.timer -= dt; const ax = n.x - player.x, ay = n.y - player.y, ad = Math.hypot(ax, ay) || 1; if (!navStep(n, player.x, player.y, 2.2, dt, 1)) n.heading = Math.atan2(ay, ax);
     if (ad > 40 || n.timer <= 0) { n.state = 'home'; n.g.visible = false; n.path = null; n.x = n.home.x; n.y = n.home.y; n.at = n.home; return; }
     n.g.position.set(n.x, H(n.x, n.y) + 0.14, -n.y); n.g.rotation.y = n.heading; animHuman(n.g, 2.2, dt, {}); return;
   }
   if (n.police && (n.state === 'shoot' || n.state === 'fight') && wanted >= 1 && !(Math.hypot(n.x - player.x, n.y - player.y) < (player.car ? 55 : 42) && clearLine(n.x, n.y, player.x, player.y) && !inside)) {
     const tx = HEAT.lx + Math.sin(n.idleA += dt * 0.6) * zoneR() * 0.5, ty = HEAT.ly + Math.cos(n.idleA * 0.8) * zoneR() * 0.5, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy) || 1, v = d > 3 ? 3.2 : 0;      // search the area where you were last seen
-    n.x += dx / d * v * dt; n.y += dy / d * v * dt; collide(n, 0.4); n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 6);
+    n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 6); if (v) navStep(n, tx, ty, v, dt);
     n.g.position.set(n.x, H(n.x, n.y) + 0.14, -n.y); n.g.rotation.y = n.heading; animHuman(n.g, v, dt, { aim: v === 0 }); return;
   }
   let sp = 0; const pdx = player.x - n.x, pdy = player.y - n.y, pd = Math.hypot(pdx, pdy) || 1, hostile = n.state === 'fight' || n.state === 'shoot';
@@ -2981,11 +2989,11 @@ function updateNPC(n, dt) {
     else {
       n.heading += angDiff(n.heading, Math.atan2(pdy, pdx)) * Math.min(1, dt * 9);
       if (n.state === 'fight') {
-        if (pd > 1.35) { sp = pd > 6 ? 5.0 : 3.4; n.x += pdx / pd * sp * dt; n.y += pdy / pd * sp * dt; collide(n, 0.4); }
+        if (pd > 1.35) { sp = pd > 6 ? 5.0 : 3.4; navStep(n, player.x, player.y, sp, dt); }
         if (n.cool <= 0 && pd < 1.8) { const m = NPC_HITS[(rnd() * NPC_HITS.length) | 0]; n.cool = m[2] + rnd() * 0.4; startAct(n, m[0], m[3]); sfx('hit'); hitPlayer(m[1] * (0.8 + rnd() * 0.4), pdx / pd * m[4], pdy / pd * m[4]); }
       } else {
-        if (pd > 22) { sp = 3.4; n.x += pdx / pd * sp * dt; n.y += pdy / pd * sp * dt; collide(n, 0.4); }
-        else if (pd < 6) { sp = 2.6; n.x -= pdx / pd * sp * dt; n.y -= pdy / pd * sp * dt; collide(n, 0.4); }
+        if (pd > 22) { sp = 3.4; navStep(n, player.x, player.y, sp, dt); }
+        else if (pd < 6) { sp = 2.6; navStep(n, player.x, player.y, sp, dt, 2); }
         if (n.cool <= 0 && pd < n.wp.range * 0.8 && clearLine(n.x, n.y, player.x, player.y)) {
           n.cool = Math.max(0.4, n.wp.rate * 2.5) + rnd() * 0.6; n.timer = Math.max(n.timer, 12); if (pd < 90) sfx('shot');
           const chance = clamp(0.7 - pd / n.wp.range * 0.6, 0.1, 0.7) * (player.car ? 0.6 : 1) * (player.speed > 5 ? 0.7 : 1) * [1, 0.7, 0.45][player.stance], hit = rnd() < chance, mx = hit ? 0 : (rnd() - 0.5) * 3;
@@ -2998,7 +3006,7 @@ function updateNPC(n, dt) {
     }
   } else if (n.state === 'flee') {
     n.timer -= dt; sp = n.hp < 50 ? 2.8 : 5.4; if (n.hp < 50 && rnd() < dt * 1.2) pool(n.x, n.y, 0.16);
-    let ax = -pdx / pd, ay = -pdy / pd; const pc = player.car; if (pc && Math.abs(pc.v) > 3 && pd < 25) { const hx = Math.cos(pc.heading), hy = Math.sin(pc.heading), sd = Math.sign(-pdx * -hy + -pdy * hx) || n.side; ax = -hy * sd; ay = hx * sd; }            // a car coming: step out of its path, not along it
+    let ax = -pdx / pd, ay = -pdy / pd; const pc = player.car; if (pc && Math.abs(pc.v) > 3 && pd < 25) { const hx = Math.cos(pc.heading), hy = Math.sin(pc.heading), sd = Math.sign(-pdx * -hy + -pdy * hx) || n.side; ax = -hy * sd; ay = hx * sd; } else { const s = ENG.take('steerAway', n, player.x, player.y); if (s) { ax = s.x; ay = s.y; } }            // a car coming: step out of its path, not along it. Otherwise the navigation module picks a way out
     n.heading += angDiff(n.heading, Math.atan2(ay, ax)) * Math.min(1, dt * 8); n.x += ax * sp * dt; n.y += ay * sp * dt; collide(n, 0.4); pushFromCars(n, 0.4, null);
     n.x = clamp(n.x, XMIN, XMAX); n.y = clamp(n.y, YMIN, YMAX);
     if (n.timer <= 0) { n.state = 'idle'; n.at = null; n.path = null; }
@@ -3222,7 +3230,8 @@ function updateAnimals(dt) {
         }
         if (Math.hypot(a.tx - a.x, a.ty - a.y) > 0.6) sp = a.sp === 'horse' ? 1.4 : a.sp === 'boar' ? 1.3 : a.sp === 'dog' ? 1.8 : 2.2;
       }
-      if (sp > 0) { const dx = a.tx - a.x, dy = a.ty - a.y, l = Math.hypot(dx, dy) || 1, want = Math.atan2(dy, dx); a.h += angDiff(a.h, want) * Math.min(1, dt * 7); const f = Math.max(0, Math.cos(angDiff(a.h, want))); a.x += Math.cos(a.h) * sp * f * dt; a.y += Math.sin(a.h) * sp * f * dt; collide(a, a.r * 0.8); a.x = clamp(a.x, XMIN, XMAX); a.y = clamp(a.y, YMIN, YMAX); }
+      if (sp > 0) { let dx = a.tx - a.x, dy = a.ty - a.y; if (a.tx === px && a.ty === py) { const s = ENG.take('steer', a, px, py); if (s && (s.x || s.y)) { dx = s.x; dy = s.y; } }            // an animal that comes for the player goes around things (js/nav.js)
+        const l = Math.hypot(dx, dy) || 1, want = Math.atan2(dy, dx); a.h += angDiff(a.h, want) * Math.min(1, dt * 7); const f = Math.max(0, Math.cos(angDiff(a.h, want))); a.x += Math.cos(a.h) * sp * f * dt; a.y += Math.sin(a.h) * sp * f * dt; collide(a, a.r * 0.8); a.x = clamp(a.x, XMIN, XMAX); a.y = clamp(a.y, YMIN, YMAX); }
       if (a.sp === 'horse' && Math.hypot(a.x - STABLE.x, a.y - STABLE.y) > 13 && a.R <= 12) { const l = Math.hypot(a.x - STABLE.x, a.y - STABLE.y); a.x = STABLE.x + (a.x - STABLE.x) / l * 13; a.y = STABLE.y + (a.y - STABLE.y) / l * 13; }
     }
     a.v += (sp - a.v) * Math.min(1, dt * 6);
@@ -3484,7 +3493,7 @@ function updateThief(n, dt) {            // runs along the walking graph, away f
     const p = best && findPath(nearestNode(WALK, n.x, n.y), best, WALK); if (p && p.length > 1) { n.path = p; n.pi = 1; }
   }
   let sp = 0;
-  if (n.path && n.pi < n.path.length) { const b = n.path[n.pi], dx = b.x - n.x, dy = b.y - n.y, d = Math.hypot(dx, dy); if (d < 0.7) n.pi++; else { sp = n.speed; n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 8); n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; collide(n, 0.4); } } else n.path = null;
+  if (n.path && n.pi < n.path.length) { const b = n.path[n.pi], dx = b.x - n.x, dy = b.y - n.y, d = Math.hypot(dx, dy); if (d < 0.7) n.pi++; else { sp = n.speed; n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 8); navStep(n, b.x, b.y, sp, dt); } } else n.path = null;
   n.g.position.set(n.x, H(n.x, n.y) + 0.14 + n.zoff, -n.y); n.g.rotation.y = n.heading; animHuman(n.g, sp, dt, { flinch: n.flinch });
 }
 // ---------- missions 4-8: each starts with a quiet drive to a meeting point; nothing spawns until you arrive ----------
@@ -3536,7 +3545,7 @@ function updateVandal(n, dt) {            // goes for the shop door; turns on th
   const pd = inside ? 1e9 : dist(n, player); if (pd < 4) n.aggro = true; if (n.aggro && pd > 15) n.aggro = false;
   const t = n.aggro ? player : SUPER, dx = t.x - n.x, dy = t.y - n.y, d = Math.hypot(dx, dy) || 1; let sp = 0;
   n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 9);
-  if (d > (n.aggro ? 1.35 : 2)) { sp = n.aggro ? 4.6 : 3.6; n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; collide(n, 0.4); }
+  if (d > (n.aggro ? 1.35 : 2)) { sp = n.aggro ? 4.6 : 3.6; navStep(n, t.x, t.y, sp, dt); }
   else if (n.cool <= 0) {
     if (n.aggro) { const h = NPC_HITS[(rnd() * NPC_HITS.length) | 0]; n.cool = h[2] + rnd() * 0.4; startAct(n, n.wp ? 'swing' : h[0], h[3]); sfx('hit'); hitPlayer(h[1] * (n.wp ? 1.4 : 1), dx / d * h[4], dy / d * h[4]); }
     else { n.cool = 1.5; startAct(n, n.wp ? 'swing' : 'kick', 0.5); sfx('hit'); if (mis && mis.id === 'defend') mis.hp = Math.max(0, mis.hp - 8); }
@@ -3565,7 +3574,7 @@ function updatePatient(n, dt) {
     if (!inside && !player.car) {
       if (n.wait) { if (d < 8) n.wait = false; }
       else if (d > 30) { n.wait = true; say('הפצוע נשאר מאחור!'); }
-      else if (d > 2.2) { const dx = player.x - n.x, dy = player.y - n.y; sp = Math.min(3, d); n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; collide(n, 0.4); n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 6); }
+      else if (d > 2.2) { const dx = player.x - n.x, dy = player.y - n.y; sp = Math.min(3, d); n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 6); navStep(n, player.x, player.y, sp, dt); }
     }
   }
   n.g.position.set(n.x, H(n.x, n.y) + 0.14, -n.y); n.g.rotation.y = n.heading; animHuman(n.g, sp, dt, { crouch: !m || m.stage !== 'escort' });
