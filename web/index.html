@@ -665,7 +665,7 @@ function mergeParts(parts) {            // [[geometry, colour (hex or [r,g,b]), 
   gs.forEach((g, i) => { const c = parts[i][1], rgb = Array.isArray(c) ? c : [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255], k = g.attributes.position.count; pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); for (let j = 0; j < k; j++) col.set(rgb, (o + j) * 3); o += k; g.dispose(); });
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); out.setAttribute('color', new THREE.BufferAttribute(col, 3)); return out;
 }
-const KITMAT = new THREE.MeshLambertMaterial({ vertexColors: true });
+const KITMAT = new THREE.MeshLambertMaterial({ vertexColors: true }); ENG.emit('material', KITMAT, 'kit');
 const KS = window.KITS || null, KH = window.KITH || null, LMK = window.LANDMARKS || null;
 const POOLS = [], PG = 48, _pm = new THREE.Matrix4(), _pc = new THREE.Color();
 // opts: range (m), geo1 + sw (a far-detail geometry used beyond sw metres), shadow, receive
@@ -758,7 +758,7 @@ function densify(pts, step) {
   for (const k in G) {
     if (!G[k].i.length) continue;
     const m = new THREE.Mesh(geo(G[k].p, null, G[k].u || null, G[k].i), new THREE.MeshLambertMaterial({ color: G[k].c, map: k === 'pav' ? pt : null, polygonOffset: true, polygonOffsetFactor: -LAYER[k], polygonOffsetUnits: -LAYER[k] * 2 }));
-    m.receiveShadow = true; splitStatic(m, 384, k === 'line' ? 500 : 0);
+    m.receiveShadow = true; ENG.emit('material', m.material, 'road:' + k); splitStatic(m, 384, k === 'line' ? 500 : 0);
   }
   window.__paverTex = pt;
 })();
@@ -783,6 +783,7 @@ function makeFacade(lit) {            // one 4 m x 3 m bay: plaster, a white-fra
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (!lit) t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t;
 }
 const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeFacade(false), emissiveMap: makeFacade(true), emissive: 0xffffff, emissiveIntensity: 0 });
+ENG.emit('material', wallMat, 'wall');            // surface detail (js/surface.js)
 (function () {
   const wp = [], wc = [], wu = [], wi = [], pp = [], pc = [], pi = [];
   const ROOFC = [[0.43, 0.135, 0.075], [0.38, 0.12, 0.07], [0.47, 0.165, 0.09], [0.4, 0.15, 0.1], [0.34, 0.11, 0.07], [0.45, 0.19, 0.12]];
@@ -846,7 +847,7 @@ const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeFac
     d3.position.set(mx, b.ground + 1.05, -my); d3.rotation.set(0, ang, 0); d3.updateMatrix(); door.setMatrixAt(i, d3.matrix); d3.position.y = b.ground + 0.04; d3.updateMatrix(); step.setMatrixAt(i, d3.matrix); });
   tank.castShadow = panel.castShadow = true; for (const q of [tank, panel, door, step]) poolify(q, 230);
   const a = new THREE.Mesh(geo(wp, wc, wu, wi), wallMat), b = new THREE.Mesh(geo(pp, pc, null, pi), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
-  a.castShadow = b.castShadow = a.receiveShadow = b.receiveShadow = true; splitStatic(a, 192, 950); splitStatic(b, 192, 950);
+  a.castShadow = b.castShadow = a.receiveShadow = b.receiveShadow = true; ENG.emit('material', b.material, 'roof'); splitStatic(a, 192, 950); splitStatic(b, 192, 950);
 })();
 // push a circle out of building footprints; returns true when it touched one
 function collideBld(o, r) {
@@ -1109,6 +1110,7 @@ function buildTerrain() {
   for (const t of LOTS) { const r = Math.hypot(t.F + t.B, t.Wd * 2) / 2 + 1; t.bb = [t.ox - r, t.oy - r, t.ox + r, t.oy + r]; raster(t.bb, (x, y) => { const rx = x - t.ox, ry = y - t.oy, lf = rx * t.fx + ry * t.fy, ls = rx * t.sx + ry * t.sy; return lf > -t.B && lf < t.F && Math.abs(ls) < t.Wd; }, 10); }
   const pal = [[0.62, 0.55, 0.37], [0.30, 0.48, 0.22], [0.40, 0.40, 0.41], [0.22, 0.52, 0.27], [0.37, 0.41, 0.23], [0.66, 0.6, 0.38], [0.2, 0.5, 0.75], [0.6, 0.52, 0.36], [0.5, 0.52, 0.3], [0.45, 0.5, 0.28], [0.36, 0.5, 0.25]];
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), CS = 32, hh = (i, j) => HM[clamp(j, 0, T.ny - 1) * T.nx + clamp(i, 0, T.nx - 1)], S = CS * CELL;
+  ENG.emit('material', mat, 'groundFar');            // surface detail (js/surface.js)
   for (let cj = 0; cj < T.ny - 1; cj += CS) for (let ci = 0; ci < T.nx - 1; ci += CS) {
     const w = Math.min(CS, T.nx - 1 - ci) + 1, h = Math.min(CS, T.ny - 1 - cj) + 1, pos = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), col = new Float32Array(w * h * 3), uv = new Float32Array(w * h * 2), idx = new Uint16Array((w - 1) * (h - 1) * 6);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -1152,7 +1154,7 @@ function paintChunk(c) {
   for (const s of PSLOTS) if (s.kind === 'lot' && s.x > c.x0 - 4 && s.x < x1 + 4 && s.y > c.y0 - 4 && s.y < y1 + 4) bay(s);
   if (HOMEB && HOMEB.lot && HOMEB.lot.court && hit(HOMEB.lot.bb)) HOMEB.lot.court.forEach(bay);
   g.fillStyle = pat; g.fillRect(0, 0, GT, GT);
-  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4; c.tex = tex; const gm = new THREE.MeshLambertMaterial({ map: tex }); gm.onBeforeCompile = groundDetail; gm.customProgramCacheKey = () => 'ground'; c.m.material = gm;
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4; c.tex = tex; const gm = new THREE.MeshLambertMaterial({ map: tex }); gm.onBeforeCompile = groundDetail; gm.customProgramCacheKey = () => 'ground'; c.m.material = gm; ENG.emit('material', gm, 'ground', c);
 }
 const DETAIL = (function () { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let s = 31; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 9000; i++) { const v = 128 + (r() - 0.5) * 150; x.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; x.fillRect(r() * 256, r() * 256, 1 + r() * 2, 1 + r() * 3); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; })();
