@@ -577,9 +577,9 @@
     else if (o.shape === 'cylinder') { var cr = Math.max(0.02, sz[0]), chh = Math.max(0.02, sz[1]); sh = new J.CylinderShape(chh, cr, Math.min(0.04, cr * 0.4, chh * 0.4)); }
     else { sh = boxShape(sz[0], sz[1], sz[2]); own = false; }
     var q = o.quat; r1.Set(x, z, -y); if (q) q1.Set(q.x, q.y, q.z, q.w); else q1.Set(0, 0, 0, 1);
-    var cs = new J.BodyCreationSettings(sh, r1, q1, J.EMotionType_Dynamic, L_DYN), d = { body: null, obj: obj, ttl: Math.min(40, o.ttl || 8), t: 0, u: 0, s0: obj.scale.x, alive: true, mass: Math.max(0.05, o.mass || 1), remove: null };
+    var cs = new J.BodyCreationSettings(sh, r1, q1, J.EMotionType_Dynamic, L_DYN), d = { body: null, obj: obj, ttl: Math.min(40, o.ttl || 8), t: 0, u: 0, s0: obj.scale.x, alive: true, mass: Math.max(0.05, o.mass || 1), remove: null, dispose: !!o.dispose, slow: 0 };
     cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = d.mass;
-    cs.mFriction = o.friction == null ? 0.6 : o.friction; cs.mRestitution = o.restitution == null ? 0.25 : o.restitution; cs.mLinearDamping = 0.03; cs.mAngularDamping = 0.1; cs.mMaxLinearVelocity = 60;
+    cs.mFriction = o.friction == null ? 0.6 : o.friction; cs.mRestitution = o.restitution == null ? 0.25 : o.restitution; cs.mLinearDamping = 0.03; cs.mAngularDamping = o.shape === 'box' || !o.shape ? 0.1 : 0.6; cs.mMaxLinearVelocity = 60;      // wheels and balls: some rolling resistance
     cs.mMotionQuality = J.EMotionQuality_LinearCast;
     v1.Set(+o.vx || 0, +o.vz || 0, -(+o.vy || 0)); cs.mLinearVelocity = v1;
     if (o.spin) { v1.Set(o.spin[0] || 0, o.spin[2] || 0, -(o.spin[1] || 0)); cs.mAngularVelocity = v1; }
@@ -595,6 +595,7 @@
     if (!d.alive) return; d.alive = false; var k = DEB.indexOf(d); if (k >= 0) DEB.splice(k, 1);
     if (d.body) { killBody(d.body); d.body = null; } unreg(d.u);
     if (d.obj.parent) d.obj.parent.remove(d.obj);
+    if (d.dispose) d.obj.traverse(function (m) { if (m.geometry) m.geometry.dispose(); });      // o.dispose: the geometries were made for this piece alone
   }
   function updateDebris(dt) {
     var P = G.player;
@@ -604,6 +605,10 @@
         var p = b.GetPosition(), x = p.GetX(), y = p.GetY(), z = p.GetZ(), q = b.GetRotation();
         if (!(y > -1e4 && y < 1e4) || y < G.H(x, -z) - 2 || Math.hypot(x - P.x, -z - P.y) > CFG.rDyn + 8) { if (!(y > G.H(x, -z) - 2)) ST.fell++; debrisRemove(d); continue; }
         d.obj.position.set(x, y, z); d.obj.quaternion.set(q.GetX(), q.GetY(), q.GetZ(), q.GetW());
+        // put it to sleep when it barely moves (Jolt's own sleep test is strict: a piece that rocks or creeps on a slope stays awake)
+        var lv = b.GetLinearVelocity(), sp = Math.abs(lv.GetX()) + Math.abs(lv.GetY()) + Math.abs(lv.GetZ());
+        d.slow = sp < 0.3 || (d.t > 12 && sp < 1.5) ? d.slow + dt : 0;
+        if (d.slow > 0.8) { BI.DeactivateBody(b.GetID()); d.slow = 0; }
       }
       if (d.t > d.ttl) { debrisRemove(d); continue; }
       if (d.t > d.ttl - 0.4) d.obj.scale.setScalar(d.s0 * Math.max(0.02, (d.ttl - d.t) / 0.4));      // shrink away in the last moments
@@ -1015,7 +1020,10 @@
     ENG.on('shot', guard(onShot)); ENG.on('melee', guard(onMelee)); ENG.on('carHit', guard(onCarHit));
     ENG.on('explosion', guard(onExplosion));
     ENG.on('terrainEdit', guard(function (e) {
-      if (!TER.body) return; var P = G.player; buildTerrain(TER.cx, TER.cy);
+      if (!TER.body) return;
+      if (e && e.x1 != null) { var span = (TER.n - 1) * TER.cell, ax = Math.min(e.x0, e.x1), bx = Math.max(e.x0, e.x1), ay = Math.min(e.y0, e.y1), by = Math.max(e.y0, e.y1);
+        if (bx < TER.x0 || ax > TER.x0 + span || by < TER.yt - span || ay > TER.yt) return; }      // outside the height field
+      buildTerrain(TER.cx, TER.cy);
       for (var k = 0; k < LIVE.length; k++) BI.ActivateBody(LIVE[k].body.GetID());
       for (k = 0; k < DEB.length; k++) BI.ActivateBody(DEB[k].body.GetID());
     }));

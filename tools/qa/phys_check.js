@@ -175,7 +175,7 @@ const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name 
       check('impulse: loose objects were woken and moved', r2 && r2.away.filter(a => a.moved > 0.3).length >= 1, r2 && r2.away);
       check('impulse: nothing under the ground or in the sky', r2 && r2.hs.every(h => h > -0.15 && h < 3) && r2.away.every(a => a.up > -0.5 && a.up < 3), r2 && { hs: r2.hs });
       // a bullet on debris
-      const r3 = await p.evaluate(() => { const g = __game, d = QA.deb.find(d => d.alive); if (!d) return null; const q = d.obj.position, x = q.x - 3, y = -q.z, z = q.y; d.body.GetID();
+      const r3 = await p.evaluate(() => { const g = __game, P = g.player, near = d => Math.hypot(d.obj.position.x - P.x, -d.obj.position.z - P.y), d = QA.deb.filter(d => d.alive && near(d) < PHYS.cfg.rDyn - 2).sort((a, b) => near(a) - near(b))[0]; if (!d) return null; const q = d.obj.position, x = q.x - 3, y = -q.z, z = q.y; d.body.GetID();
         ENG.emit('shot', { who: g.player, w: g.WEAPONS[0], x, y, z, dx: 1, dy: 0, ex: q.x + 2, ey: -q.z, ez: q.y, hit: 'none', first: true }); QA.shotD = d; QA.shot0 = q.clone(); return { active: d.body.IsActive() }; });
       await wait(3000);
       const r4 = await p.evaluate(() => QA.shotD && QA.shotD.alive ? +QA.shotD.obj.position.distanceTo(QA.shot0).toFixed(2) : -1);

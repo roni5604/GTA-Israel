@@ -17,7 +17,7 @@ npm package `jolt-physics` 1.1.2, vendored unchanged in `web/lib/jolt/` (see `VE
 ## What it does
 The game keeps its own 2D collision, arcade driving and character movement. A small physics world follows the player:
 - **Static world** (within `rStatic` = 46 m, 32 m on phones): a height field cut from the terrain (64 x 64 samples,
-  2 m apart; rebuilt when the player moves 14 m and on `terrainEdit`), one static box per obstacle of the game's
+  2 m apart; rebuilt when the player moves 14 m, and on a `terrainEdit` that touches it), one static box per obstacle of the game's
   `OBST` grid, one compound body per building (a 0.5 m box along every wall). Streamed a few bodies per frame.
 - **Kinematic bodies**: nearby cars (a body box and a cabin box, so people roll over the bonnet) and capsules for the
   player on foot and the nearest people. Their pose is copied from the game every step, so they push what is dynamic.
@@ -54,6 +54,8 @@ The game keeps its own 2D collision, arcade driving and character movement. A sm
   `quat` in three.js space. PHYS adds the object to the scene, moves it, shrinks it away at the end of `ttl` (default
   8 s, at most 40 s) and removes it. Returns a handle `{ obj, remove() , alive }` or null (not ready, more than 44 m
   from the player, indoors). A cylinder's axis is the object's local Y (as `THREE.CylinderGeometry`).
+  PHYS never disposes materials; with `dispose: true` it disposes the geometries of the object when it removes it
+  (use it when every piece has its own geometry, as the wreck parts in `wreck.js` do).
 - `PHYS.impulse(x, y, z, r, power)`: radial push, `power` in N s at the centre, falling linearly to 0 at `r`. No body
   gains more than `cfg.maxDv` (16 m/s). Wakes loose objects and knocks props over. Returns the number of bodies pushed.
 - `'explosion'` event `{ x, y, z, r, power }`: the game's `power` is a factor (1 a hand grenade, 1.4 a car); PHYS
