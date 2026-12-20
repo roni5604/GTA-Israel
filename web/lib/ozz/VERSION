@@ -2,6 +2,6 @@ ozz-animation runtime (ozz_animation + ozz_base) and glue tools/ozz/ozz_glue.cc
 Repository: https://github.com/guillaumeblanc/ozz-animation
 Release: tag 0.17.0 (commit 744eb9d99f606eda849acb0b1204f7a3dc20bca1)
 Licence: MIT (LICENSE)
-Built by: tools/ozz/build.sh with Emscripten 3.1.74, -O3, scalar maths (OZZ_BUILD_SIMD_REF), no WebAssembly SIMD
+Built by: tools/ozz/build.sh with Emscripten 3.1.74, -O3 -DNDEBUG, scalar maths (OZZ_BUILD_SIMD_REF), no WebAssembly SIMD
 Files: ozz_rt.js (Emscripten loader, MODULARIZE, global OzzRuntime), ozz_rt.wasm
 Data made with the same release: web/models/q/ual1.ozzpack (gltf2ozz, see tools/ozz/clips.json)

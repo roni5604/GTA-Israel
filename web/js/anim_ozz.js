@@ -43,6 +43,11 @@
     lod: ENG.tier === 'low' ? [15, 0, 35, 1 / 24, 70, 1 / 15, 1e9, 1 / 10] : [25, 0, 50, 1 / 30, 90, 1 / 20, 1e9, 1 / 12],
     behind: 1 / 8,
     throttle: true,             // set false to sample everybody every frame
+    // false: the bone quaternions are written directly, which is 8 times cheaper than quaternion.set(): that setter also
+    // recomputes bone.rotation (Euler angles) for 65 bones. The game turns bones with rotateX/Y/Z, which work on the
+    // quaternion and bring bone.rotation up to date themselves. Code that wants to READ or assign bone.rotation.x/y/z of
+    // an animated bone right after the mixer update must set this to true (then it behaves exactly as three's mixer).
+    syncEuler: false,
     stats: { updates: 0, samples: 0, skipped: 0, blends: 0, errors: 0 },
     // a mixer for a clone of a "q" model (also used by the QA scripts)
     makeMixer: function (root) { return new OzzMixer(root); },
@@ -171,7 +176,7 @@
       sum -= lay[k]._w; this._release(lay[k]); for (i = k; i < n - 1; i++) lay[i] = lay[i + 1]; n--;
     }
     if (n === 0) return this;
-    var F = RT.HEAPF32, B = this._bones, O = this._offs, out = this._out, nb = B.length, b, p, q, s;
+    var F = RT.HEAPF32, B = this._bones, O = this._offs, out = this._out, nb = B.length, b, p, q, s, sync = api.syncEuler;
     // 2. far characters are not sampled every frame. The bones are put back to the last sampled pose where the game
     //    rotated them by hand after the previous update (kicks, crawling, riding poses are applied on top every frame).
     var every = this.every = this._interval();
@@ -181,7 +186,7 @@
         S.skipped++;
         for (i = 0; i < nb; i++) {
           b = B[i]; o = out + O[i]; q = b.quaternion; p = b.position;
-          if (q._x !== F[o + 3] || q._y !== F[o + 4] || q._z !== F[o + 5] || q._w !== F[o + 6]) q.set(F[o + 3], F[o + 4], F[o + 5], F[o + 6]);
+          if (q._x !== F[o + 3] || q._y !== F[o + 4] || q._z !== F[o + 5] || q._w !== F[o + 6]) { if (sync) q.set(F[o + 3], F[o + 4], F[o + 5], F[o + 6]); else { q._x = F[o + 3]; q._y = F[o + 4]; q._z = F[o + 5]; q._w = F[o + 6]; } }
           if (p.x !== F[o] || p.y !== F[o + 1] || p.z !== F[o + 2]) { p.x = F[o]; p.y = F[o + 1]; p.z = F[o + 2]; }
         }
         return this;
@@ -200,11 +205,11 @@
     S.samples++; if (n > 1) S.blends++;
     this._posed = true;
     F = RT.HEAPF32;      // the heap may have grown during the call
-    // 4. write the local transform of every animated bone, as THREE.PropertyMixer does (the quaternion setter keeps bone.rotation in step)
+    // 4. write the local transform of every animated bone, as THREE.PropertyMixer does (see syncEuler above)
     for (i = 0; i < nb; i++) {
       b = B[i]; o = out + O[i];
       p = b.position; p.x = F[o]; p.y = F[o + 1]; p.z = F[o + 2];
-      b.quaternion.set(F[o + 3], F[o + 4], F[o + 5], F[o + 6]);
+      q = b.quaternion; if (sync) q.set(F[o + 3], F[o + 4], F[o + 5], F[o + 6]); else { q._x = F[o + 3]; q._y = F[o + 4]; q._z = F[o + 5]; q._w = F[o + 6]; }
       s = b.scale; s.x = F[o + 7]; s.y = F[o + 8]; s.z = F[o + 9];
     }
     return this;
