@@ -175,7 +175,7 @@
       if (!(imp > 4.5)) return;
       var hl = (c.L || 4) * 0.5, px = c.x - nx * hl, py = c.y - ny * hl, k = Math.min(2.2, 0.7 + imp * 0.06);
       play('impactSparks', px, py, H(px, py) + 0.6, { dx: nx * 0.5 - ny * (rnd() - 0.5), dy: ny * 0.5 + nx * (rnd() - 0.5), dz: 0.7, scale: k });
-      if (imp > 9) play('impactDust', px, py, H(px, py) + 0.5, { dx: nx, dy: ny, dz: 0.6, scale: Math.min(3, imp * 0.16) });
+      if (imp > 9) play('debrisDust', px, py, H(px, py), { scale: Math.min(1.6, imp * 0.07) });            // a hard crash shakes dust and bits loose
       if (imp > 13 && !LOW) play('glass', px, py, H(px, py) + 1.0);
     });
     ENG.on('runOver', function (n, c, sp) {
@@ -198,7 +198,11 @@
       if (c.off) play('dustPuff', x, y, H(x, y), { scale: Math.min(2.4, 0.9 + v * 0.06) });
       else play('tireSmoke', x, y, H(x, y), { scale: slide ? Math.min(1.5, 0.7 + v * 0.03) : 0.8 });
     });
-    ENG.on('land', function (who, vz) { var k = Math.min(1.6, -vz * 0.14); if (k > 0.4) play('dustPuff', who.x, who.y, H(who.x, who.y), { scale: k }); });
+    ENG.on('land', function (who, vz) {
+      if (who.x > CFG.indoorX) return;            // no dust from a room's floor
+      if (vz < -9) play('debrisDust', who.x, who.y, H(who.x, who.y), { scale: Math.min(0.8, -vz * 0.05) });
+      else play('dustPuff', who.x, who.y, H(who.x, who.y), { scale: Math.min(1.6, -vz * 0.14) });
+    });
     ENG.on('inside', function (v) {            // short effects on the other side of the door end here; loops are handled in update()
       indoors = !!v;
       for (var i = recs.length - 1; i >= 0; i--) { var r = recs[i]; if (!r.rc.loop) { r.alive = false; halt(r, false); recs.splice(i, 1); } }
