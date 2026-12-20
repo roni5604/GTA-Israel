@@ -777,7 +777,7 @@
     ST.sunUp = sunUp;
     // twilight: the eye adapts while the sun sets (Wicked measures the luminance and adapts the exposure). The game has no such measure,
     // so the sky's sunlight term is raised as the sun goes down; the moon term is not.
-    var tw = sat((0.01 - sy) / 0.16), adapt = 1 + 8 * tw * tw * (3 - 2 * tw) * sat((sy + 0.3) / 0.12);            // back to 1 once it is fully dark (the term is then only the faint multiple scattering)
+    var tw = sat((0.01 - sy) / 0.21), adapt = 1 + 20 * tw * tw * (3 - 2 * tw) * sat((sy + 0.34) / 0.1);            // back to 1 once it is fully dark (the term is then only the faint multiple scattering)
     // probes of the atmosphere on the CPU (same model as the table on the GPU): only when the sun has moved a little
     if (Math.abs(sy - ST.lastProbeY) > 0.004 || ST.lastCov !== oc) {
       ST.lastProbeY = sy; ST.lastCov = oc;
