@@ -968,6 +968,10 @@ function addObs(cx, cy, ang, hl, hw, h, prop) {
   for (let i = Math.floor((cx - rb) / OC); i <= Math.floor((cx + rb) / OC); i++) for (let j = Math.floor((cy - rb) / OC); j <= Math.floor((cy + rb) / OC); j++) { const k = bkey(i + 2048, j + 2048); let L = OBST.get(k); if (!L) OBST.set(k, L = []); L.push(o); }
   return o;
 }
+// loose street objects (bins, benches, dumpsters...): the pool instance each is drawn with, its class and its obstacle, for a physics module (js/phys.js)
+const LOOSE = [];
+const YARD_LOOSE = { gardenTable: 'garden', bbq: 'garden', kidsPool: 'toy', bike: 'toy', planter: 'garden', doghouse: 'garden' };
+function looseObj(cls, im, i, o) { if (im && i >= 0) { const e = { cls, im, i, o: o || null }; LOOSE.push(e); if (o) o.loose = e; } return o; }
 function obbPush(p, r, o) {            // push a circle out of an oriented box, sliding along its face
   const dx = p.x - o.cx, dy = p.y - o.cy, lx = dx * o.ux + dy * o.uy, ly = -dx * o.uy + dy * o.ux;
   if (Math.abs(lx) > o.hl + r || Math.abs(ly) > o.hw + r) return false;
@@ -1051,7 +1055,7 @@ const HOMEB = TOWN.home ? W.buildings.filter(b => b.kind === 'house').reduce((a,
     b.lot = lot; LOTS.push(lot);
     const rad = Math.hypot(lot.F + lot.B, lot.Wd * 2) / 2 + 2; for (let i = Math.floor((ox - rad) / 32); i <= Math.floor((ox + rad) / 32); i++) for (let j = Math.floor((oy - rad) / 32); j <= Math.floor((oy + rad) / 32); j++) { const k = bkey(i + 2048, j + 2048); let L = LOTG.get(k); if (!L) LOTG.set(k, L = []); L.push(lot); }
   }
-  const put = (p, x, y, rot, s, tint, dh) => { if (p) p.addAt(x, y, H(x, y) + (dh || 0), rot, s == null ? 1 : s, null, null, tint); };
+  const put = (p, x, y, rot, s, tint, dh) => p ? p.addAt(x, y, H(x, y) + (dh || 0), rot, s == null ? 1 : s, null, null, tint) : -1;
   const BINC = ['green', 'green', 'orange', 'blue', 'brown'], BUSH = ['round', 'round', 'box', 'lavender', 'rose', 'bougain'];
   for (const t of LOTS) {
     const { ox, oy, fx, fy, sx, sy, F, B, Wd, R, style, ds, door, front } = t, L = (lf, ls) => [ox + fx * lf + sx * ls, oy + fy * lf + sy * ls], fr = faceRot(fx, fy), runF = Math.atan2(fy, fx);
@@ -1077,7 +1081,7 @@ const HOMEB = TOWN.home ? W.buildings.filter(b => b.kind === 'house').reduce((a,
       }
       fenceRun(t, ...L(F, -Wd), sx, sy, Wd * 2, gaps, style);
       // just inside the front fence: bins, bushes, a garden light
-      const nb = 1 + (R() < 0.55 ? 1 : 0); for (let k = 0; k < nb; k++) put(piece('bin', [BINC[(t.seed >> (k * 3)) % BINC.length]], () => boxGeo(0.55, 1.05, 0.7, 0x2c6b3a), 150), ...L(F - 0.75, ds + (ds > 0 ? 1 : -1) * (1.35 + k * 0.7)), fr);
+      const nb = 1 + (R() < 0.55 ? 1 : 0); for (let k = 0; k < nb; k++) { const bp = piece('bin', [BINC[(t.seed >> (k * 3)) % BINC.length]], () => boxGeo(0.55, 1.05, 0.7, 0x2c6b3a), 150); looseObj('wheelie', bp, put(bp, ...L(F - 0.75, ds + (ds > 0 ? 1 : -1) * (1.35 + k * 0.7)), fr)); }
       if (front > 2.5) for (let k = 0, n = 1 + ((R() * 4) | 0); k < n; k++) { const ls = (R() * 2 - 1) * (Wd - 1); if (Math.abs(ls - ds) < 1.3 || (t.drive && Math.abs(ls - t.drive.tc) < 2.2)) continue; put(piece('bush', [BUSH[(R() * BUSH.length) | 0], (R() * 3) | 0], null, 150), ...L(F - 0.9, ls), R() * 6, 0.8 + R() * 0.5); }
       if (front > 3 && R() < 0.3) put(piece('gardenLight', [], null, 140), ...L(F - front * 0.5, ds + 0.9), 0);
       if (t.home && KH && KH.utilityCabinet) put(piece('utilityCabinet', [3, 1], null, 200), ...L(F + 0.05, ds + (ds > 0 ? -1 : 1) * 2.6 - 1.5), fr);
@@ -1086,7 +1090,7 @@ const HOMEB = TOWN.home ? W.buildings.filter(b => b.kind === 'house').reduce((a,
     fenceRun(t, ...L(F, Wd), -fx, -fy, F + B, [], side); fenceRun(t, ...L(-B, -Wd), fx, fy, F + B, [], side); fenceRun(t, ...L(-B, Wd), -sx, -sy, Wd * 2, [], R() < 0.5 ? 'hedge' : side);
     // back yard life
     const by = -(t.fh + t.back * 0.5), spot = () => L(by + (R() - 0.5) * 1.2, (R() * 2 - 1) * (t.sh - 0.5)), free = q => !inBuilding(q[0], q[1]) && roadInfo(q[0], q[1]).d > 1.5;
-    for (const [nm, args, pr, obs] of [['gardenTable', [t.seed % 3], 0.34, 1], ['trampoline', [], 0.1, 1.4], ['swingSet', [], 0.09, 1.2], ['bbq', [], 0.14, 0.4], ['kidsPool', [], 0.06, 0], ['doghouse', [], 0.1, 0.5], ['woodPile', [], 0.05, 0.6], ['bike', [], 0.12, 0], ['planter', [t.seed % 3], 0.3, 0.3]]) { if (R() > pr * (t.home ? 3 : 1)) continue; const q = spot(); if (!free(q)) continue; put(piece(nm, args, null, 130), q[0], q[1], R() * 6.28); if (obs) addObs(q[0], q[1], 0, obs, obs, 0.8); if (nm === 'doghouse') t.dog = q; }
+    for (const [nm, args, pr, obs] of [['gardenTable', [t.seed % 3], 0.34, 1], ['trampoline', [], 0.1, 1.4], ['swingSet', [], 0.09, 1.2], ['bbq', [], 0.14, 0.4], ['kidsPool', [], 0.06, 0], ['doghouse', [], 0.1, 0.5], ['woodPile', [], 0.05, 0.6], ['bike', [], 0.12, 0], ['planter', [t.seed % 3], 0.3, 0.3]]) { if (R() > pr * (t.home ? 3 : 1)) continue; const q = spot(); if (!free(q)) continue; const yp = piece(nm, args, null, 130), yi = put(yp, q[0], q[1], R() * 6.28), yo = obs ? addObs(q[0], q[1], 0, obs, obs, 0.8) : null; if (YARD_LOOSE[nm]) looseObj(YARD_LOOSE[nm], yp, yi, yo); if (nm === 'doghouse') t.dog = q; }
     if (t.back > 3.6 && R() < 0.28) { const q = L(-(t.fh + 1.7), 0); if (free(q)) put(piece('pergola', [4, 3, 2.5, t.seed % 2], null, 190), q[0], q[1], runF); }
     // roof and wall extras
     const top = t.b.ground + t.b.height, tile = t.b.roof === 'tile', rz = tile ? clamp(Math.min(t.fh, t.sh) * 0.5, 1.1, 2.6) : 0;
@@ -1195,7 +1199,7 @@ const lampMat = new THREE.MeshBasicMaterial({ color: 0x555555 });
 // ---------- town modules: js/town_places.js (real places and businesses) and js/town_dress.js (street furniture, parks, playgrounds) ----------
 // They get this context object and place their things through it; the lists they fill are picked up further down.
 const _fenceN = { i: 5e8 };
-const CTX = { THREE, scene, W, TOWN, KY, TOUCH, RNG, H, rnd, seeded, hash32, clamp, lerp, angDiff, densify, pointInPoly, inBuilding, inYard, roadInfo, roadNear, offRoad, addObs, makePool, kitPool, mergeParts, KITMAT, faceRot, place, LOTS, PSLOTS, HOMEB, RSEG, KITH: KH, KITS: KS, LANDMARKS: LMK,
+const CTX = { THREE, scene, W, TOWN, KY, TOUCH, RNG, H, rnd, seeded, hash32, clamp, lerp, angDiff, densify, pointInPoly, inBuilding, inYard, roadInfo, roadNear, offRoad, addObs, looseObj, makePool, kitPool, mergeParts, KITMAT, faceRot, place, LOTS, PSLOTS, HOMEB, RSEG, KITH: KH, KITS: KS, LANDMARKS: LMK,
   shops: [], labels: [], spots: [], night: [], tick: [], groundPaint: [], done: {}, lampGlows: null,
   // a fence along a line, with the same per-panel checks as garden fences (not through buildings, roads or yards)
   fenceLine(ax, ay, bx, by, style, gaps) { const l = Math.hypot(bx - ax, by - ay); if (l < 0.5) return; fenceRun({ i: _fenceN.i++, seed: (ax * 7 + ay * 13) | 0, tint: null }, ax, ay, (bx - ax) / l, (by - ay) / l, l, gaps || [], style); },
@@ -2000,7 +2004,7 @@ function updateFx(dt) {
 function fling(n, vx, vy, vz) { if (ENG.take('fling', n, vx, vy, vz)) return; n.vx = vx; n.vy = vy; n.vz = vz; n.zoff = Math.max(n.zoff, 0.02); }
 function stunNpc(n, t) { n.state = 'stun'; n.timer = t; n.path = null; n.at = null; }
 function physNpc(n, dt) {
-  if (n.hitCd > 0) n.hitCd -= dt; if (!n.vx && !n.vy && !n.vz && !n.zoff) return;
+  if (n.hitCd > 0) n.hitCd -= dt; if (n.rag) return; if (!n.vx && !n.vy && !n.vz && !n.zoff) return;
   n.x += n.vx * dt; n.y += n.vy * dt; if (collide(n, 0.4)) { n.vx *= -0.25; n.vy *= -0.25; } n.x = clamp(n.x, XMIN, XMAX); n.y = clamp(n.y, YMIN, YMAX);
   n.zoff += n.vz * dt;
   if (n.zoff > 0) { n.vz -= 18 * dt; n.g.rotation.x += dt * 5; }
@@ -2062,7 +2066,7 @@ function strike(range, dmg, knock, arc, all, stun) {
   let b = null, bd = range + 0.9; for (const n of npcs) if (alive(n) && !n.crew) { const d = Math.hypot(n.x - player.x, n.y - player.y); if (d < bd) { bd = d; b = n; } }
   for (const a of ANIM) if (!a.dead && !a.ridden && a.near) { const d = Math.hypot(a.x - player.x, a.y - player.y) - a.r * 0.5; if (d < bd) { bd = d; b = a; } }      // face the closest person or animal
   if (b && arc > -1) player.heading = Math.atan2(b.y - player.y, b.x - player.x);
-  const fx = Math.cos(player.heading), fy = Math.sin(player.heading); let hit = false;
+  const fx = Math.cos(player.heading), fy = Math.sin(player.heading); let hit = false; ENG.emit('melee', player.x, player.y, fx, fy, range, dmg, knock);
   let loud = false; for (const n of npcs) { if (!alive(n) || n.crew) continue; const dx = n.x - player.x, dy = n.y - player.y, d = Math.hypot(dx, dy); if (d < range && (dx * fx + dy * fy) / (d || 1) > arc) { if (!n.noWanted) loud = true; hurt(n, dmg, fx * knock, fy * knock); if (stun && alive(n)) { fling(n, fx * 1.2, fy * 1.2, 2.6); stunNpc(n, stun); } else if (knock > 3 && alive(n)) fling(n, fx * knock * 0.9, fy * knock * 0.9, 1.6 + knock * 0.15); hit = true; if (!all) break; } }
   if (!hit && animalsHitBy(range, dmg, fx, fy, knock)) { haptic(18); sfx('hit'); return true; }
   if (hit) { haptic(18); sfx('hit'); if (loud) { alarm(player.x, player.y, 22, false); wanted = Math.min(5, wanted + 0.25); } }
@@ -2732,7 +2736,7 @@ function updateFalls(dt) {
 }
 function knockProps(x, y, r, c) {            // called with the front of a moving car: fast enough and the prop falls instead of stopping the car
   const L = obsCell(x, y); if (!L) return; const v = Math.abs(c.v);
-  for (const o of L) { if (!o.prop || o.dead || !inOBB(x, y, o, r)) continue; const P = CFG.props[o.prop.kind]; if (v < P.vmin) continue;
+  for (const o of L) { if (o.loose && !o.dead && inOBB(x, y, o, r) && ENG.take('knockLoose', o, c, v)) continue; if (!o.prop || o.dead || !inOBB(x, y, o, r)) continue; const P = CFG.props[o.prop.kind]; if (v < P.vmin) continue;
     knockProp(o, Math.cos(c.mv == null ? c.heading : c.mv) * Math.sign(c.v || 1), Math.sin(c.mv == null ? c.heading : c.mv) * Math.sign(c.v || 1), v); c.v *= 1 - P.slow; shake = Math.max(shake, 0.12); }
 }
 // ---------- vehicle shapes for collisions: an oriented box per vehicle, probe circles that cover the body ----------
@@ -3970,7 +3974,7 @@ window.__game = { makeCar, nearestNode, DRIVE, CTX, POOLS, AP, autopilot, CFG, L
   start() { started = true; document.body.classList.add('started'); $('start').hidden = true; } };
 // the game context for the engine-library modules (js/eng.js, docs/libs_interface.md): everything in window.__game plus the internals below
 Object.defineProperties(window.__game, Object.getOwnPropertyDescriptors({ THREE, scene, camera, canvas, sun, hemi, T, CELL, HM, V3, TOUCH, RNG, KY, XMIN, XMAX, YMIN, YMAX, clamp, lerp, angDiff, dist, pointInPoly, densify, geo, mergeParts, splitStatic, makePool, kitPool, KITMAT, wallMat, lampMat,
-  BGRID, BC, RSEG, OC, obsCell, addObs, obbPush, inOBB, collide, collideBld, collideObs, inBuilding, inYard, clearLine, pushFromCars, camBlocked, offRoad, placeCar, carPt, VT,
+  BGRID, BC, RSEG, OC, obsCell, addObs, LOOSE, looseObj, obbPush, inOBB, collide, collideBld, collideObs, inBuilding, inYard, clearLine, pushFromCars, camBlocked, offRoad, placeCar, carPt, VT,
   sfx, toast, haptic, alarm, bleed, bloodPool: pool, dust, tracer, glassBits, fling, stunNpc, killNpc, provoke, alive, startAct, hurtAnimal, animHuman, makeHuman, MODELS, HIGH, curW, paused, ANIMALS: ANIM, cats, skyDome, clouds, stars, SKY, paintChunk, groundTick,
   get started() { return started; }, get night() { return NIGHT; }, get day() { return day; }, get kills() { return kills; }, get shake() { return shake; }, set shake(v) { shake = v; }, addShake(v) { shake = Math.max(shake, v); },
   get hitMark() { return hitT; }, set hitMark(v) { hitT = v; }, knockProp, reviveCar, renderSlots, setHeld, audio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} return AC; } }));

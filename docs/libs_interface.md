@@ -58,6 +58,7 @@ Reference clones of all the repositories (read only, shallow) are in `/tmp/claud
 | `carWreck` | `car` | a vehicle exploded and is now a burnt wreck (`car.dead`) |
 | `terrainEdit` | `{ x0, y0, x1, y1 }` | the height field changed inside this rectangle (emitted by DIG): colliders and navigation must refresh |
 | `status` | `name, status` | a module changed status |
+| `melee` | `x, y, fx, fy, range, dmg, knock` | the player struck (punch or kick) from (x, y) facing (fx, fy): loose objects in reach get pushed |
 | `material` | `material, kind, info` | the game created a material: `kind` is `'road:<type>'`, `'wall'`, `'roof'`, `'kit'`, `'groundFar'` or `'ground'` (a painted terrain chunk, `info` is the chunk). Used by `js/surface.js` to add texture detail |
 
 ### Takeover handlers the game asks
@@ -73,6 +74,7 @@ Reference clones of all the repositories (read only, shallow) are in `/tmp/claud
 | `knockProp` | `o, dx, dy, v` | a lamp post or sign tipped over by a car. The handler must set `o.dead = true` and later stand it up again as the game does (see `FALLS`, `standProp`, `poseProp`) |
 | `rayCar` | `ox, oy, dx, dy, maxT` | nothing (bullets pass through vehicles). Returns `{ c, t }`: the first vehicle the ray meets and the distance. Provided by `js/wreck.js` |
 | `treeMaterial` | `KITMAT` | the plain kit material. Asked once while the tree pools are built; returns the material trees and bushes are drawn with. Provided by `js/wind.js` (FastNoise Lite wind sway) |
+| `knockLoose` | `o, car, speed` | a car meets a loose object (`o.loose`, listed in `LOOSE`, see `looseObj`): returns true when the physics module took it over (it flies, and its collision box follows where it lands) |
 | `animClips` | `'q'` | loading `models/q/ual1.glb`. Returns a promise of the clips in another form. Provided by `js/anim_ozz.js` (ozz pack) |
 | `mixer` | `root, model` | `new THREE.AnimationMixer(root)`. Returns an object with the AnimationMixer API. Provided by `js/anim_ozz.js` |
 | `steer` | `n, tx, ty` | the straight line to the target. Returns the unit direction `{ x, y, turn }` along a navigation-mesh path, or null to fall back. The game moves the person (`navStep`). Provided by `js/nav.js` |

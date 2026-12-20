@@ -66,7 +66,7 @@
         var a = Math.random() * 6.283, sp = 3 + Math.random() * 7, wheel = i < 2, geo = wheel ? new THREE.CylinderGeometry(0.32, 0.32, 0.22, 10) : new THREE.BoxGeometry(0.3 + Math.random() * 0.9, 0.06 + Math.random() * 0.12, 0.3 + Math.random() * 0.6), mesh = new THREE.Mesh(geo, wreckMat);
         if (wheel) geo.rotateX(Math.PI / 2);
         var gp = geo.parameters, size = wheel ? [0.32, 0.11] : [gp.width / 2, gp.height / 2, gp.depth / 2];
-        PHYS.debris(mesh, { shape: wheel ? 'cylinder' : 'box', size: size, mass: wheel ? 14 : 6, x: x + Math.cos(a) * 1.2, y: y + Math.sin(a) * 1.2, z: z + 0.4 + Math.random() * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 5 + Math.random() * 7, spin: [Math.random() * 12 - 6, Math.random() * 12 - 6, Math.random() * 12 - 6], ttl: 40, friction: 0.7, restitution: 0.25 });
+        PHYS.debris(mesh, { dispose: true, shape: wheel ? 'cylinder' : 'box', size: size, mass: wheel ? 14 : 6, x: x + Math.cos(a) * 1.2, y: y + Math.sin(a) * 1.2, z: z + 0.4 + Math.random() * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 5 + Math.random() * 7, spin: [Math.random() * 12 - 6, Math.random() * 12 - 6, Math.random() * 12 - 6], ttl: 40, friction: 0.7, restitution: 0.25 });
       }
     }
     ENG.emit('carWreck', c);
