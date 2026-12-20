@@ -1,0 +1,276 @@
+{
+	"connections": [
+		{
+			"from": "fbm_1",
+			"from_port": 0,
+			"to": "blend",
+			"to_port": 0
+		},
+		{
+			"from": "fbm",
+			"from_port": 0,
+			"to": "blend",
+			"to_port": 1
+		},
+		{
+			"from": "blend",
+			"from_port": 0,
+			"to": "colorize",
+			"to_port": 0
+		},
+		{
+			"from": "perlin",
+			"from_port": 0,
+			"to": "colorize_1",
+			"to_port": 0
+		},
+		{
+			"from": "colorize_1",
+			"from_port": 0,
+			"to": "blend_1",
+			"to_port": 0
+		},
+		{
+			"from": "colorize",
+			"from_port": 0,
+			"to": "blend_1",
+			"to_port": 1
+		},
+		{
+			"from": "blend",
+			"from_port": 0,
+			"to": "normal_map",
+			"to_port": 0
+		},
+		{
+			"from": "blend",
+			"from_port": 0,
+			"to": "invert",
+			"to_port": 0
+		},
+		{
+			"from": "blend_1",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 0
+		},
+		{
+			"from": "normal_map",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 4
+		},
+		{
+			"from": "invert",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 6
+		}
+	],
+	"label": "Graph",
+	"longdesc": "",
+	"name": "asphalt",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"nodes": [
+		{
+			"name": "fbm",
+			"node_position": {
+				"x": 0,
+				"y": 0
+			},
+			"parameters": {
+				"folds": 0,
+				"iterations": 3,
+				"noise": 2,
+				"persistence": 0.7,
+				"scale_x": 44,
+				"scale_y": 44
+			},
+			"type": "fbm"
+		},
+		{
+			"name": "fbm_1",
+			"node_position": {
+				"x": 0,
+				"y": 170
+			},
+			"parameters": {
+				"folds": 0,
+				"iterations": 2,
+				"noise": 0,
+				"persistence": 0.6,
+				"scale_x": 120,
+				"scale_y": 120
+			},
+			"type": "fbm"
+		},
+		{
+			"name": "perlin",
+			"node_position": {
+				"x": 0,
+				"y": 340
+			},
+			"parameters": {
+				"iterations": 5,
+				"persistence": 0.6,
+				"scale_x": 3,
+				"scale_y": 3
+			},
+			"type": "perlin"
+		},
+		{
+			"name": "blend",
+			"node_position": {
+				"x": 0,
+				"y": 510
+			},
+			"parameters": {
+				"amount": 0.5,
+				"blend_type": 4
+			},
+			"type": "blend"
+		},
+		{
+			"name": "colorize",
+			"node_position": {
+				"x": 220,
+				"y": 0
+			},
+			"parameters": {
+				"gradient": {
+					"interpolation": 1,
+					"points": [
+						{
+							"a": 1,
+							"b": 0.12549019607843137,
+							"g": 0.11372549019607843,
+							"pos": 0.0,
+							"r": 0.10980392156862745
+						},
+						{
+							"a": 1,
+							"b": 0.24705882352941178,
+							"g": 0.23137254901960785,
+							"pos": 0.45,
+							"r": 0.22745098039215686
+						},
+						{
+							"a": 1,
+							"b": 0.35294117647058826,
+							"g": 0.33725490196078434,
+							"pos": 0.8,
+							"r": 0.3333333333333333
+						},
+						{
+							"a": 1,
+							"b": 0.5333333333333333,
+							"g": 0.5411764705882353,
+							"pos": 1.0,
+							"r": 0.5411764705882353
+						}
+					],
+					"type": "Gradient"
+				}
+			},
+			"type": "colorize"
+		},
+		{
+			"name": "colorize_1",
+			"node_position": {
+				"x": 220,
+				"y": 170
+			},
+			"parameters": {
+				"gradient": {
+					"interpolation": 1,
+					"points": [
+						{
+							"a": 1,
+							"b": 0.72,
+							"g": 0.72,
+							"pos": 0.25,
+							"r": 0.72
+						},
+						{
+							"a": 1,
+							"b": 1.0,
+							"g": 1.0,
+							"pos": 0.75,
+							"r": 1.0
+						}
+					],
+					"type": "Gradient"
+				}
+			},
+			"type": "colorize"
+		},
+		{
+			"name": "blend_1",
+			"node_position": {
+				"x": 220,
+				"y": 340
+			},
+			"parameters": {
+				"amount": 1.0,
+				"blend_type": 2
+			},
+			"type": "blend"
+		},
+		{
+			"name": "normal_map",
+			"node_position": {
+				"x": 220,
+				"y": 510
+			},
+			"parameters": {
+				"param0": 9,
+				"param1": 0.55,
+				"param2": 0,
+				"param4": 1
+			},
+			"type": "normal_map"
+		},
+		{
+			"name": "invert",
+			"node_position": {
+				"x": 440,
+				"y": 0
+			},
+			"parameters": {},
+			"type": "invert"
+		},
+		{
+			"name": "Material",
+			"node_position": {
+				"x": 440,
+				"y": 170
+			},
+			"parameters": {
+				"albedo_color": {
+					"a": 1,
+					"b": 1,
+					"g": 1,
+					"r": 1,
+					"type": "Color"
+				},
+				"ao": 1,
+				"depth_scale": 0.5,
+				"emission_energy": 1,
+				"flags_transparent": false,
+				"metallic": 0,
+				"normal": 1,
+				"roughness": 1,
+				"size": 9,
+				"sss": 0
+			},
+			"type": "material"
+		}
+	],
+	"parameters": {},
+	"seed_int": 0,
+	"shortdesc": "",
+	"type": "graph"
+}
