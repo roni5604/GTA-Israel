@@ -916,7 +916,7 @@ function collideBld(o, r) {
 const CFG = {
   player: { r: 0.45, carPad: 0.22 },
   jump: { v: 5.6, grav: 14, coyote: 0.12, buffer: 0.15, airCtl: 2.5, hardLand: -7.5 },
-  parkour: { reach: 1.15, hop: 0.55, vault: 1.35, climb: 2.15, vaultT: 0.55, mountT: 0.5, climbT: 1.0, overT: 0.4 },
+  parkour: { reach: 1.15, hop: 0.55, vault: 1.35, climb: 2.35, vaultT: 0.55, mountT: 0.5, climbT: 1.0, overT: 0.4 },
   crawl: { speed: 0.95, stride: 0.75 },
   props: { lamp: { vmin: 7, slow: 0.12 }, sign: { vmin: 4.5, slow: 0.05 } },            // vmin: car speed (m/s, about 25 and 16 km/h) needed to knock it down
   fall: { max: 16, respawn: 45 },            // at most 16 fallen props at once; they stand up again after 45 s when nobody is near
@@ -2730,8 +2730,37 @@ function carProbes(c) {
   const o = carObb(c), hl = o.hl, hw = o.hw;
   return [[hl - hw, 0, hw], [0, 0, hw], [-(hl - hw), 0, hw], [hl - 0.28, hw - 0.28, 0.28], [hl - 0.28, -(hw - 0.28), 0.28], [-(hl - 0.28), hw - 0.28, 0.28], [-(hl - 0.28), -(hw - 0.28), 0.28]];
 }
-function pushFromCars(p, r, skip) {
-  let hit = false; for (const c of cars) { if (c === skip || !c.g.visible || Math.abs(c.x - p.x) > c.L / 2 + 1.5 || Math.abs(c.y - p.y) > c.L / 2 + 1.5) continue; if (obbPush(p, r, carObb(c))) hit = true; } return hit;
+// a car for someone on foot: the body up to the bonnet, and the cabin up to the roof. A parked car can be jumped on, mounted and climbed; a moving one or a bike is a plain wall
+function carBoxes(c) {
+  const o = carObb(c), T = VT(c.type) || {}, Ht = T.H || 1.45; o.base = c.g.position.y; o.car = c;
+  if (c.bike || Math.abs(c.v || 0) > 3) { o.h = 99; return [o]; }
+  const bh = Math.min(0.95, Ht * 0.62); if (T.open || Ht < bh + 0.25) { o.h = Math.min(Ht, 1.05); return [o]; }
+  const tall = Ht > 1.9, sh = tall ? 0 : -o.hl * 0.08; o.h = bh;
+  return [{ cx: o.cx + o.ux * sh, cy: o.cy + o.uy * sh, ux: o.ux, uy: o.uy, hl: tall ? o.hl : o.hl * 0.5, hw: Math.max(0.3, o.hw - 0.06), base: o.base, h: Ht, car: c }, o];
+}
+const carNear = (c, x, y, m) => c.g.visible && Math.abs(c.x - x) <= c.L / 2 + m && Math.abs(c.y - y) <= c.L / 2 + m;
+function pushFromCars(p, r, skip, z) {            // z: feet height of the player. Parts of a car below the feet do not block
+  let hit = false;
+  for (const c of cars) { if (c === skip || !carNear(c, p.x, p.y, 1.5)) continue;
+    if (z == null) { if (obbPush(p, r, carObb(c))) hit = true; continue; }
+    for (const b of carBoxes(c)) if (z < b.base + b.h - 0.06 && obbPush(p, r, b)) hit = true; }
+  return hit;
+}
+function carFloor(x, y, z, f) {            // the bonnet or roof of a car the walker is already above
+  for (const c of cars) { if (!carNear(c, x, y, 0.5)) continue; for (const b of carBoxes(c)) { const top = b.base + b.h; if (b.h < 50 && top > f && z >= top - 0.12 && inOBB(x, y, b, 0.05)) f = top; } }
+  return f;
+}
+const pFloor = (x, y, z) => carFloor(x, y, z, floorAt(x, y, z));
+function stuckAt(x, y, z, skip) {            // is this point inside a building, a solid obstacle or a car body
+  if (inBuilding(x, y)) return true;
+  const L = obsCell(x, y); if (L) for (const o of L) if (!o.dead && o.h > 0.36 && z < o.base + o.h - 0.06 && inOBB(x, y, o, 0.1)) return true;
+  for (const c of cars) { if (c === skip || !carNear(c, x, y, 0.5)) continue; for (const b of carBoxes(c)) if (z < b.base + b.h - 0.06 && inOBB(x, y, b, 0.2)) return true; }
+  return false;
+}
+function unstick(P, ox, oy, skip) {            // two things can push into each other (two cars side by side, a car against a wall): step back, or move to the nearest free spot
+  if (!stuckAt(P.x, P.y, P.z, skip)) return;
+  if (!stuckAt(ox, oy, P.z, skip)) { P.x = ox; P.y = oy; P.vx = P.vy = 0; return; }
+  for (let d = 0.6; d <= 9; d += 0.4) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d; if (spotFree(x, y, CFG.player.r + 0.1, skip)) { P.x = x; P.y = y; P.vx = P.vy = 0; P.z = Math.max(P.z, H(x, y) + 0.14); return; } }
 }
 function spotFree(x, y, r, skip) { if (inBuilding(x, y)) return false; const p = { x, y }; collideBld(p, r); collideObs(p, r, null); pushFromCars(p, r, skip); return Math.hypot(p.x - x, p.y - y) < 0.06; }
 function carCollide(c) {            // buildings, props and other vehicles: slide along a glancing hit, bounce back from a head-on one
@@ -2760,16 +2789,19 @@ function carCollide(c) {            // buildings, props and other vehicles: slid
 function obsAhead(x, y, h, z) {
   const fx = Math.cos(h), fy = Math.sin(h);
   for (let d = 0.3; d <= CFG.parkour.reach; d += 0.12) { const px = x + fx * d, py = y + fy * d; if (inBuilding(px, py)) return { wall: true, d };
-    const L = obsCell(px, py); if (L) for (const o of L) if (!o.dead && o.base + o.h > z + 0.1 && inOBB(px, py, o, 0)) return { o, d }; }
+    const L = obsCell(px, py); if (L) for (const o of L) if (!o.dead && o.base + o.h > z + 0.1 && inOBB(px, py, o, 0)) return { o, d };
+    for (const c of cars) { if (!carNear(c, px, py, 0.5)) continue; for (const b of carBoxes(c)) if (b.h < 50 && b.base + b.h > z + 0.1 && inOBB(px, py, b, 0)) return { o: b, d }; } }
   return null;
 }
 function tryParkour() {
   const P = player, C = CFG.parkour, A = obsAhead(P.x, P.y, P.heading, P.z); if (!A || A.wall) return false;
-  const o = A.o, top = o.base + o.h, rh = top - P.z; if (rh <= C.hop || rh > C.climb) return false;            // low things: a plain jump clears them. Too high: a plain jump
-  const fx = Math.cos(P.heading), fy = Math.sin(P.heading); let d = A.d; while (d < A.d + 4 && inOBB(P.x + fx * d, P.y + fy * d, o, CFG.player.r)) d += 0.08;
+  const fx = Math.cos(P.heading), fy = Math.sin(P.heading); let o = A.o;
+  if (o.car && o.h < 1.2) { const cb = carBoxes(o.car)[0]; if (cb.h > o.h && cb.h < 50 && inOBB(P.x + fx * (A.d + 0.35), P.y + fy * (A.d + 0.35), cb, 0.25)) o = cb; }            // beside the cabin: go for the roof, not the sill under it
+  const top = o.base + o.h, rh = top - P.z; if (rh <= C.hop || rh > C.climb) return false;            // low things: a plain jump clears them. Too high: a plain jump
+  let d = A.d; while (d < A.d + 4 && inOBB(P.x + fx * d, P.y + fy * d, o, CFG.player.r)) d += 0.08;
   const lx = P.x + fx * (d + 0.08), ly = P.y + fy * (d + 0.08), lz = H(lx, ly) + 0.14, over = spotFree(lx, ly, 0.42) && Math.abs(lz - P.z) < 1.8 && clearLine(P.x, P.y, lx, ly);
   let tx = P.x + fx * (A.d + 0.35), ty = P.y + fy * (A.d + 0.35); const wide = Math.min(o.hl, o.hw) >= 0.28 && inOBB(tx, ty, o, -0.15);
-  const kind = rh <= C.vault ? (over ? 'vault' : wide ? 'mount' : null) : (over ? 'over' : wide ? 'climb' : null); if (!kind) return false;
+  const kind = o.car ? (wide ? (rh <= C.vault ? 'mount' : 'climb') : null) : rh <= C.vault ? (over ? 'vault' : wide ? 'mount' : null) : (over ? 'over' : wide ? 'climb' : null); if (!kind) return false;            // a car is always climbed onto, never vaulted
   const onTop = kind === 'mount' || kind === 'climb', dur = kind === 'vault' ? C.vaultT : kind === 'mount' ? C.mountT : kind === 'climb' ? C.climbT : C.climbT + C.overT;
   P.pk = { kind, t: 0, dur, x0: P.x, y0: P.y, z0: P.z, x1: onTop ? tx : lx, y1: onTop ? ty : ly, z1: onTop ? top : lz, top, wx: P.x + fx * Math.max(0, A.d - 0.42), wy: P.y + fy * Math.max(0, A.d - 0.42) };
   P.stance = 0; autoRun = false; P.vz = 0; P.vx = P.vy = 0; startAct(P, kind === 'vault' ? 'vault' : 'climb', dur); haptic(10); return true;
@@ -2824,7 +2856,7 @@ function updatePlayer(dt) {
   const w = curW(), shift = !player.stance && (autoRun || keys.ShiftLeft || keys.ShiftRight || Math.hypot(joyX, joyY) > 0.93), aiming = w.kind === 'gun' && (player.aimT > 0 || (!!aimTgt && !shift)); let sp = 0;
   if (autoRun) { if (f < -0.3) autoRun = false; else f = 1; }      // locked run keeps going forward; the stick only steers, pulling back unlocks
   if (player.pk) return updateParkour(dt);
-  const fl0 = inside ? H(player.x, player.y) + 0.14 : floorAt(player.x, player.y, player.z), onG = player.z <= fl0 + 0.05 && player.vz <= 0.01;
+  const fl0 = inside ? H(player.x, player.y) + 0.14 : pFloor(player.x, player.y, player.z), onG = player.z <= fl0 + 0.05 && player.vz <= 0.01;
   player.airT = onG ? 0 : (player.airT || 0) + dt; let dvx = 0, dvy = 0;
   if (player.act.k === 'roll' && player.act.t > 0) { sp = 7; dvx = Math.cos(player.heading) * sp; dvy = Math.sin(player.heading) * sp; }
   else if (f || s) {
@@ -2835,11 +2867,12 @@ function updatePlayer(dt) {
   if (onG || player.horse) { player.vx = dvx; player.vy = dvy; } else { const k = Math.min(1, dt * CFG.jump.airCtl); player.vx = (player.vx || 0) + (dvx - (player.vx || 0)) * k * (f || s ? 1 : 0.15); player.vy = (player.vy || 0) + (dvy - (player.vy || 0)) * k * (f || s ? 1 : 0.15); }
   const ox = player.x, oy = player.y; player.x += player.vx * dt; player.y += player.vy * dt;
   if (aiming) player.heading += angDiff(player.heading, aimTgt ? Math.atan2(aimTgt.y - player.y, aimTgt.x - player.x) : cam.yaw) * Math.min(1, dt * 14);
-  for (let it = 0; it < 2; it++) { collideBld(player, CFG.player.r); collideObs(player, CFG.player.r, player.z); if (!inside) pushFromCars(player, CFG.player.r + CFG.player.carPad, player.jack ? player.jack.c : null); }            // a little extra room around cars: arms and shoulders never sink into the body
+  for (let it = 0; it < 5; it++) { const a = collideBld(player, CFG.player.r), b = collideObs(player, CFG.player.r, player.z), c = !inside && pushFromCars(player, CFG.player.r + CFG.player.carPad, player.jack ? player.jack.c : null, player.z); if (it && !a && !b && !c) break; }
+  if (!inside) unstick(player, ox, oy, player.jack ? player.jack.c : null);            // a little extra room around cars: arms and shoulders never sink into the body
   for (const n of npcs) { if (!n.g.visible || n.state === 'dead' || n.zoff) continue; const dx = player.x - n.x, dy = player.y - n.y, d = Math.hypot(dx, dy); if (d < 0.75 && d > 0.001) { player.x = n.x + dx / d * 0.75; player.y = n.y + dy / d * 0.75; } }
   if (inside) roomCollide(); else { player.x = clamp(player.x, XMIN, XMAX); player.y = clamp(player.y, YMIN, YMAX); }
   if (player.stance === 2) player.crawlPh = (player.crawlPh || 0) + Math.hypot(player.x - ox, player.y - oy) / CFG.crawl.stride * Math.PI;
-  const ground = inside ? H(player.x, player.y) + 0.14 : floorAt(player.x, player.y, player.z);
+  const ground = inside ? H(player.x, player.y) + 0.14 : pFloor(player.x, player.y, player.z);
   const jp = !!keys.Space && !player.spPrev; player.spPrev = !!keys.Space; player.jumpBuf = jp ? CFG.jump.buffer : (player.jumpBuf || 0) - dt;
   if (player.jumpBuf > 0) {
     if (player.stance) { player.stance = 0; player.jumpBuf = 0; }
