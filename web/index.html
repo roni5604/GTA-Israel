@@ -252,7 +252,8 @@ body.touch #slots span svg{font-size:28px}
 #runLock b{top:auto;bottom:-22px}
 #tRun{top:auto;bottom:226px;right:calc(36px + var(--xr,0px))}
 #tLock{right:calc(262px + var(--xr,0px));bottom:186px}
-body.touch #hint{bottom:78px}
+body.touch #hint{bottom:78px;left:auto;right:calc(332px + var(--xr,0px));transform:none}            /* ends left of the kick button instead of sliding under it */
+@media (max-width:640px){body.touch #hint{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:56px}body.touch #status{width:170px;left:46%}}            /* small phones: no room beside the stick, so the prompt sits under the top bar; the money bar keeps clear of the street sign */
 /* fewer buttons: sprint lock lives on the stick, aim assist is on the fire button, medkits are in the bag, the minimap opens the map */
 #tRun,#tLock,#tMed,body.touch #bMap,body.touch #bFull{display:none!important}
 #tFire{width:104px;height:104px;right:calc(132px + var(--xr,0px));bottom:92px}
