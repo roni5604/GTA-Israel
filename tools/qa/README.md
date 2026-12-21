@@ -15,3 +15,5 @@ They use Playwright with Chromium in software rendering (swiftshader), so the ga
 - ozz_perf.js: animation CPU time per frame, memory per character, download size and load time, ozz against three's mixer
 - meshopt_check.js [url] [towns] [screenshot folder]: packed models against their sources (names, clips, bone positions while playing), both towns with the meshoptimizer geometry work off and on (triangles, draw calls, vertices, memory at three viewpoints), phone tier, and a blocked decoder
 - car_climb.js [url] [screenshot folder]: on foot against cars: never inside a car (also where two cars overlap), mount the bonnet, jump to the roof, climb to the roof from the side, walk off, and climb over a 2.2 m fence; PASS/FAIL lines
+- car_types.js [url] [types]: every vehicle type on an open road: the outline read from its model, dropped in the middle, jump button at the front, back and side, feet against the real surface; PASS/FAIL per type
+- steps_doors.js [url] [screenshot folder]: how many placed models have low parts, walking up the steps of three fronts without sinking, and screenshots of a friend's door
