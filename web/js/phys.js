@@ -53,10 +53,10 @@
       restSpeed: 0.22, restTime: 0.7, // slower than this for this long: at rest
       blend: 0.4,                     // seconds of blending from the ragdoll pose back to animation (people who get up)
       linDamp: 0.08, angDamp: 0.45, friction: 0.75,
-      spin: 0.35                      // tumble (rad/s per m/s of throw speed) given at the start
+      spin: 0.25                      // tumble (rad/s per m/s of throw speed) given at the start
     },
     shot: 16, shotRag: 28,            // impulse (N s) of a bullet on a loose object or debris, and on a ragdoll
-    maxDv: 16,                        // PHYS.impulse never changes a body's speed by more than this (m/s)
+    maxDv: 12,                        // PHYS.impulse never changes a body's speed by more than this (m/s)
     blastNs: 900, blastMaxNs: 4000,   // 'explosion' event: impulse (N s) at the centre per unit of the event's power, and its cap
     blastReach: 1.25                  // ... and its radius as a part of the event's radius
   };
@@ -755,7 +755,7 @@
     var up = 0; for (k = 0; k < T.parts.length; k++) { part = T.parts[k]; P1.copy(part.off).applyQuaternion(RQ[k]).add(RP[k]); var low = G.H(P1.x, -P1.z) + CFG.lift + part.r + 0.02 - P1.y; if (low > up) up = low; }
     up = Math.min(up, 0.6);
     // throw: the game's velocity for the whole body, plus a tumble around the hips
-    var vx = rec.vx, vy = rec.vz, vz = -rec.vy, sp = Math.hypot(vx, vz), wx = 0, wz = 0, C = CFG.rag;
+    var vx = rec.vx * 0.75, vy = Math.min(rec.vz * 0.75, 4), vz = -rec.vy * 0.75, sp = Math.hypot(vx, vz), wx = 0, wz = 0, C = CFG.rag;
     if (sp > 0.5) { var w = Math.min(6, sp * C.spin + 1); wx = vz / sp * w; wz = -vx / sp * w; }      // top goes with the throw
     var com = RP[0];
     inst.busy = true; rec.inst = inst;
@@ -934,10 +934,10 @@
       for (k = 0; k < L.length; k++) { var o = L[k]; if (o.dead || !o.loose) continue; var cls = CFG.classes[o.loose.cls]; if (!cls || !cls.light) continue;
         var dx = o.cx - x, dy = o.cy - y, d = Math.hypot(dx, dy); if (d > r + Math.max(o.hl, o.hw) || (dx * fx + dy * fy) / (d || 1) < 0.2) continue;
         var th = wakeThing(looseThing(o.loose)); if (!th) continue; noteAway(th);
-        var Jm = Math.min(160, 30 + (dmg || 10) * 1.2 + (knock || 0) * 22); kickAt(th, fx * Jm, Jm * 0.3, -fy * Jm, th.pose.p.x, th.pose.p.y + (th.hi.y - th.lo.y) * 0.6, th.pose.p.z); done = 1; break; }
+        var Jm = Math.min(110, 20 + (dmg || 10) * 0.9 + (knock || 0) * 16); kickAt(th, fx * Jm, Jm * 0.3, -fy * Jm, th.pose.p.x, th.pose.p.y + (th.hi.y - th.lo.y) * 0.6, th.pose.p.z); done = 1; break; }
     }
     // things that already lie around, and ragdolls on the ground
-    for (k = 0; k < LIVE.length && !done; k++) { var t2 = LIVE[k], qx = t2.pose.p.x - x, qy = -t2.pose.p.z - y, qd = Math.hypot(qx, qy); if (qd < r + 0.5 && (qx * fx + qy * fy) / (qd || 1) > 0.2 && t2.mass < 70) { var J2 = Math.min(160, 30 + (dmg || 10) * 1.2 + (knock || 0) * 22); BI.ActivateBody(t2.body.GetID()); kickAt(t2, fx * J2, J2 * 0.25, -fy * J2, t2.pose.p.x, t2.pose.p.y + 0.2, t2.pose.p.z); done = 1; } }
+    for (k = 0; k < LIVE.length && !done; k++) { var t2 = LIVE[k], qx = t2.pose.p.x - x, qy = -t2.pose.p.z - y, qd = Math.hypot(qx, qy); if (qd < r + 0.5 && (qx * fx + qy * fy) / (qd || 1) > 0.2 && t2.mass < 70) { var J2 = Math.min(110, 20 + (dmg || 10) * 0.9 + (knock || 0) * 16); BI.ActivateBody(t2.body.GetID()); kickAt(t2, fx * J2, J2 * 0.25, -fy * J2, t2.pose.p.x, t2.pose.p.y + 0.2, t2.pose.p.z); done = 1; } }
   }
   // the game's 'explosion' event. Its power is a factor (1: a hand grenade, 1.4: a car); values above 20 are taken as N s.
   // The blast reaches a bit further for loose things than the game's damage radius, and is centred a little above the ground
