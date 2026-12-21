@@ -1783,11 +1783,19 @@ for (const s of PSLOTS) { const R = seeded(s.seed); let tot = 0; for (const k in
   const t = VT(s.type), cl = t && t.colors && t.colors.length ? t.colors : CARCOL; if (s.col == null) s.col = cl[(R() * cl.length) | 0];
   s.pi = slotPool(s.type).addAt(s.x, s.y, H(s.x, s.y) + 0.15, s.h, 1, null, null, VEHX && VEHX.tintColor ? VEHX.tintColor(s.col) : new THREE.Color(s.col));
   const k = bkey(Math.floor(s.x / 64) + 2048, Math.floor(s.y / 64) + 2048); let L = SLOTG.get(k); if (!L) SLOTG.set(k, L = []); L.push(s); }
+function obbOverlap(a, b) {            // two oriented boxes share ground: a corner, an edge middle or the centre of one lies in the other
+  for (const [p, q] of [[a, b], [b, a]]) for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) if (inOBB(p.cx + p.ux * p.hl * u - p.uy * p.hw * v, p.cy + p.uy * p.hl * u + p.ux * p.hw * v, q, 0)) return true;
+  return false;
+}
 function removeCar(c) { const i = cars.indexOf(c); if (i >= 0) cars.splice(i, 1); scene.remove(c.g); if (c.m.dispose) try { c.m.dispose(); } catch (_) {} }
 let slotT = 0;
 function updateSlots(dt) {
   slotT -= dt; if (slotT > 0) return; slotT = 0.35; const px = player.x, py = player.y, i0 = Math.floor((px - SLOT_IN) / 64), i1 = Math.floor((px + SLOT_IN) / 64), j0 = Math.floor((py - SLOT_IN) / 64), j1 = Math.floor((py + SLOT_IN) / 64);
-  if (!inside) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const L = SLOTG.get(bkey(i + 2048, j + 2048)); if (!L) continue; for (const s of L) { if (s.car || s.taken || Math.hypot(s.x - px, s.y - py) > SLOT_IN) continue; if (cars.some(o => Math.abs(o.x - s.x) < 3 && Math.abs(o.y - s.y) < 3)) continue; const c = makeCar(s.x, s.y, s.h, null, s.type, s.col); c.slot = s; s.car = c; slotShow(s, false); } }
+  if (!inside) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const L = SLOTG.get(bkey(i + 2048, j + 2048)); if (!L) continue; for (const s of L) { if (s.car || s.taken || Math.hypot(s.x - px, s.y - py) > SLOT_IN) continue;
+      // the far model has no collision, so it may only stay while a real car truly stands in this very slot, and then it is hidden. A car merely next to the slot does not hold it back
+      const t = VT(s.type) || { L: 4.4, W: 1.8 }, so = { cx: s.x, cy: s.y, ux: Math.cos(s.h), uy: Math.sin(s.h), hl: t.L / 2, hw: (t.bodyW || t.W) / 2 };
+      if (cars.some(o => Math.abs(o.x - s.x) < 9 && Math.abs(o.y - s.y) < 9 && obbOverlap(so, carObb(o)))) { if (!s.hid) { s.hid = true; slotShow(s, false); } continue; }
+      s.hid = false; const c = makeCar(s.x, s.y, s.h, null, s.type, s.col); c.slot = s; s.car = c; slotShow(s, false); } }
   for (let k = cars.length - 1; k >= 0; k--) { const c = cars[k]; if (c.ai || c === myCar || c === player.car || (player.jack && player.jack.c === c) || c.keep) continue; const d = Math.hypot(c.x - px, c.y - py);
     if (c.slot) { if (d < SLOT_OUT) continue; const s = c.slot; if (c.stolen || Math.hypot(c.x - s.x, c.y - s.y) > 2.5) { c.slot = null; s.car = null; s.taken = true; } else { s.car = null; slotShow(s, true); removeCar(c); } }
     else if (d > 240) removeCar(c); }

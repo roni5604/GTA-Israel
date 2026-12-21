@@ -17,3 +17,4 @@ They use Playwright with Chromium in software rendering (swiftshader), so the ga
 - car_climb.js [url] [screenshot folder]: on foot against cars: never inside a car (also where two cars overlap), mount the bonnet, jump to the roof, climb to the roof from the side, walk off, and climb over a 2.2 m fence; PASS/FAIL lines
 - car_types.js [url] [types]: every vehicle type on an open road: the outline read from its model, dropped in the middle, jump button at the front, back and side, feet against the real surface; PASS/FAIL per type
 - steps_doors.js [url] [screenshot folder]: how many placed models have low parts, walking up the steps of three fronts without sinking, and screenshots of a friend's door
+- parked_ghosts.js [url]: at the home spawn and five other places, every parking slot within 40 m is a real car (or hidden under one), and the player dropped into each nearby parked car is pushed out
