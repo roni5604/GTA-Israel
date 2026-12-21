@@ -21,7 +21,7 @@
   var S = {
     hdr: 'auto', sky: true, clouds: true, stars: 0.6, weatherAuto: true, rainSound: true,
     tonemap: true, exposure: 1.0, nightExposure: 1.05, indoorExposure: 1.2,
-    bloom: true, bloomThreshold: 1.2, bloomThresholdDay: 2.6, bloomStrength: 0.6,
+    bloom: true, bloomThreshold: 0.85, bloomThresholdDay: 2.6, bloomStrength: 0.6, bloomNight: 0.6,
     shafts: true, shaftStrength: 0.5,
     msaa: 'auto', fxaa: 'auto', sharpen: 0.12, vignette: 0.22, contrast: 1.03, saturation: 1.08, brightness: 0.0, dither: true,
     wet: true, glow: 1.0, scale: 1.0
@@ -873,14 +873,14 @@
     else { WX.wind[0] = 0.8 + 0.3 * gust; WX.wind[1] = 0.6 + 0.2 * gust; }
   }
   function buildRain() {
-    var n = ENG.tier === 'low' ? 700 : 1800, seed = new Float32Array(n * 4 * 4), corner = new Float32Array(n * 4 * 2), idx = new Uint16Array(n * 6), rnd = ENG.rng(7781), i, j;
+    var n = ENG.tier === 'low' ? 1000 : 2800, seed = new Float32Array(n * 4 * 4), corner = new Float32Array(n * 4 * 2), idx = new Uint16Array(n * 6), rnd = ENG.rng(7781), i, j;
     for (i = 0; i < n; i++) {
       var a = rnd(), b = rnd(), c = rnd(), d = rnd();
       for (j = 0; j < 4; j++) { seed.set([a, b, c, d], (i * 4 + j) * 4); corner.set([j === 0 || j === 3 ? -0.5 : 0.5, j < 2 ? 0 : 1], (i * 4 + j) * 2); }
       idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
     }
     var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 4 * 3), 3)); geo.setAttribute('seed', new T.BufferAttribute(seed, 4)); geo.setAttribute('corner', new T.BufferAttribute(corner, 2)); geo.setIndex(new T.BufferAttribute(idx, 1));
-    var U = { uVel: { value: new T.Vector3(1, -11, 0.7) }, uTime: { value: 0 }, uBox: { value: new T.Vector3(26, 18, 26) }, uSize: { value: new T.Vector2(0.75, 0.014) }, uColor: { value: new T.Vector4(0.7, 0.75, 0.82, 0.3) } };
+    var U = { uVel: { value: new T.Vector3(1, -11, 0.7) }, uTime: { value: 0 }, uBox: { value: new T.Vector3(26, 18, 26) }, uSize: { value: new T.Vector2(0.9, 0.017) }, uColor: { value: new T.Vector4(0.7, 0.75, 0.82, 0.3) } };
     var mat = new T.ShaderMaterial({ uniforms: U, vertexShader: VS_RAIN, fragmentShader: FS_RAIN, transparent: true, depthWrite: false, fog: false });
     var mesh = new T.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 50; mesh.visible = false; mesh.name = 'post-rain'; G.scene.add(mesh);
     rain = { mesh: mesh, U: U, n: n, snd: null };
@@ -889,9 +889,9 @@
     var on = WX.rain > 0.01 && !G.inside; rain.mesh.visible = on;
     if (on) {
       var U = rain.U; U.uTime.value = clock % 3600; rain.mesh.geometry.setDrawRange(0, Math.max(1, Math.round(rain.n * WX.rain)) * 6);
-      U.uVel.value.set(WX.wind[0] * 2.2, -11.5, WX.wind[1] * 2.2);            // rain_speed; the wind slants it
+      U.uVel.value.set(WX.wind[0] * 3.0, -14, WX.wind[1] * 3.0);            // rain_speed; the wind slants it (a stormy downpour)
       // rain_color: lit by the sky by day; at night only what street light there is
-      var lum = 0.1 + 0.9 * ST.sunUp, a = 0.3 + 0.2 * ST.sunUp; U.uColor.value.set(0.62 * lum + 0.07, 0.68 * lum + 0.075, 0.76 * lum + 0.08, a);
+      var lum = 0.1 + 0.9 * ST.sunUp, a = 0.34 + 0.34 * ST.sunUp;            // by day the streaks must stand out against the bright air U.uColor.value.set(0.62 * lum + 0.07, 0.68 * lum + 0.075, 0.76 * lum + 0.08, a);
     }
     rainSound(dt);
   }
@@ -1042,7 +1042,7 @@
     }
     // 5. composite: exposure, bloom, shafts, wet ground, ACES, sRGB, sharpen, grade, vignette, dither
     var u = m.comp.uniforms; u.tScene.value = t.scene.texture; u.uRcp.value.set(1 / W, 1 / H); u.uExposure.value = E; u.uGrade.value.set(S.contrast, S.brightness, S.saturation, S.vignette);
-    u.tBloom.value = t.bmix.texture; u.uBloom.value = S.bloomStrength; u.tShafts.value = t.s1.texture; u.uShaftFade.value = ST.shaftFade; u.uSharpen.value = S.sharpen;
+    u.tBloom.value = t.bmix.texture; u.uBloom.value = S.bloomStrength * (1 + S.bloomNight * gameNight());            // lamps and windows glow more at night u.tShafts.value = t.s1.texture; u.uShaftFade.value = ST.shaftFade; u.uSharpen.value = S.sharpen;
     if (f.wet) { u.tDepth.value = t.scene.depthTexture; u.uCamPos.value.copy(camera.position); u.uNearFar.value.set(camera.near, camera.far); u.uWet.value = WX.wet; u.uViewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); u.uTime.value = clock % 1000; }
     pass(m.comp, fxaa ? t.ldr : null); n++;
     // 6. anti-aliasing of the finished picture when the scene target is not multisampled
