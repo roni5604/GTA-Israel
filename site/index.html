@@ -1024,7 +1024,7 @@ const FHASH = new Map(), fkey = (x, y) => bkey(Math.floor(x / 2) + 4096, Math.fl
 function fenceRun(lot, ax, ay, dx, dy, len, gaps, style) {            // panels of 3 m from (ax, ay) along (dx, dy); gaps = [[from, to], ...] in metres along the run
   const ang = Math.atan2(dy, dx), hF = FENCE_H[style] || 1.3, cuts = [[0, len]]; let rs = null, re = 0;
   for (const g of gaps) for (let k = cuts.length - 1; k >= 0; k--) { const c = cuts[k]; if (g[1] <= c[0] || g[0] >= c[1]) continue; cuts.splice(k, 1); if (g[0] - c[0] > 0.3) cuts.push([c[0], g[0]]); if (c[1] - g[1] > 0.3) cuts.push([g[1], c[1]]); }
-  const flush = () => { if (rs != null && re - rs > 0.4) { const m = (rs + re) / 2; addObs(ax + dx * m, ay + dy * m, ang, (re - rs) / 2, 0.16, hF); } rs = null; };
+  const flush = () => { if (rs != null && re - rs > 0.4) { const m = (rs + re) / 2; addObs(ax + dx * m, ay + dy * m, ang, (re - rs) / 2, style.indexOf('hedge') >= 0 ? 0.32 : 0.16, hF); } rs = null; };            // a hedge is as thick as it looks
   for (const c of cuts.sort((a, b) => a[0] - b[0])) { flush();
     for (let t = c[0]; t < c[1] - 0.05; t += 3) { const l = Math.min(3, c[1] - t), mx = ax + dx * (t + l / 2), my = ay + dy * (t + l / 2);
       let near = false; const fi = Math.floor(mx / 2), fj = Math.floor(my / 2); for (let i = fi - 1; i <= fi + 1 && !near; i++) for (let j = fj - 1; j <= fj + 1 && !near; j++) { const L = FHASH.get(bkey(i + 4096, j + 4096)); if (L) for (const q of L) if (q[2] !== lot.i && Math.hypot(q[0] - mx, q[1] - my) < 1.7) { near = true; break; } }
@@ -2851,7 +2851,7 @@ function updatePlayer(dt) {
   if (onG || player.horse) { player.vx = dvx; player.vy = dvy; } else { const k = Math.min(1, dt * CFG.jump.airCtl); player.vx = (player.vx || 0) + (dvx - (player.vx || 0)) * k * (f || s ? 1 : 0.15); player.vy = (player.vy || 0) + (dvy - (player.vy || 0)) * k * (f || s ? 1 : 0.15); }
   const ox = player.x, oy = player.y; player.x += player.vx * dt; player.y += player.vy * dt;
   if (aiming) player.heading += angDiff(player.heading, aimTgt ? Math.atan2(aimTgt.y - player.y, aimTgt.x - player.x) : cam.yaw) * Math.min(1, dt * 14);
-  for (let it = 0; it < 2; it++) { collideBld(player, CFG.player.r); collideObs(player, CFG.player.r, player.z); if (!inside) pushFromCars(player, CFG.player.r + CFG.player.carPad, null); }            // a little extra room around cars: arms and shoulders never sink into the body
+  for (let it = 0; it < 2; it++) { collideBld(player, CFG.player.r); collideObs(player, CFG.player.r, player.z); if (!inside) pushFromCars(player, CFG.player.r + CFG.player.carPad, player.jack ? player.jack.c : null); }            // a little extra room around cars: arms and shoulders never sink into the body
   for (const n of npcs) { if (!n.g.visible || n.state === 'dead' || n.zoff) continue; const dx = player.x - n.x, dy = player.y - n.y, d = Math.hypot(dx, dy); if (d < 0.75 && d > 0.001) { player.x = n.x + dx / d * 0.75; player.y = n.y + dy / d * 0.75; } }
   if (inside) roomCollide(); else { player.x = clamp(player.x, XMIN, XMAX); player.y = clamp(player.y, YMIN, YMAX); }
   if (player.stance === 2) player.crawlPh = (player.crawlPh || 0) + Math.hypot(player.x - ox, player.y - oy) / CFG.crawl.stride * Math.PI;
