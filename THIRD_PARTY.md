@@ -1,9 +1,17 @@
 # Third-party code and data
 - OpenStreetMap data (c) OpenStreetMap contributors, ODbL. Shown in the credits line of the start screen.
-- Elevation: Mapzen / AWS terrain tiles (SRTM derived).
+- Elevation of the Unreal slice (data/world.json): Mapzen / AWS terrain tiles (SRTM derived).
+- Terrain, land colours and trees of both browser towns (web/worlds/, built by tools/build_town.py, method in docs/terrain.md):
+  - Copernicus DEM GLO-30: (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
+  - ALOS World 3D - 30m (AW3D30): (c) JAXA.
+  - GEDTM30 global bare-ground terrain model, OpenGeoHub: CC BY 4.0. Resampled and blended with the two above.
+  - High Resolution Canopy Height Maps, Meta and World Resources Institute: CC BY 4.0. Used to place trees.
+  - Sentinel-2: contains modified Copernicus Sentinel data 2026.
+  - Global ML Building Footprints, Microsoft: ODbL. A few houses that OpenStreetMap does not have yet.
 - three.js r128 (MIT), with GLTFLoader and SkeletonUtils from its examples. Loaded from CDN.
 - Quaternius "Universal Animation Library" (CC0): web/models/q/ual1.glb. https://quaternius.com
 - Quaternius "Universal Base Characters" (CC0): web/models/q/male.gltf, female.gltf and their .bin/.jpg files (textures downscaled to 1024 px JPEG, normal/roughness maps removed).
+- MakeHuman (CC0 data): base mesh, body and face targets, rig and weight tables, system assets and the CC0 community asset packs (https://files.makehumancommunity.org/asset_packs/, https://static.makehumancommunity.org/). Source of every person in web/models/people/, built offline by tools/people/. Only assets whose own file says CC0 are used (authors: MakeHuman team, toigo, cortu / Cortu Johnstone, namuhekam, spamrakuen); packs marked AGPL or CC-BY were left out, and no MakeHuman or MPFB program code is used. Shoes with maker's marks were repainted. Hair curls, beards, brows, caps, kippah, scarf, police vest, chain, watch and earrings are made by this project's own code.
 - Kenney "Mini Characters" (CC0): web/models/character-*.glb and Textures/colormap.png. https://kenney.nl/assets/mini-characters
 The model files were fetched from public GitHub mirrors of these CC0 packs (series-ai/jam-ready-assets, ryanfitzpatrickio/threejs-playground).
 - Maccabi Healthcare Services logo (web/img/maccabi.png), from Hebrew Wikipedia (file Maccabi.svg). It is a registered trademark of its owner, used here only to mark the real clinic's location. Remove it if the owner objects.
@@ -11,7 +19,7 @@ The model files were fetched from public GitHub mirrors of these CC0 packs (seri
 - Quaternius "Lowpoly Animated Farm Animal Pack" (CC0): web/models/animals/pig.glb (tinted dark for the wild boars), from the threejsfundamentals mirror.
 - Vehicles (web/js/vehicles.js): all ten vehicles (cars, minibus, truck, motorcycle, scooter) are built in code for this game. No external models, textures or code. Designs, plate numbers and the truck lettering are made up; no real car brands or models. Asset options that were checked are in docs/research_vehicles.md.
 - Getting in and out of vehicles, the driving model and sounds are written for this game. The idea of separate open-door / sit / close-door states comes from Sketchbook by swift502 (MIT); no code was copied.
-- Kochav Yair - Tzur Yigal world (web/worlds/ky.json): built by tools/build_town.py from OpenStreetMap data (c) OpenStreetMap contributors, ODbL, and Mapzen / AWS terrain tiles. Yards, fences, gates, driveways, parked cars, trees and street furniture are NOT in the map data: they are laid out by rule.
+- Kochav Yair - Tzur Yigal world (web/worlds/ky.json): built by tools/build_town.py from OpenStreetMap data (c) OpenStreetMap contributors, ODbL, and the open data listed at the top. Yards, fences, gates, driveways, parked cars, trees and street furniture are NOT in the map data: they are laid out by rule.
 - Art kits written for this game, no external models, textures or code: web/js/kit_house.js (fences, gates, doors, balconies, solar heaters, yard items), web/js/kit_street.js (trees, lamps, signs, playgrounds, street furniture), web/js/landmarks.js (fuel station, restaurant, cafe, shop fronts, signs, entrance gate, pool and public places), web/js/town_places.js and web/js/town_dress.js (placement), and 28 more vehicles in web/js/vehicles.js.
 - Business signs: real business NAMES written as plain text in each brand's familiar colours, with lettering drawn by the game on a canvas. No logo artwork, mascots or downloaded images are used. The names mark where the real branches are (positions from OpenStreetMap). They are trademarks of their owners; remove a sign if its owner objects.
 - Photos: none are shipped. Two photos supplied by the game's owner and freely licensed photos on Wikimedia Commons were looked at as reference for the style of houses, fences and streets (see docs/research_kochav_yair.md).

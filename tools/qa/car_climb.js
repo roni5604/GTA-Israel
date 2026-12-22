@@ -12,6 +12,8 @@ const { chromium } = require('playwright');
   const line = (name, ok, info) => { out.push((ok ? 'PASS ' : 'FAIL ') + name + ' ' + JSON.stringify(info)); };
   await ev(() => { const g = __game; window.__in = () => { const P = g.player; let worst = 9; for (const c of g.cars) { if (!c.g.visible) continue; const o = g.carObb(c), dx = P.x - o.cx, dy = P.y - o.cy, lx = Math.abs(dx * o.ux + dy * o.uy) - o.hl, ly = Math.abs(-dx * o.uy + dy * o.ux) - o.hw; worst = Math.min(worst, Math.max(lx, ly)); } return +worst.toFixed(2); };            // distance from the player's centre to the nearest car body (negative = inside)
     window.__face = (x, y, h) => { const P = g.player; P.x = x; P.y = y; P.z = g.H(x, y) + 0.14; P.vz = 0; P.vx = P.vy = 0; P.heading = h; P.pk = null; g.cam.yaw = h; g.cam.free = 9999; }; });
+  // until the climb or jump is over: the page may run in slow motion (software rendering), so wall-clock waits measure the middle of a climb
+  const settled = () => ev(async () => { const P = __game.player, T = performance.now(); let z = P.z, same = 0, n = 0; while (performance.now() - T < 40000) { await new Promise(r => requestAnimationFrame(r)); n++; same = !P.pk && Math.abs(P.z - z) < 0.004 ? same + 1 : 0; z = P.z; if (n > 6 && same > 5) return; } });
   // 1. walk into the car from 8 sides
   let worst = 9;
   for (let k = 0; k < 8; k++) { await ev(k => { const g = __game, c = g.myCar, a = k * Math.PI / 4; __face(c.x + Math.cos(a) * 4.5, c.y + Math.sin(a) * 4.5, a + Math.PI); }, k); await p.keyboard.down('KeyW'); await wait(2600); const d = await ev(() => __in()); await p.keyboard.up('KeyW'); worst = Math.min(worst, d); }
@@ -23,9 +25,9 @@ const { chromium } = require('playwright');
   await ev(() => { const g = __game, c2 = window.__c2; c2.x += 400; c2.y += 400; g.placeCar(c2); c2.g.visible = false; });
   // 3. mount the bonnet from the front, then jump to the roof
   await ev(() => { const g = __game, c = g.myCar, o = g.carObb(c); __face(c.x + o.ux * (o.hl + 0.9), c.y + o.uy * (o.hl + 0.9), c.heading + Math.PI); }); await wait(600);
-  await p.keyboard.press('Space'); await wait(1500); const m = await ev(() => { const g = __game, P = g.player; return { up: +(P.z - g.myCar.g.position.y).toFixed(2), d: __in() }; }); await shot('bonnet');
+  await p.keyboard.press('Space', { delay: 120 }); await settled(); const m = await ev(() => { const g = __game, P = g.player; return { up: +(P.z - g.myCar.g.position.y).toFixed(2), d: __in() }; }); await shot('bonnet');
   line('mount the bonnet', m.up > 0.6 && m.up < 1.2 && m.d < 0, m);
-  await p.keyboard.down('KeyW'); await wait(250); await p.keyboard.press('Space'); await wait(900); await p.keyboard.up('KeyW'); await wait(900);
+  await p.keyboard.down('KeyW'); await wait(250); await p.keyboard.press('Space', { delay: 120 }); await wait(300); await p.keyboard.up('KeyW'); await settled();
   const r = await ev(() => { const g = __game, P = g.player; return { up: +(P.z - g.myCar.g.position.y).toFixed(2), d: __in(), H: g.VT(g.myCar.type).H }; }); await shot('roof');
   line('jump from the bonnet to the roof', r.up > r.H - 0.15 && r.d < 0, r);
   // 4. walk off the car: back on the ground and outside it
@@ -33,12 +35,12 @@ const { chromium } = require('playwright');
   const off = await ev(() => { const g = __game, P = g.player; return { up: +(P.z - g.H(P.x, P.y)).toFixed(2), d: __in() }; }); line('walk off the roof to the ground', off.up < 0.3 && off.d > 0.3, off);
   // 5. climb to the roof from the side
   await ev(() => { const g = __game, c = g.myCar, o = g.carObb(c); __face(c.x - o.uy * (o.hw + 0.9), c.y + o.ux * (o.hw + 0.9), c.heading - Math.PI / 2); }); await wait(600);
-  await p.keyboard.press('Space'); await wait(2200); const s = await ev(() => { const g = __game, P = g.player; return { up: +(P.z - g.myCar.g.position.y).toFixed(2), d: __in(), H: g.VT(g.myCar.type).H }; }); await shot('side');
+  await p.keyboard.press('Space', { delay: 120 }); await settled(); const s = await ev(() => { const g = __game, P = g.player; return { up: +(P.z - g.myCar.g.position.y).toFixed(2), d: __in(), H: g.VT(g.myCar.type).H }; }); await shot('side');
   line('climb to the roof from the side', s.up > s.H - 0.15 && s.d < 0, s);
   // 6. the tallest fence (mesh, 2.2 m): climb over
-  const f = await ev(() => { const g = __game, P = g.player; let best = null; for (const L of g.OBST.values()) for (const o of L) { if (o.dead || o.h < 2.1 || o.h > 2.3 || o.hl < 0.8 || o.hw > 0.3) continue; for (const sg of [1, -1]) { const nx = -o.uy * sg, ny = o.ux * sg, sx = o.cx + nx * (o.hw + 1), sy = o.cy + ny * (o.hw + 1), ex = o.cx - nx * (o.hw + 0.9), ey = o.cy - ny * (o.hw + 0.9), d = Math.hypot(o.cx - P.x, o.cy - P.y); if (g.spotFree(sx, sy, 0.5) && g.spotFree(ex, ey, 0.5) && (!best || d < best.d)) best = { o, d, sx, sy, nx, ny, h: Math.atan2(-ny, -nx) }; } } if (!best) return null; __face(best.sx, best.sy, best.h); window.__F = best; return { h: best.o.h }; });
+  const f = await ev(() => { const g = __game, P = g.player; let best = null; for (const L of g.OBST.values()) for (const o of L) { if (o.dead || o.h < 2.1 || o.h > 2.3 || o.hl < 0.8 || o.hw > 0.3) continue; for (const sg of [1, -1]) { const nx = -o.uy * sg, ny = o.ux * sg, sx = o.cx + nx * (o.hw + 1), sy = o.cy + ny * (o.hw + 1), ex = o.cx - nx * (o.hw + 0.9), ey = o.cy - ny * (o.hw + 0.9), d = Math.hypot(o.cx - P.x, o.cy - P.y); if (Math.abs(g.F0(sx, sy) - o.base) < 0.06 && Math.abs(g.F0(ex, ey) - o.base) < 0.3 && g.spotFree(sx, sy, 0.5) && g.spotFree(ex, ey, 0.5) && (!best || d < best.d)) best = { o, d, sx, sy, nx, ny, h: Math.atan2(-ny, -nx) }; } } if (!best) return null; __face(best.sx, best.sy, best.h); window.__F = best; return { h: best.o.h }; });
   if (!f) line('2.2 m fence', true, { none: 'no such fence in this town' });
-  else { await wait(600); await p.keyboard.press('Space'); await wait(700); await shot('fence'); await wait(2800); const e = await ev(() => { const g = __game, P = g.player, B = window.__F, o = B.o, side = (P.x - o.cx) * B.nx + (P.y - o.cy) * B.ny; return { crossed: side < 0, up: +(P.z - g.H(P.x, P.y)).toFixed(2) }; }); line('climb over a 2.2 m fence', e.crossed && e.up < 0.3, e); }
+  else { await wait(600); await p.keyboard.press('Space', { delay: 120 }); await wait(200); await shot('fence'); await settled(); const e = await ev(() => { const g = __game, P = g.player, B = window.__F, o = B.o, side = (P.x - o.cx) * B.nx + (P.y - o.cy) * B.ny; return { crossed: side < 0, up: +(P.z - g.H(P.x, P.y)).toFixed(2) }; }); line('climb over a 2.2 m fence', e.crossed && e.up < 0.3, e); }
   console.log(out.join('\n')); console.log('page errors', errs.length, errs.slice(0, 3));
   await b.close();
 })();

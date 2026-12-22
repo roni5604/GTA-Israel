@@ -145,14 +145,14 @@
   // ---- terrain (Terrain3D techniques) ----
   // Layers: control map red = lawn, green = soil (bare ground, farm, garden beds), blue = pavers (driveways, paths, parking),
   // alpha = gravel (forest floor, scrub); rock comes from the slope (auto-shader) and takes over soil and gravel.
-  var LAYER = { grass: { s: 2.6, c: 0.75, det: true }, soil: { s: 4.2, c: 0.7, det: true, far: 3.2 }, pavers: { s: 1.7, c: 0.5, lo: 0.5 }, gravel: { s: 1.8, c: 0.7 }, rock: { s: 7.0, c: 0.8 } };
+  var LAYER = { grass: { s: 2.6, c: 0.75, det: true }, soil: { s: 4.2, c: 0.7, det: true, far: 3.2 }, pavers: { s: 1.7, c: 0.5, lo: 0.5 }, gravel: { s: 1.8, c: 0.7 }, rock: { s: 7.0, c: 0.8, farS: 1.0 } };
   function terrainPars() {
     var s = ['uniform sampler2D sMacro;', 'uniform vec4 sGround;'];            // sGround: auto-shader slope, height blend sharpness, normal strength, macro strength
     if (!LOW) s.push(F_DETILE);
     return s.join('\n');
   }
   function layerCode(name, wexpr, far) {
-    var L = LAYER[name], hasN = !!TEX[name + 'N'] && !far, scale = (far ? L.s * (L.far || 3) : L.s).toFixed(2), s = [];
+    var L = LAYER[name], hasN = !!TEX[name + 'N'] && !far, scale = (far ? L.s * (L.farS || L.far || 3) : L.s).toFixed(2), s = [];
     s.push('  if (' + wexpr + ' > 0.003) { vec2 luv = wp / ' + scale + '; vec3 a; vec4 n = vec4(0.5, 0.5, 1.0, 0.5);');
     if (hasN && L.det && !LOW) s.push('    sDetile(sA_' + name + ', sN_' + name + ', luv, a, n);');
     else { s.push('    a = texture2D(sA_' + name + ', luv).rgb;'); if (hasN) s.push('    n = texture2D(sN_' + name + ', luv);'); }

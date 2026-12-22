@@ -140,13 +140,14 @@
   // ---------- static world that follows the player ----------
   var ST = { statics: 0, steps: 0, fell: 0, ms: 0, avg: 0, max: 0, streamMs: 0 };
   var TER = { body: null, hs: null, x0: 0, yt: 0, cx: 1e9, cy: 1e9, n: 0, cell: 0, u: 0 };
+  function floorH(x, y) { return G.F0 && window.STREETS && window.STREETS.built ? G.F0(x, y) : G.H(x, y) + CFG.lift; }            // streets lie lower than pavements (js/streets.js)
   function buildTerrain(px, py) {
-    var n = CFG.terrain.n, c = CFG.terrain.cell, half = (n - 1) * c / 2, H = G.H, lift = CFG.lift;
+    var n = CFG.terrain.n, c = CFG.terrain.cell, half = (n - 1) * c / 2, F = floorH;
     var X0 = Math.round((px - half) / c) * c, Yt = Math.round((py + half) / c) * c;      // samples sit on a fixed grid, so rebuilt fields agree where they overlap
     if (!TER.hs) { TER.hs = new J.HeightFieldShapeSettings(); TER.hs.mSampleCount = n; TER.hs.mBlockSize = 2; TER.hs.mBitsPerSample = 8; TER.hs.mHeightSamples.resize(n * n); TER.u = reg({ what: 'terrain', ref: null }); }
     var hs = TER.hs; hs.mOffset.Set(X0, 0, -Yt); hs.mScale.Set(c, 1, c);
     var a = new Float32Array(J.HEAPF32.buffer, J.getPointer(hs.mHeightSamples.data()), n * n), k = 0;
-    for (var iz = 0; iz < n; iz++) { var y = Yt - iz * c; for (var ix = 0; ix < n; ix++) a[k++] = H(X0 + ix * c, y) + lift; }
+    for (var iz = 0; iz < n; iz++) { var y = Yt - iz * c; for (var ix = 0; ix < n; ix++) a[k++] = F(X0 + ix * c, y); }
     var res = hs.Create(); if (!res.IsValid()) { res.Clear(); hs.ClearCachedResult(); return false; }
     var shape = res.Get(), old = TER.body;
     csS.mFriction = 0.8; TER.body = addStatic(shape, 0, 0, 0, 0, TER.u); csS.mFriction = 0.7;
@@ -293,7 +294,7 @@
     }
   }
   function charPose(w) {      // -> r1, q1
-    var P = G.player, feet = w === P ? P.z : G.H(w.x, w.y) + 0.14 + (w.zoff || 0);
+    var P = G.player, feet = w === P ? P.z : floorH(w.x, w.y) + (w.zoff || 0);
     r1.Set(w.x, feet + 0.9, -w.y); q1.Set(0, 0, 0, 1);
   }
   // move the kinematic bodies to where the game has its cars and people now
@@ -462,7 +463,7 @@
   // a live thing stops being simulated and stays where it is
   function freezeThing(th) {
     if (th.state !== 1) return;
-    var p = th.pose.p, q = th.pose.q, f = footprint(th, p, q), g = G.H(f.cx, f.cy) + CFG.lift;
+    var p = th.pose.p, q = th.pose.q, f = footprint(th, p, q), g = floorH(f.cx, f.cy);
     if (f.bottom > g + 0.25 || f.bottom < g - 0.3) { p.y += g - f.bottom; f = footprint(th, p, q); poseThing(th, p, q); }      // frozen in the air (or under the ground): put it down
     dropBody(th); th.state = 2; th.t = 0;
     if (th.kind === 'loose') {
@@ -752,7 +753,7 @@
       q.normalize();
     }
     // lift the whole figure if a part starts under the ground
-    var up = 0; for (k = 0; k < T.parts.length; k++) { part = T.parts[k]; P1.copy(part.off).applyQuaternion(RQ[k]).add(RP[k]); var low = G.H(P1.x, -P1.z) + CFG.lift + part.r + 0.02 - P1.y; if (low > up) up = low; }
+    var up = 0; for (k = 0; k < T.parts.length; k++) { part = T.parts[k]; P1.copy(part.off).applyQuaternion(RQ[k]).add(RP[k]); var low = floorH(P1.x, -P1.z) + part.r + 0.02 - P1.y; if (low > up) up = low; }
     up = Math.min(up, 0.6);
     // throw: the game's velocity for the whole body, plus a tumble around the hips
     var vx = rec.vx * 0.75, vy = Math.min(rec.vz * 0.75, 4), vz = -rec.vy * 0.75, sp = Math.hypot(vx, vz), wx = 0, wz = 0, C = CFG.rag;
@@ -785,7 +786,7 @@
     n.x = G.clamp ? G.clamp(P2.x, G.XMIN, G.XMAX) : P2.x; n.y = G.clamp ? G.clamp(-P2.z, G.YMIN, G.YMAX) : -P2.z;
     var gh = G.H(n.x, n.y);
     if (P2.y < gh - 1.2) { ST.fell++; return false; }
-    g.position.set(n.x, gh + 0.14, -n.y);
+    g.position.set(n.x, floorH(n.x, n.y) + (window.STREETS && window.STREETS.built ? 0 : 0.06), -n.y);
     for (k = 0; k < T.reset.length; k++) { var rb = bones[T.reset[k]]; rb.quaternion.copy(T.bindQ[T.reset[k]]); rb.position.copy(T.bindP[T.reset[k]]); }
     var par = rec.pelvis.parent; par.updateWorldMatrix(true, false);
     rec.pelvis.position.copy(P2); par.worldToLocal(rec.pelvis.position);
