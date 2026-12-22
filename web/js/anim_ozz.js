@@ -124,7 +124,7 @@
     for (var i = 0; i < kids.length; i++) { var c = kids[i]; if (c.name === name) return c; var r = findBone(c, name); if (r) return r; }
     return null;
   }
-  function OzzMixer(root) {
+  function OzzMixer(root, rt) {
     if (!api.ready) throw new Error('ozz runtime is not ready');
     var inst = RT._ozz_create(); if (!inst) throw new Error('ozz instance: out of memory');
     this._root = root; this.time = 0; this.timeScale = 1;
@@ -135,6 +135,8 @@
     this._slots = [null, null, null, null];      // which action owns which sampling context of the instance
     this._bones = []; this._offs = [];
     for (var i = 0; i < JOINTS.length; i++) { var b = findBone(root, JOINTS[i].name); if (b) { this._bones.push(b); this._offs.push(JOINTS[i].off); } }
+    // a body with its own bone lengths (js/people.js): the clips only turn its bones, and move one of them (the pelvis), scaled to the leg length
+    this._rt = rt ? rt.scale : 0; this._mv = rt ? this._bones.findIndex(function (b) { return b.name === rt.bone; }) : -1;
     this._id = NEXT_ID++; this._acc = ((this._id * 0.618034) % 1) * 0.08; this._posed = false; this.every = 0;
     if (REG) REG.register(this, inst, this);
   }
@@ -176,7 +178,7 @@
       sum -= lay[k]._w; this._release(lay[k]); for (i = k; i < n - 1; i++) lay[i] = lay[i + 1]; n--;
     }
     if (n === 0) return this;
-    var F = RT.HEAPF32, B = this._bones, O = this._offs, out = this._out, nb = B.length, b, p, q, s, sync = api.syncEuler;
+    var F = RT.HEAPF32, B = this._bones, O = this._offs, out = this._out, nb = B.length, b, p, q, s, sync = api.syncEuler, rt = this._rt, mv = this._mv;
     // 2. far characters are not sampled every frame. The bones are put back to the last sampled pose where the game
     //    rotated them by hand after the previous update (kicks, crawling, riding poses are applied on top every frame).
     var every = this.every = this._interval();
@@ -187,7 +189,8 @@
         for (i = 0; i < nb; i++) {
           b = B[i]; o = out + O[i]; q = b.quaternion; p = b.position;
           if (q._x !== F[o + 3] || q._y !== F[o + 4] || q._z !== F[o + 5] || q._w !== F[o + 6]) { if (sync) q.set(F[o + 3], F[o + 4], F[o + 5], F[o + 6]); else { q._x = F[o + 3]; q._y = F[o + 4]; q._z = F[o + 5]; q._w = F[o + 6]; } }
-          if (p.x !== F[o] || p.y !== F[o + 1] || p.z !== F[o + 2]) { p.x = F[o]; p.y = F[o + 1]; p.z = F[o + 2]; }
+          if (rt) { if (i === mv) { p.x = F[o] * rt; p.y = F[o + 1] * rt; p.z = F[o + 2] * rt; } }
+          else if (p.x !== F[o] || p.y !== F[o + 1] || p.z !== F[o + 2]) { p.x = F[o]; p.y = F[o + 1]; p.z = F[o + 2]; }
         }
         return this;
       }
@@ -208,9 +211,9 @@
     // 4. write the local transform of every animated bone, as THREE.PropertyMixer does (see syncEuler above)
     for (i = 0; i < nb; i++) {
       b = B[i]; o = out + O[i];
-      p = b.position; p.x = F[o]; p.y = F[o + 1]; p.z = F[o + 2];
+      p = b.position; if (!rt) { p.x = F[o]; p.y = F[o + 1]; p.z = F[o + 2]; } else if (i === mv) { p.x = F[o] * rt; p.y = F[o + 1] * rt; p.z = F[o + 2] * rt; }
       q = b.quaternion; if (sync) q.set(F[o + 3], F[o + 4], F[o + 5], F[o + 6]); else { q._x = F[o + 3]; q._y = F[o + 4]; q._z = F[o + 5]; q._w = F[o + 6]; }
-      s = b.scale; s.x = F[o + 7]; s.y = F[o + 8]; s.z = F[o + 9];
+      if (!rt) { s = b.scale; s.x = F[o + 7]; s.y = F[o + 8]; s.z = F[o + 9]; }
     }
     return this;
   };
@@ -256,7 +259,7 @@
     ENG.h.mixer = function (inner, model) {
       if (!api.ready || !model || model.kind !== 'q' || !model.clips) return;
       for (var k in model.clips) { if (!(model.clips[k] && model.clips[k].ozz >= 0)) return; break; }
-      try { return new OzzMixer(inner); } catch (e) { api.stats.errors++; console.warn('[anim] no ozz mixer:', e && e.message || e); }
+      try { return new OzzMixer(inner, model.rt); } catch (e) { api.stats.errors++; console.warn('[anim] no ozz mixer:', e && e.message || e); }
     };
   }
   var lite = false; try { lite = localStorage.getItem('am_chars') === 'lite'; } catch (_) {}
