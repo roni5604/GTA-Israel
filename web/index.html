@@ -489,7 +489,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
   <button id="rulesBtn" class="ghost">חוקי המשחק המלאים</button>
   <p>בטלפון משחקים לרוחב: אגודל שמאל מזיז את הדמות (עד הסוף לריצה), הכפתור הגדול מימין יורה או נותן אגרוף, וגרירה על המסך מכוונת.</p>
   <button id="go" disabled>טוען את הישוב…</button>
-  <div id="credit">נתוני מפה © תורמי OpenStreetMap (ODbL). גבהים: Mapzen / SRTM. דמויות ואנימציות: Quaternius ו-Kenney (CC0). גובה הבתים וצורת הגגות מנוחשים, העצים מפוזרים אקראית.</div>
+  <div id="credit">נתוני מפה © תורמי OpenStreetMap (ODbL). גבהים: Copernicus DEM © DLR ו-Airbus Defence and Space, מסופק במסגרת COPERNICUS על ידי האיחוד האירופי ו-ESA; ALOS World 3D © JAXA; GEDTM30 (CC BY 4.0). צבעי הקרקע: נתוני Copernicus Sentinel מעובדים 2026. עצים: מפת גובה חופת עצים, Meta ו-WRI (CC BY 4.0). מבנים משלימים: Microsoft (ODbL). דמויות ואנימציות: Quaternius ו-Kenney (CC0). גובה הבתים מנוחש, צבע הגגות ומיקום העצים מוערכים מתצלומי לוויין.</div>
 </div></div>
 <script>
 // runs before anything heavy loads, so a phone shows the landscape layout from the very first frame
@@ -518,6 +518,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
 <script src="js/kit_house.js"></script>
 <script src="js/houses.js"></script>
 <script src="js/foliage.js"></script>
+<script src="js/horizon.js"></script>
 <script src="js/kit_street.js"></script>
 <script src="js/landmarks.js"></script>
 <script src="js/town_places.js"></script>
@@ -572,12 +573,12 @@ const ICONS = {
   badge: '<path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5zm0 4.2 1.4 2.9 3.2.5-2.3 2.2.5 3.2L12 13.5 9.2 15l.5-3.2-2.3-2.2 3.2-.5z"/>',
   rot: '<path d="M7 2h10a2 2 0 0 1 2 2v9h-2V5H7v14h4v2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 13 4 3-4 3v-2h-2v-2h2z"/>'
 };
-// ---------- towns: each town is a world file built from OpenStreetMap by tools/build_town.py (or build_world.py for the first one) ----------
+// ---------- towns: each town is a world file built from OpenStreetMap by tools/build_town.py ----------
 const TOWNS = {
   ky: { id: 'ky', name: 'כוכב יאיר–צור יגאל', short: 'כוכב יאיר', world: 'worlds/ky.json', home: [-17, -14], homeName: 'הבית של רוני',
     intro: 'עולם פתוח של כוכב יאיר–צור יגאל, בנוי מנתוני מפה אמיתיים: מהמרכז המסחרי ותחנת הדלק בכניסה ועד היער שמדרום. מתחילים בבית של רוני ברחוב צרעה. כל התושבים בדויים.' },
-  am: { id: 'am', name: 'אלפי מנשה', short: 'אלפי מנשה', world: 'world.json',
-    intro: 'עולם פתוח של אלפי מנשה, בנוי מנתוני מפה אמיתיים. אתה שלו רודן, בן 20, ומתחיל ליד ארבל 27. כל התושבים בדויים.' }
+  am: { id: 'am', name: 'אלפי מנשה', short: 'אלפי מנשה', world: 'worlds/am.json',
+    intro: 'עולם פתוח של כל אלפי מנשה, על הגבעות האמיתיות: מהכניסה ואזור התעשייה ועד גבעת טל. אתה שלו רודן, בן 20, ומתחיל ליד ארבל 27. כל התושבים בדויים.' }
 };
 let townId = new URLSearchParams(location.search).get('town'); try { townId = townId || localStorage.getItem('am_town'); } catch (_) {}
 if (!TOWNS[townId]) townId = 'ky';
@@ -809,8 +810,7 @@ let finishWalls = () => {};            // builds the wall mesh: called once the 
     for (let k = 0; k < P.length; k++) { const a = P[k], d = P[(k + 1) % P.length]; for (const t of [0, 0.5]) { const h = H(a[0] + (d[0] - a[0]) * t, a[1] + (d[1] - a[1]) * t); hi = Math.max(hi, h); lo = Math.min(lo, h); } }
     b.ground = Math.round((hi + 0.1) * 100) / 100; b.ground_min = Math.round(lo * 100) / 100;
   }
-  for (const b of W.buildings) { if (!KY && b.kind === 'house' && b.roof === 'flat' && Math.abs(+b.id) % 10 < 6) b.roof = 'tile'; if (b.kind === 'greenhouse') b.height = 3.2; let x = 0, y = 0; for (const q of b.poly) { x += q[0] / b.poly.length; y += q[1] / b.poly.length; } let per = 0; for (let k = 0; k < b.poly.length; k++) { const a = b.poly[k], d = b.poly[(k + 1) % b.poly.length]; per += Math.hypot(d[0] - a[0], d[1] - a[1]); } if (2 * b.area / per < 2.4 && b.kind !== 'public') { b.floors = 1; b.height = 3.1; b.roof = 'flat'; b.kind = 'shed'; }
-    if (!KY && y < -400 && x > 200 && b.area > 180) { b.floors = 4 + (Math.abs(+b.id) % 5); b.height = b.floors * 3 + 0.4; b.roof = 'flat'; b.kind = 'public'; } }
+  for (const b of W.buildings) { if (b.kind === 'greenhouse') b.height = 3.2; let x = 0, y = 0; for (const q of b.poly) { x += q[0] / b.poly.length; y += q[1] / b.poly.length; } let per = 0; for (let k = 0; k < b.poly.length; k++) { const a = b.poly[k], d = b.poly[(k + 1) % b.poly.length]; per += Math.hypot(d[0] - a[0], d[1] - a[1]); } if (2 * b.area / per < 2.4 && b.kind !== 'public') { b.floors = 1; b.height = 3.1; b.roof = 'flat'; b.kind = 'shed'; } }
   W.buildings.forEach((b, bi) => {
     const P = b.poly, n = P.length, c = b.wallc ? b.wallc : b.kind === 'greenhouse' ? [0.92, 0.95, 0.92] : b.kind === 'industrial' ? [0.82, 0.82, 0.8] : walls[(Math.abs(+b.id) || bi) % walls.length], z0 = b.ground, z1 = b.ground + b.height, zb = b.ground_min - 0.6;
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, cx = 0, cy = 0, u = 0;
@@ -1058,6 +1058,9 @@ function kitPool(key, make, fallback, range, opts) {            // a pool for on
 const fencePool = (style, v) => kitPool('f' + style + v, KH && KH.fence && (() => KH.fence(style, 3, v)), () => boxGeo(3, FENCE_H[style] || 1.3, style.indexOf('hedge') >= 0 ? 0.6 : 0.2, FENCE_COL[style] || 0xdddddd, 0), 210);
 const piece = (name, args, fb, range) => kitPool(name + args.join(','), KH && KH[name] && (() => KH[name].apply(KH, args)), fb, range || 170);
 const FHASH = new Map(), fkey = (x, y) => bkey(Math.floor(x / 2) + 4096, Math.floor(y / 2) + 4096);
+// one course of a dry limestone retaining wall, 3 m long and 0.5 m high: the towns are built on terraces, and these walls hold the gardens
+const RETAIN = kitPool('retain', !TOUCH && (() => { const g = [], R = seeded(77), c = new THREE.Color(); for (let row = 0; row < 2; row++) for (let x = 0; x < 2.99;) { const w = Math.min(3 - x, 0.34 + R() * 0.42), q = new THREE.BoxGeometry(w - 0.02, 0.24, 0.34 + R() * 0.07).toNonIndexed(), n = q.attributes.position.count, C = new Float32Array(n * 3), v = 0.72 + R() * 0.24; c.setRGB(v * 0.84, v * 0.77, v * 0.63); for (let i = 0; i < n; i++) c.toArray(C, i * 3); q.setAttribute('color', new THREE.BufferAttribute(C, 3)); q.deleteAttribute('uv'); q.translate(x + w / 2, 0.125 + row * 0.25, 0); g.push(q); x += w; }
+  const N = g.reduce((a, q) => a + q.attributes.position.count, 0), P = new Float32Array(N * 3), M = new Float32Array(N * 3), C = new Float32Array(N * 3); let o = 0; for (const q of g) { P.set(q.attributes.position.array, o); M.set(q.attributes.normal.array, o); C.set(q.attributes.color.array, o); o += q.attributes.position.array.length; } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(M, 3)); G.setAttribute('color', new THREE.BufferAttribute(C, 3)); return G; }), () => boxGeo(3, 0.5, 0.36, 0xa89c80, 0), 230, TOUCH ? null : { geo1: boxGeo(3, 0.5, 0.36, 0xa89c80, 0), sw: 70 });
 function fenceRun(lot, ax, ay, dx, dy, len, gaps, style) {            // panels of 3 m from (ax, ay) along (dx, dy); gaps = [[from, to], ...] in metres along the run
   const ang = Math.atan2(dy, dx), hF = FENCE_H[style] || 1.3, cuts = [[0, len]]; let rs = null, re = 0;
   for (const g of gaps) for (let k = cuts.length - 1; k >= 0; k--) { const c = cuts[k]; if (g[1] <= c[0] || g[0] >= c[1]) continue; cuts.splice(k, 1); if (g[0] - c[0] > 0.3) cuts.push([c[0], g[0]]); if (c[1] - g[1] > 0.3) cuts.push([g[1], c[1]]); }
@@ -1067,7 +1070,10 @@ function fenceRun(lot, ax, ay, dx, dy, len, gaps, style) {            // panels 
       let near = false; const fi = Math.floor(mx / 2), fj = Math.floor(my / 2); for (let i = fi - 1; i <= fi + 1 && !near; i++) for (let j = fj - 1; j <= fj + 1 && !near; j++) { const L = FHASH.get(bkey(i + 4096, j + 4096)); if (L) for (const q of L) if (q[2] !== lot.i && Math.hypot(q[0] - mx, q[1] - my) < 1.7) { near = true; break; } }
       if (near || inBuilding(mx, my) || roadInfo(mx, my).d < 0.45 || roadInfo(ax + dx * t, ay + dy * t).d < 0.3 || roadInfo(ax + dx * (t + l), ay + dy * (t + l)).d < 0.3 || inYard(mx, my, -1.0, lot.i)) { flush(); continue; }
       const k = fkey(mx, my); let L = FHASH.get(k); if (!L) FHASH.set(k, L = []); L.push([mx, my, lot.i]);
-      const h0 = H(ax + dx * t, ay + dy * t), h1 = H(ax + dx * (t + l), ay + dy * (t + l)), lo = Math.min(h0, h1);
+      const h0 = H(ax + dx * t, ay + dy * t), h1 = H(ax + dx * (t + l), ay + dy * (t + l)), sn = [[t, 0.9], [t, -0.9], [t + l, 0.9], [t + l, -0.9]].map(q => H(ax + dx * q[0] - dy * q[1], ay + dy * q[0] + dx * q[1])), lo = Math.min(h0, h1), hi = Math.max(h0, h1), deep = Math.min(lo, ...sn), top = Math.max(hi, ...sn);
+      if (top - deep > 0.55) {            // the ground drops here: a stone wall up to the higher side, and the fence stands level on it
+        flush(); const wt = top + 0.12; for (let z = wt - 0.5, k = 0; z > deep - 0.65 && k < 14; z -= 0.5, k++) RETAIN.addAt(ax + dx * t, ay + dy * t, z, ang, l / 3, 1, 1);
+        fencePool(style, (lot.seed + ((t / 3) | 0)) & 1).addAt(ax + dx * t, ay + dy * t, wt - 0.02, ang, l / 3, 1, 1, lot.tint); addObs(mx, my, ang, l / 2, 0.2, Math.max(0.5, wt - H(mx, my)) + hF); continue; }
       fencePool(style, (lot.seed + ((t / 3) | 0)) & 1).addAt(ax + dx * t, ay + dy * t, lo - 0.06, ang, l / 3, 1 + (Math.max(h0, h1) - lo + 0.06) / hF, 1, lot.tint);
       if (rs == null) rs = t; re = t + l; }
   }
@@ -1078,7 +1084,7 @@ const HOMEB = TOWN.home ? W.buildings.filter(b => b.kind === 'house').reduce((a,
   const STY = [['stone', 20], ['plaster', 15], ['hedge', 13], ['hedgeWall', 10], ['bougain', 9], ['slats', 8], ['bars', 8], ['picketStone', 6], ['stoneHigh', 4], ['lattice', 4], ['picket', 3]], stot = STY.reduce((a, s) => a + s[1], 0);
   const LAWN = ['#6f9f4e', '#79a856', '#86ad5c', '#6a9648', '#97a765', '#a59a6c', '#c9bfa9'], tintC = new THREE.Color();
   for (const b of W.buildings) {
-    if (b.kind !== 'house' || !b.obb || b.area < 45) continue;
+    if (b.kind !== 'house' || b.bg || !b.obb || b.area < 45) continue;
     const [ox, oy, ux, uy, hl, hw] = b.obb, seed = hash32(b.id), R = seeded(seed), q = roadNear(ox, oy), home = b === HOMEB; let fx = ux, fy = uy, fh = hl, sh = hw;
     if (q.d < 60) { const tx = -q.nx, ty = -q.ny, du = tx * ux + ty * uy, dv = -tx * uy + ty * ux; if (Math.abs(du) >= Math.abs(dv)) { fx = ux * Math.sign(du); fy = uy * Math.sign(du); } else { fx = -uy * Math.sign(dv); fy = ux * Math.sign(dv); fh = hw; sh = hl; } }
     const sx = -fy, sy = fx, P = b.poly;
@@ -1191,13 +1197,14 @@ function buildTerrain() {
   const raster = (bb, test, code) => { for (let j = Math.max(0, Math.floor((bb[1] - T.y0) / CELL)); j <= Math.min(T.ny - 1, Math.ceil((bb[3] - T.y0) / CELL)); j++) for (let i = Math.max(0, Math.floor((bb[0] - T.x0) / CELL)); i <= Math.min(T.nx - 1, Math.ceil((bb[2] - T.x0) / CELL)); i++) if (test(T.x0 + i * CELL, T.y0 + j * CELL)) kind[j * T.nx + i] = code; };
   for (const a of W.areas) { if (a.poly.length < 3) continue; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of a.poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } a.bb = [x0, y0, x1, y1]; if (CODE[a.kind]) raster(a.bb, (x, y) => pointInPoly(x, y, a.poly), CODE[a.kind]); }
   for (const t of LOTS) { const r = Math.hypot(t.F + t.B, t.Wd * 2) / 2 + 1; t.bb = [t.ox - r, t.oy - r, t.ox + r, t.oy + r]; raster(t.bb, (x, y) => { const rx = x - t.ox, ry = y - t.oy, lf = rx * t.fx + ry * t.fy, ls = rx * t.sx + ry * t.sy; return lf > -t.B && lf < t.F && Math.abs(ls) < t.Wd; }, 10); }
+  const HZL = window.HORIZON && window.HORIZON.ready ? window.HORIZON : null, NAT = { 0: 1, 4: 1, 5: 1, 8: 1, 9: 1 };            // open land takes the colour it has from above (js/horizon.js)
   const pal = [[0.62, 0.55, 0.37], [0.30, 0.48, 0.22], [0.40, 0.40, 0.41], [0.22, 0.52, 0.27], [0.37, 0.41, 0.23], [0.66, 0.6, 0.38], [0.2, 0.5, 0.75], [0.6, 0.52, 0.36], [0.5, 0.52, 0.3], [0.45, 0.5, 0.28], [0.36, 0.5, 0.25]];
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), CS = 32, hh = (i, j) => HM[clamp(j, 0, T.ny - 1) * T.nx + clamp(i, 0, T.nx - 1)], S = CS * CELL;
   ENG.emit('material', mat, 'groundFar');            // surface detail (js/surface.js)
   for (let cj = 0; cj < T.ny - 1; cj += CS) for (let ci = 0; ci < T.nx - 1; ci += CS) {
     const w = Math.min(CS, T.nx - 1 - ci) + 1, h = Math.min(CS, T.ny - 1 - cj) + 1, pos = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), col = new Float32Array(w * h * 3), uv = new Float32Array(w * h * 2), idx = new Uint16Array((w - 1) * (h - 1) * 6);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const gi = ci + i, gj = cj + j, k = gj * T.nx + gi, o = (j * w + i) * 3, c = pal[kind[k]], v = 0.9 + 0.2 * (((gi * 73856093) ^ (gj * 19349663)) >>> 0) % 1000 / 1000;
+      const gi = ci + i, gj = cj + j, k = gj * T.nx + gi, o = (j * w + i) * 3, c = HZL && NAT[kind[k]] ? HZL.color(T.x0 + gi * CELL, T.y0 + gj * CELL, T).map(q => Math.pow(q / 255, 2.2) * 0.84) : pal[kind[k]], v = 0.9 + 0.2 * (((gi * 73856093) ^ (gj * 19349663)) >>> 0) % 1000 / 1000;
       pos[o] = T.x0 + gi * CELL; pos[o + 1] = HM[k]; pos[o + 2] = -(T.y0 + gj * CELL); col[o] = c[0] * v; col[o + 1] = c[1] * v; col[o + 2] = c[2] * v; uv[(j * w + i) * 2] = i / CS; uv[(j * w + i) * 2 + 1] = j / CS;
       const nx = hh(gi - 1, gj) - hh(gi + 1, gj), nz = hh(gi, gj + 1) - hh(gi, gj - 1), l = Math.hypot(nx, 2 * CELL, nz); nor[o] = nx / l; nor[o + 1] = 2 * CELL / l; nor[o + 2] = nz / l;
     }
@@ -1219,8 +1226,10 @@ function paintChunk(c) {
   const cv = document.createElement('canvas'); cv.width = cv.height = GT; const g = cv.getContext('2d'), k = GT / c.S, X = x => (x - c.x0) * k, Y = y => (c.y0 + c.S - y) * k, x1 = c.x0 + c.S, y1 = c.y0 + c.S;
   const poly = P => { g.beginPath(); for (let i = 0; i < P.length; i++) { if (i) g.lineTo(X(P[i][0]), Y(P[i][1])); else g.moveTo(X(P[i][0]), Y(P[i][1])); } g.closePath(); }, hit = bb => bb && bb[0] < x1 && bb[2] > c.x0 && bb[1] < y1 && bb[3] > c.y0;
   g.fillStyle = '#cbb98c'; g.fillRect(0, 0, GT, GT);
+  const HZL = window.HORIZON && window.HORIZON.ready ? window.HORIZON.land : null, OPEN = { forest: 1, scrub: 1, farm: 1, orchard: 1 };
+  if (HZL) { const tw = (T.nx - 1) * CELL, th = (T.ny - 1) * CELL, kx = HZL.w / tw, ky = HZL.h / th; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(HZL.img, (c.x0 - T.x0) * kx, HZL.h - (y1 - T.y0) * ky, c.S * kx, c.S * ky, 0, 0, GT, GT); }
   const pat = g.createPattern(NOISE, 'repeat'); g.save(); g.scale(7, 7); g.fillStyle = pat; g.fillRect(0, 0, GT, GT); g.restore();
-  for (const a of W.areas) { if (!hit(a.bb) || !AREA_COL[a.kind]) continue; poly(a.poly); g.fillStyle = AREA_COL[a.kind]; g.fill();
+  for (const a of W.areas) { if (!hit(a.bb) || !AREA_COL[a.kind]) continue; poly(a.poly); g.fillStyle = AREA_COL[a.kind]; if (HZL && OPEN[a.kind]) g.globalAlpha = 0.18; g.fill(); g.globalAlpha = 1;
     if (a.kind === 'pool') { g.save(); g.clip(); g.lineWidth = 5 * k; g.strokeStyle = '#e6dfcf'; g.fillStyle = '#3fb0dc'; g.fill(); g.stroke(); g.restore(); }
     else if (a.kind === 'pitch') { g.save(); g.clip(); if (a.sport === 'basketball' || a.sport === 'tennis' || a.sport === 'multi') { g.fillStyle = a.sport === 'tennis' ? '#3f7fa8' : '#b9623c'; g.fill(); } g.lineWidth = Math.max(1.5, 0.5 * k); g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke(); const mx = (a.bb[0] + a.bb[2]) / 2, my = (a.bb[1] + a.bb[3]) / 2; g.beginPath(); g.arc(X(mx), Y(my), Math.min(a.bb[2] - a.bb[0], a.bb[3] - a.bb[1]) * 0.14 * k, 0, 7); g.stroke(); g.restore(); }
     else if (a.kind === 'farm' || a.kind === 'orchard') { g.save(); g.clip(); g.strokeStyle = 'rgba(90,70,40,.16)'; g.lineWidth = Math.max(1, 0.7 * k); for (let y = a.bb[1]; y < a.bb[3]; y += 3) { g.beginPath(); g.moveTo(X(a.bb[0]), Y(y)); g.lineTo(X(a.bb[2]), Y(y + (a.bb[2] - a.bb[0]) * 0.12)); g.stroke(); } g.restore(); }
@@ -1875,7 +1884,7 @@ const usesAmmo = w => w.kind === 'gun' || w.kind === 'throw';
 const WBY = {}; for (const w of WEAPONS) WBY[w.id] = w;
 
 // ---------- places and residents ----------
-const homes = W.buildings.filter(b => b.kind === 'house');
+const homes = W.buildings.filter(b => b.kind === 'house' && !b.bg);
 const spots = [];
 for (const a of W.areas) if (({ park: 1, playground: 1, pitch: 1, green: 1, garden: 1, dog_park: 1, school: 1, sports: 1 })[a.kind] && a.poly.length > 2) { let x = 0, y = 0; for (const p of a.poly) { x += p[0] / a.poly.length; y += p[1] / a.poly.length; } spots.push({ x, y, label: a.kind }); }
 for (const p of W.points) if (p.kind === 'bus_stop' || p.kind === 'bench') spots.push({ x: p.x, y: p.y, label: p.kind });
@@ -1883,7 +1892,7 @@ for (const b of W.buildings) if (b.kind === 'public') spots.push({ x: b.c[0], y:
 for (const s of CTX.spots) spots.push(s);
 for (const s of spots) s.node = nearestNode(WALK, s.x, s.y);
 const FIRST = ['נועה', 'איתי', 'יעל', 'עומר', 'תמר', 'דניאל', 'שירה', 'יונתן', 'מיכל', 'אורי', 'רוני', 'גיל', 'הדס', 'עידו', 'ליאת', 'אסף', 'מאיה', 'ניר', 'טל', 'אלון', 'עדי', 'שחר', 'ליאור', 'נדב', 'קרן', 'אביב', 'דנה', 'יובל'], LAST = ['ברק', 'שחר', 'גולן', 'אורן', 'נחום', 'פלד', 'רגב', 'שגיא', 'דרור', 'אלמוג', 'כרמי', 'צור', 'שדה', 'נוי', 'גפן', 'סלע'];
-const npcs = [], HOMES0 = KY ? homes.filter(b => Math.hypot(b.c[0], b.c[1]) < 600) : homes;
+const npcs = [], HOMES0 = homes.filter(b => Math.hypot(b.c[0], b.c[1]) < 600);
 const NPC_COUNT = TOUCH ? 80 : 220, NPC_GUNS = ['pistol', 'pistol', 'pistol', 'revolver', 'smg', 'shotgun'];
 const rollMoney = type => Math.round(type === 'armed' ? 150 + rnd() * 550 : 20 + rnd() * 260);
 for (let i = 0; i < NPC_COUNT; i++) {
@@ -1901,7 +1910,7 @@ for (let i = 0; i < NPC_COUNT; i++) {
 function rehome(n, b) { const hn = nearestNode(WALK, b.c[0], b.c[1]), near = spots.map(s => ({ s, d: Math.hypot(s.x - b.c[0], s.y - b.c[1]) })).sort((a, c) => a.d - c.d).slice(0, 14), pick = () => near[(rnd() * near.length) | 0].s;
   n.home = { x: hn.x, y: hn.y, node: hn, isHome: true }; n.plan[0][1] = pick(); n.plan[1][1] = pick(); n.plan[2][1] = n.home; n.x = hn.x; n.y = hn.y; n.at = n.home; n.path = null; }
 let rehT = 0;
-function rehomeTick(dt) { rehT -= dt; if (rehT > 0 || !KY) return; rehT = 0.4; let k = 0;
+function rehomeTick(dt) { rehT -= dt; if (rehT > 0) return; rehT = 0.4; let k = 0;
   for (let tries = 0; tries < 50 && k < 3; tries++) { const n = npcs[(rnd() * npcs.length) | 0]; if (n.state !== 'home' || n.g.visible || n.friend || n.police || n.crew || n.thief || n.patient || n.vandal || n.debtor || n.keep || Math.hypot(n.home.x - player.x, n.home.y - player.y) < 720) continue;
     const b = homes[(rnd() * homes.length) | 0], d = Math.hypot(b.c[0] - player.x, b.c[1] - player.y); if (d < 60 || d > 580) continue; rehome(n, b); k++; } }
 function wantedPlace(n, h) { if (n.owl) h = (h + 12) % 24; let p = n.home; for (const [t, s] of n.plan) if (h >= t) p = s; return p; }
@@ -2341,14 +2350,15 @@ const cats = [];
   // garden hedges around private houses: three sides, the side facing the road stays open
   const hedge = [], d3 = new THREE.Object3D();
   for (const b of W.buildings) {
-    if (b.kind !== 'house' || !b.obb || b.lot) continue; const [ox, oy, ux, uy, hl, hw] = b.obb, m = 3.2, sides = [];
+    if (b.kind !== 'house' || b.bg || !b.obb || b.lot) continue; const [ox, oy, ux, uy, hl, hw] = b.obb, m = 3.2, sides = [];
     for (const [su, sv, len] of [[1, 0, (hw + m) * 2], [-1, 0, (hw + m) * 2], [0, 1, (hl + m) * 2], [0, -1, (hl + m) * 2]]) { const x = ox + ux * su * (hl + m) - uy * sv * (hw + m), y = oy + uy * su * (hl + m) + ux * sv * (hw + m); sides.push({ x, y, len, ang: Math.atan2(uy, ux) + (su ? Math.PI / 2 : 0), gap: roadGap(x, y) }); }
     const open = sides.reduce((a, c) => c.gap < a.gap ? c : a); for (const s of sides) if (s !== open && s.gap > 2.2 && !inBuilding(s.x, s.y)) hedge.push(s);
   }
   const hm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.95, 0.55), new THREE.MeshLambertMaterial({ color: 0xffffff }), hedge.length), col = new THREE.Color();
   hedge.forEach((s, i) => { const hr = rnd(), wh = hr < 0.4 ? 1.6 : 0.95; addObs(s.x, s.y, s.ang, s.len / 2, 0.3, wh); d3.position.set(s.x, H(s.x, s.y) + wh * 0.474, -s.y); d3.rotation.set(0, s.ang, 0); d3.scale.set(s.len, wh / 0.95, 1); d3.updateMatrix(); hm.setMatrixAt(i, d3.matrix); if (hr < 0.4) col.setRGB(0.76, 0.7, 0.57).multiplyScalar(0.85 + rnd() * 0.2); else if (hr < 0.58) col.setRGB(0.95, 0.94, 0.9); else if (hr < 0.7) col.setHSL(0.89, 0.6, 0.42); else col.setHSL(0.3 + rnd() * 0.05, 0.4, 0.2 + rnd() * 0.08); hm.setColorAt(i, col); }); hm.castShadow = hm.receiveShadow = true; poolify(hm, 260);
-  const rocks = []; for (let k = 0; k < 2600 && rocks.length < 420; k++) { const x = XMIN + rnd() * (XMAX - XMIN), y = YMIN + rnd() * (YMAX - YMIN); if (!inBuilding(x, y) && roadGap(x, y) > 9) rocks.push([x, y]); }
-  const rk = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.6, 0), M(0xd8d0bb), rocks.length); rocks.forEach((q, i) => { const sy = 0.4 + rnd() * 0.7; addObs(q[0], q[1], 0, 0.5, 0.5, 0.05 + 0.5 * sy); d3.position.set(q[0], H(q[0], q[1]) + 0.1, -q[1]); d3.rotation.set(rnd() * 3, rnd() * 3, 0); d3.scale.set(0.6 + rnd() * 1.6, sy, 0.6 + rnd() * 1.4); d3.updateMatrix(); rk.setMatrixAt(i, d3.matrix); }); rk.castShadow = true; poolify(rk, 200);
+  // limestone outcrops, thick on steep dry ground (tools/build_town.py)
+  { const RP = W.rocks_packed || [], mkR = (sd, det) => { const g = new THREE.IcosahedronGeometry(0.5, det), P = g.attributes.position, R = v => { const q = Math.sin(v * 127.1 + sd * 311.7) * 43758.5453; return q - Math.floor(q); }; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 0.72 + 0.5 * R(Math.round(x * 40) + Math.round(y * 40) * 7.3 + Math.round(z * 40) * 3.1); P.setXYZ(i, x * k * 1.25, clamp(y * k * 0.85, -0.4, 0.3), z * k); } g.computeVertexNormals(); return g; }, mt = new THREE.MeshLambertMaterial({ color: 0xffffff }), pools = [3, 8, 21].map(sd => makePool(mkR(sd, TOUCH ? 0 : 1), mt, { range: TOUCH ? 160 : 260, geo1: TOUCH ? null : mkR(sd, 0), sw: 60, shadow: !TOUCH, receive: true })), col = new THREE.Color();
+    for (let i = 0; i < RP.length; i += 3) { if (TOUCH && i % 2) continue; const x = RP[i] / 10, y = RP[i + 1] / 10, z = RP[i + 2] / 100; if (inBuilding(x, y) || roadGap(x, y) < 1.5 || inYard(x, y, 0.6, -1)) continue; const v = 0.62 + rnd() * 0.24, ry = rnd() * 6.283, hgt = z * (0.7 + rnd() * 0.5); col.setRGB(v, v * 0.94, v * 0.82); pools[(i / 3) % 3].addAt(x, y, H(x, y) + 0.05 * z, ry, z, hgt, z * (0.7 + rnd() * 0.5), col); if (z > 0.9) addObs(x, y, ry, z * 0.5, z * 0.38, 0.28 * hgt + 0.1); } }
   // green dumpsters on the kerb, and the street cats that live around them
   const bins = []; for (const r of W.roads) { if (r.kind !== 'residential' || CTX.done.bins) continue; const p = densify(r.pts, 3); for (let k = 9 + ((rnd() * 10) | 0); k < p.length - 3; k += 24 + ((rnd() * 10) | 0)) { const a = p[k], b = p[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = a[0] + (b[1] - a[1]) / l * (r.width / 2 + 0.9), y = a[1] - (b[0] - a[0]) / l * (r.width / 2 + 0.9); if (!inBuilding(x, y) && offRoad(x, y, 0.4)) bins.push([x, y, Math.atan2(b[1] - a[1], b[0] - a[0])]); else PROPFIX.dropped.bins++; } }
   const bm = new THREE.InstancedMesh(new THREE.BoxGeometry(1.5, 1.1, 0.95), M(0x2c6b3a), bins.length), lid = new THREE.InstancedMesh(new THREE.BoxGeometry(1.56, 0.1, 1), M(0x1f4d2a), bins.length);
@@ -3099,7 +3109,7 @@ function reviveCar(c) {            // a burnt-out wreck (js/wreck.js) is replace
 let ringT = 0;
 function updateTraffic(dt) {
   updateSlots(dt); updateCarLod(dt);
-  if (KY && (ringT -= dt) <= 0) { ringT = 0.7;            // keep the traffic around the player: a car that drove far away re-enters on a street nearby
+  if ((ringT -= dt) <= 0) { ringT = 0.7;            // keep the traffic around the player: a car that drove far away re-enters on a street nearby
     for (const c of cars) { if (!c.ai || Math.hypot(c.x - player.x, c.y - player.y) < 360) continue; for (let k = 0; k < 30; k++) { const n = DRIVEM[(rnd() * DRIVEM.length) | 0], d = Math.hypot(n.x - player.x, n.y - player.y); if (d < 170 || d > 300 || !n.e.length || cars.some(o => Math.abs(o.x - n.x) < 9 && Math.abs(o.y - n.y) < 9)) continue; c.x = n.x; c.y = n.y; c.v = 0; c.lane = null; c.ai = {}; newRoute(c, n, null); c.heading = Math.atan2(c.ai.b.y - n.y, c.ai.b.x - n.x); placeCar(c); break; } break; } }
   for (const c of cars) {
     if (c.doorT !== c.doorTo) animDoor(c, dt);
@@ -3315,7 +3325,7 @@ const COUNTS = { boar: Math.round(28 * AFEW), dog: Math.round((KY ? 66 : 34) * A
 function okGround(x, y) { return x > XMIN + 6 && x < XMAX - 6 && y > YMIN + 6 && y < YMAX - 6 && !inBuilding(x, y); }
 function wildPoint(minRoad) { for (let k = 0; k < 400; k++) { const x = XMIN + rnd() * (XMAX - XMIN), y = YMIN + rnd() * (YMAX - YMIN); if (okGround(x, y) && roadDist(x, y) > minRoad) return { x, y }; } return { x: spawn.x + 60, y: spawn.y }; }
 // stable for the horses: open ground near the start, away from roads
-const STABLE = (function () { let best = null, bs = 1e9; for (let k = 0; k < 600; k++) { const a = rnd() * 6.28, d = 140 + rnd() * 260, x = spawn.x + Math.cos(a) * d, y = spawn.y + Math.sin(a) * d; if (!okGround(x, y)) continue; const rd2 = roadDist(x, y); if (rd2 < 14 || rd2 > 45) continue; let ok = true; for (let j = 0; j < 8 && ok; j++) { const b = j / 8 * 6.28; if (!okGround(x + Math.cos(b) * 13, y + Math.sin(b) * 13)) ok = false; } if (!ok) continue; const sc = d + Math.abs(H(x + 10, y) - H(x - 10, y)) * 20; if (sc < bs) { bs = sc; best = { x, y }; } } return best || { x: spawn.x + 80, y: spawn.y + 40 }; })();
+const STABLE = (function () { let best = null, bs = 1e9; for (let k = 0; k < 600; k++) { const a = rnd() * 6.28, d = 140 + rnd() * 260, x = spawn.x + Math.cos(a) * d, y = spawn.y + Math.sin(a) * d; if (!okGround(x, y)) continue; const rd2 = roadDist(x, y); if (rd2 < 14 || rd2 > 45) continue; let ok = true; for (let j = 0; j < 8 && ok; j++) { const b = j / 8 * 6.28; if (!okGround(x + Math.cos(b) * 13, y + Math.sin(b) * 13)) ok = false; } if (!ok) continue; const sc = d + (Math.abs(H(x + 12, y) - H(x - 12, y)) + Math.abs(H(x, y + 12) - H(x, y - 12))) * 70; if (sc < bs) { bs = sc; best = { x, y }; } } return best || { x: spawn.x + 80, y: spawn.y + 40 }; })();
 (function () {
   const wood = new THREE.MeshLambertMaterial({ color: 0x7a5230 }), put = (ge, m, x, y, h, ry) => { const k = new THREE.Mesh(ge, m); k.position.set(x, h, -y); if (ry) k.rotation.y = ry; k.castShadow = true; scene.add(k); return k; };
   let prev = null; for (let k = 0; k <= 24; k++) { if (k === 3) { prev = null; continue; } const a = k / 24 * 6.283, x = STABLE.x + Math.cos(a) * 14, y = STABLE.y + Math.sin(a) * 14, h = H(x, y); put(new THREE.BoxGeometry(0.16, 1.4, 0.16), wood, x, y, h + 0.7); if (prev) { const l = Math.hypot(x - prev[0], y - prev[1]); for (const hh of [0.6, 1.15]) put(new THREE.BoxGeometry(l, 0.1, 0.06), wood, (x + prev[0]) / 2, (y + prev[1]) / 2, (h + prev[2]) / 2 + hh, Math.atan2(y - prev[1], x - prev[0])); } prev = [x, y, h]; }
@@ -3940,6 +3950,7 @@ const isWp = p => waypoint && Math.hypot(waypoint.x - p.x, waypoint.y - p.y) < 1
 
 const mapC = $('map'), mx = mapC.getContext('2d'), bigC = $('bigmap'), bx = bigC.getContext('2d');
 const WCX = (XMIN + XMAX) / 2, WCY = (YMIN + YMAX) / 2, WW = XMAX - XMIN + 6, WH = YMAX - YMIN + 6;
+const TOPO = new Image(); if (W.meta && W.meta.id) TOPO.src = 'worlds/' + W.meta.id + '_topo.jpg';            // hill shading and 5 m contour lines (tools/topo_map.py)
 const LABELS = []; (function () { const seen = new Set(); for (const r of NAMED) if (!seen.has(r.name) && r.pts.length > 1) { seen.add(r.name); const m = r.pts[r.pts.length >> 1]; LABELS.push([r.name, m[0], m[1]]); } })();
 function drawWorld(c, w, h, s, cx, cy, big) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#1c2129'; c.fillRect(0, 0, w, h);
@@ -3947,7 +3958,9 @@ function drawWorld(c, w, h, s, cx, cy, big) {
   const R = Math.max(w, h) / s / 2 + 40, px = v => v / s; c.lineCap = 'round'; c.lineJoin = 'round';
   const poly = P => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); };
   const near = (x, y, m) => Math.abs(x - cx) < R + m && Math.abs(y - cy) < R + m;
+  if (TOPO.complete && TOPO.naturalWidth) { c.save(); c.translate(T.x0, T.y0 + (T.ny - 1) * CELL); c.scale(1, -1); c.drawImage(TOPO, 0, 0, (T.nx - 1) * CELL, (T.ny - 1) * CELL); c.restore(); c.globalAlpha = 0.2; }
   c.fillStyle = '#2c4632'; for (const a of W.areas) { if (a.kind === 'parking' || !a.poly.length || !near(a.poly[0][0], a.poly[0][1], 300)) continue; poly(a.poly); c.fill(); }
+  c.globalAlpha = 1;
   for (const pass of [0, 1]) for (const r of W.roads) {
     if (!near(r.pts[0][0], r.pts[0][1], 400)) continue;
     if (r.drivable) { c.strokeStyle = pass ? '#d9d3c5' : '#0f1217'; c.lineWidth = Math.max(r.width, px(1.6)) + (pass ? 0 : px(big ? 2.4 : 3)); }
@@ -3965,6 +3978,7 @@ function drawWorld(c, w, h, s, cx, cy, big) {
   const k = big ? Math.min(devicePixelRatio || 1, 2) : 1, scr = (x, y) => [w / 2 + (x - cx) * s, h / 2 - (y - cy) * s];
   c.setTransform(1, 0, 0, 1, 0, 0); c.textAlign = 'center'; c.lineJoin = 'round';
   if (big) { c.font = '500 ' + Math.round(11 * k) + 'px Rubik, Arial, sans-serif'; c.lineWidth = 3 * k; c.strokeStyle = '#11151b'; c.fillStyle = '#c9c3b5'; for (const L of LABELS) { const [X, Y] = scr(L[1], L[2]); if (X > -50 && X < w + 50 && Y > -20 && Y < h + 20) { c.strokeText(L[0], X, Y); c.fillText(L[0], X, Y); } } }
+  if (big && W.peaks) { c.font = '700 ' + Math.round(11 * k) + 'px Rubik, Arial, sans-serif'; c.lineWidth = 3 * k; c.strokeStyle = '#11151b'; c.fillStyle = '#f0c98a'; for (const q of W.peaks) { const [X, Y] = scr(q[0], q[1]), z = 5 * k; if (X < -50 || X > w + 50 || Y < -20 || Y > h + 20) continue; c.beginPath(); c.moveTo(X, Y - z); c.lineTo(X - z, Y + z * 0.7); c.lineTo(X + z, Y + z * 0.7); c.closePath(); c.fill(); c.strokeText(q[2] + ' מ׳', X, Y + 15 * k); c.fillText(q[2] + ' מ׳', X, Y + 15 * k); } }
   const r = big ? (TOUCH ? 8.5 : 11) * k * Math.min(1.3, Math.max(0.85, Math.sqrt(BV.z) * 0.8)) : 17;
   const taken = [], free = (x, y, w2, h2) => { for (const t of taken) if (Math.abs(t[0] - x) < (t[2] + w2) && Math.abs(t[1] - y) < (t[3] + h2)) return false; taken.push([x, y, w2, h2]); return true; };
   for (const p of [...POIS].sort((a, b) => isWp(b) - isWp(a))) {

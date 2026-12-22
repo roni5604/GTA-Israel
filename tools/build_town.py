@@ -1,26 +1,46 @@
 #!/usr/bin/env python3
-"""Build a whole-town world file for the browser game from an OSM extract + elevation tiles.
+"""Build a whole-town world file for the browser game from OpenStreetMap, elevation models and satellite data.
 
-Usage: python tools/build_town.py ky
-Input : data/<id>.osm (OSM XML of the bounding box, see TOWNS below; fetched from the OSM API if missing)
-Output: web/worlds/<id>.json   compact world: terrain grid, buildings, roads, areas, points, places, walls, trees
-        docs/preview_<id>.svg
+Usage: python tools/build_town.py ky|am
+Input : data/<id>.osm (OSM XML of the bounding box, see TOWNS below; fetched from the OSM API if missing) and the open
+        data sets listed in tools/geo.py (downloaded once into data/cache/)
+Output: web/worlds/<id>.json        compact world: terrain grid, buildings, roads, areas, points, places, walls, trees
+        web/worlds/<id>_far.json    the land beyond the town (two height grids)
+        web/worlds/<id>_land.jpg, <id>_near.jpg, <id>_far.jpg   colour of the land: town, 5 km, 20 km (Sentinel-2)
+        web/worlds/<id>_topo.png    hill shading and contour lines for the in-game map
+        docs/preview_<id>.svg, docs/topo_<id>.png
 Coordinates are local metres (x east, y north, z up), origin = TOWNS[id]["home"].
-Map data (c) OpenStreetMap contributors (ODbL). Elevation: Mapzen terrain tiles (SRTM).
-Requires: numpy pillow shapely (and tools/build_world.py next to this file, whose terrain code is reused).
+Requires: numpy scipy pillow shapely tifffile imagecodecs
 """
 import json, math, pathlib, sys, urllib.request, xml.etree.ElementTree as ET
 import numpy as np
+from PIL import Image
+from scipy.ndimage import maximum_filter
 from shapely.geometry import Polygon, LineString, Point, box as sbox
-from shapely.ops import unary_union
-from shapely import contains_xy
-import build_world as bw
+from shapely.ops import unary_union, polygonize
+from shapely import contains_xy, prepare, STRtree
+import geo, terrain as tr, topo_map
+import hashlib
+
+
+class bw:            # projection of the town being built, and a stable pseudo-random number per key
+    HOME = KX = KY = None
+
+    @staticmethod
+    def proj(lat, lon): return ((lon - bw.HOME[1]) * bw.KX, (lat - bw.HOME[0]) * bw.KY)
+
+    @staticmethod
+    def h01(key, salt=""): return int(hashlib.md5(f"{key}{salt}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOWNS = {
     "ky": {"name": "כוכב יאיר - צור יגאל", "name_en": "Kochav Yair - Tzur Yigal",
            "bbox": (32.2068, 34.9790, 32.2338, 35.0108),          # south, west, north, east
-           "home": (32.21432, 34.99052), "home_note": "Tzor'a street, Tzur Yigal", "cell": 6.0},
+           "home": (32.21432, 34.99052), "home_note": "Tzor'a street, Tzur Yigal", "cell": 5.0, "roof": (0.02, 0.075)},
+    "am": {"name": "אלפי מנשה", "name_en": "Alfei Menashe",
+           "bbox": (32.1605, 34.9958, 32.1815, 35.0300),
+           "home": (32.17142, 35.01563), "home_note": "Arbel 27", "cell": 5.0, "roof": (0.04, 0.12)},
 }
 # OSM highway -> (game kind, width m, drivable)
 ROADS = {"primary": ("tertiary", 10.0, True), "primary_link": ("tertiary", 6.5, True), "secondary": ("tertiary", 8.0, True),
@@ -31,6 +51,10 @@ ROADS = {"primary": ("tertiary", 10.0, True), "primary_link": ("tertiary", 6.5, 
 SPECIES = ["olive", "pine", "cypress", "datePalm", "fanPalm", "ficus", "jacaranda", "poinciana", "citrus", "carob", "eucalyptus", "oak",
            "pomegranate", "bougainTree", "cactus", "agave", "bushRound"]
 SP = {s: i for i, s in enumerate(SPECIES)}
+
+
+ATTRIBUTION = ("Map data (c) OpenStreetMap contributors (ODbL). Elevation: Copernicus DEM GLO-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; "
+               "ALOS World 3D (c) JAXA; GEDTM30 (CC BY 4.0, OpenGeoHub). Trees: canopy height, Meta and World Resources Institute (CC BY 4.0). Land colours: contains modified Copernicus Sentinel data 2026. Extra building outlines: Microsoft (ODbL).")
 
 
 def fetch(town, path):
@@ -55,7 +79,32 @@ def load(path):
         pts = [nodes[r] for r in refs if r in nodes]
         if t and len(pts) >= 2:
             ways.append({"id": w.get("id"), "tags": t, "pts": pts, "closed": refs[0] == refs[-1] and len(refs) > 3})
+    # multipolygons (woods with clearings, large parks): one closed way each, holes joined to the outline by a cut
+    raw = {w.get("id"): [nodes[nd.get("ref")] for nd in w.findall("nd") if nd.get("ref") in nodes] for w in root.iter("way")}
+    for rel in root.iter("relation"):
+        t = {x.get("k"): x.get("v") for x in rel.findall("tag")}
+        if t.get("type") != "multipolygon" or not ({"natural", "landuse", "leisure"} & set(t)):
+            continue
+        side = {"outer": [], "inner": []}
+        for m in rel.findall("member"):
+            if m.get("type") == "way" and len(raw.get(m.get("ref"), [])) > 1:
+                side["inner" if m.get("role") == "inner" else "outer"].append(LineString(raw[m.get("ref")]))
+        o, i = (unary_union(list(polygonize(unary_union(side[k])))) if side[k] else Polygon() for k in ("outer", "inner"))
+        o = o.difference(i)
+        for k, g in enumerate(getattr(o, "geoms", [o])):
+            if g.geom_type == "Polygon" and g.area > 60:
+                ways.append({"id": f"r{rel.get('id')}_{k}", "tags": t, "pts": [], "closed": True, "poly": g})
     return nodes, node_tags, ways
+
+
+def one_ring(poly):
+    """A polygon with holes as a single ring (the game's areas are simple rings)."""
+    ring = list(poly.exterior.coords)[:-1]
+    for h in poly.interiors:
+        q = list(h.coords)[:-1]
+        i, j = min(((i, j) for i in range(len(ring)) for j in range(len(q))), key=lambda k: (ring[k[0]][0] - q[k[1]][0]) ** 2 + (ring[k[0]][1] - q[k[1]][1]) ** 2)
+        ring = ring[:i + 1] + q[j:] + q[:j + 1] + ring[i:]
+    return ring
 
 
 def rnd2(p):
@@ -64,16 +113,21 @@ def rnd2(p):
 
 def main(tid):
     town = TOWNS[tid]
-    bw.HOME = town["home"]; bw.KX = math.cos(math.radians(bw.HOME[0])) * bw.R * math.pi / 180; bw.CELL = town["cell"]
+    bw.HOME = town["home"]; bw.KY = geo.R * math.pi / 180; bw.KX = math.cos(math.radians(bw.HOME[0])) * bw.KY
     osm = ROOT / "data" / f"{tid}.osm"
     if not osm.exists():
         fetch(town, osm)
     nodes, node_tags, ways = load(osm)
-    terrain = bw.Terrain(town["bbox"], pad=30.0)
+    terrain = tr.Terrain(town["bbox"], town["home"], town["cell"])
     m = 8.0
     clip = sbox(terrain.x0 + m, terrain.y0 + m, terrain.x1 - m, terrain.y1 - m)
 
     buildings, roads, areas, walls, places = [], [], [], [], []
+
+    def tiles(x, y):
+        """Chance that a house here has a red tile roof: how red the neighbourhood looks from above (Sentinel-2, 30 m round the house)."""
+        lat, lon = terrain.geo(x + np.array([0, 9, -9, 0, 0]), y + np.array([0, 0, 0, 9, -9])); c = tr.ground_rgb(lat, lon, raw=True).mean(0)
+        return float(np.clip(((c[0] - c[2]) / c.sum() - town["roof"][0]) / (town["roof"][1] - town["roof"][0]), 0.04, 0.97))
     for w in ways:
         t = w["tags"]
         hw = t.get("highway")
@@ -110,9 +164,11 @@ def main(tid):
             else:
                 kind = "house"
                 floors = floors or (2 if bw.h01(w["id"]) < 0.72 else 1)
+                if tid == "am" and area > 300:            # apartment blocks: up to eight floors in Givat Tal, three round the centre
+                    kind, floors = "public", floors if "building:levels" in t else (5 + int(bw.h01(w["id"], "f") * 3) if poly.centroid.y < -420 and poly.centroid.x > 60 else 3)
             roof = "flat"
             if kind == "house":
-                roof = "tile" if bw.h01(w["id"], "r") < 0.92 else "flat"       # red tile roofs dominate here
+                roof = "tile" if bw.h01(w["id"], "r") < tiles(poly.centroid.x, poly.centroid.y) else "flat"
             elif kind == "synagogue" and area < 500:
                 roof = "tile" if bw.h01(w["id"], "r") < 0.4 else "flat"
             height = floors * 3.0 + 0.4
@@ -157,7 +213,7 @@ def main(tid):
             for part in ([cl] if cl.geom_type == "LineString" else list(getattr(cl, "geoms", []))):
                 if part.geom_type == "LineString" and part.length > 3:
                     walls.append({"kind": t["barrier"], "pts": [rnd2(p) for p in part.coords]})
-        elif w["closed"]:
+        elif w["closed"] or "poly" in w:
             kind = None
             le, am, lu, na = t.get("leisure"), t.get("amenity"), t.get("landuse"), t.get("natural")
             if le in ("park", "garden", "playground", "pitch", "dog_park", "swimming_pool", "track", "sports_centre"):
@@ -166,9 +222,9 @@ def main(tid):
                 kind = "parking"
             elif lu == "forest" or na == "wood":
                 kind = "forest"
-            elif na in ("scrub", "heath"):
+            elif na in ("scrub", "heath", "grassland", "bare_rock", "scree"):            # open limestone hillside: rocks, thorny burnet, dry grass
                 kind = "scrub"
-            elif lu in ("grass", "meadow", "recreation_ground", "village_green") or na == "grassland":
+            elif lu in ("grass", "meadow", "recreation_ground", "village_green"):
                 kind = "green"
             elif lu in ("farmland", "orchard", "vineyard", "greenhouse_horticulture"):
                 kind = "orchard" if lu in ("orchard", "vineyard") else "farm"
@@ -181,17 +237,18 @@ def main(tid):
             elif na == "water":
                 kind = "water"
             if kind:
-                poly = Polygon(w["pts"]).buffer(0)
-                poly = poly.intersection(clip)
-                if poly.is_empty or poly.geom_type != "Polygon" or poly.area < 12:
-                    continue
-                poly = poly.simplify(0.5)
-                a = {"kind": kind, "poly": [rnd2(p) for p in list(poly.exterior.coords)[:-1]]}
-                if t.get("name"):
-                    a["name"] = t["name"]
-                if t.get("sport"):
-                    a["sport"] = t["sport"]
-                areas.append(a)
+                whole = (w["poly"] if "poly" in w else Polygon(w["pts"]).buffer(0)).intersection(clip)
+                for poly in getattr(whole, "geoms", [whole]):
+                    if poly.is_empty or poly.geom_type != "Polygon" or poly.area < 12:
+                        continue
+                    a = {"kind": kind, "poly": [rnd2(p) for p in one_ring(poly.simplify(0.5))]}
+                    if t.get("name"):
+                        a["name"] = t["name"]
+                    if t.get("sport"):
+                        a["sport"] = t["sport"]
+                    areas.append(a)
+        if "poly" in w:
+            continue
         # named places on ways (shops, public buildings, viewpoints): one point each
         key = next((k for k in ("amenity", "shop", "tourism", "leisure", "historic", "office") if k in t), None)
         if key and (t.get("name") or t[key] in ("fuel", "fire_station", "library", "place_of_worship", "school", "kindergarten", "dog_park", "sports_hall", "townhall", "police", "community_centre")) and t[key] not in ("parking", "pitch", "playground", "park", "garden"):
@@ -222,66 +279,176 @@ def main(tid):
         if key and t[key] not in ("bench", "waste_basket", "drinking_water", "recycling", "parking", "post_box", "fountain", "telephone", "vending_machine", "bicycle_parking") and (t.get("name") or t[key] in ("fuel", "viewpoint", "bank", "fire_station", "cafe", "fast_food", "pharmacy")):
             places.append({"k": t[key], "name": t.get("name", ""), "en": t.get("name:en", ""), "brand": t.get("brand", ""), "x": round(x, 1), "y": round(y, 1)})
 
-    bw.carve_roads(roads, terrain)
+    n_osm = len(buildings); buildings += missing(buildings, roads, ways, terrain, clip, tiles)
+    own = built_up(ways); prepare(own)
+    for b in buildings:            # neighbouring villages are part of the view, not of the game: flat roofs, no yards, nobody lives there
+        c = Polygon(b["poly"]).centroid
+        if tid == "am" and b["kind"] == "house" and not own.contains(c):
+            b["bg"], b["roof"] = 1, "flat"
+    print("background houses", sum("bg" in b for b in buildings))
+    areas.sort(key=lambda a: -Polygon(a["poly"]).buffer(0).area)            # small ones are painted over large ones
+    raw = terrain.h.copy()
+    tr.grade_roads(roads, terrain)
+    tr.level_pads(buildings, terrain)
+    grades = [abs(float(np.diff(terrain.at(*np.array(q).T))[0])) / max(1e-6, math.dist(*q)) for r in roads if r["drivable"] for q in zip(r["pts"][:-1], r["pts"][1:]) if math.dist(*q) > 8]
+    print(f"{n_osm} OSM buildings + {len(buildings) - n_osm} from footprints; street grades: median {np.median(grades):.1%}, 95% {np.quantile(grades, .95):.1%}, max {max(grades):.1%}; "
+          f"cut/fill mean {np.abs(terrain.h - raw).mean():.2f} m, 99% {np.quantile(np.abs(terrain.h - raw), .99):.1f} m")
     for b in buildings:
         zs = terrain.at([p[0] for p in b["poly"]], [p[1] for p in b["poly"]])
         b["ground"], b["ground_min"] = round(float(zs.mean()), 2), round(float(zs.min()), 2)
 
-    trees = scatter(buildings, roads, areas, terrain)
+    trees, rocks = scatter(buildings, roads, areas, terrain)
+    # tall things on the skyline: water tanks and the high-voltage line
+    tall = []
+    for w in ways:
+        mm = w["tags"].get("man_made")
+        if mm in ("storage_tank", "water_tower", "reservoir_covered") and w["closed"] and not "poly" in w:
+            q = Polygon(w["pts"]); c = q.centroid
+            if clip.contains(c) and q.area > 20:
+                tall.append({"kind": "tank", "x": round(c.x, 1), "y": round(c.y, 1), "r": round(math.sqrt(q.area / math.pi), 1)})
+        if w["tags"].get("power") == "line":
+            q = [p for p in w["pts"] if terrain.x0 < p[0] < terrain.x1 and terrain.y0 < p[1] < terrain.y1]
+            if len(q) > 1:
+                tall.append({"kind": "line", "pts": [rnd2(p) for p in q]})
     world = {
         "meta": {"id": tid, "place": town["name"], "place_en": town["name_en"], "origin_latlon": bw.HOME, "origin_note": town["home_note"],
                  "units": "metres; x east, y north, z up relative to origin ground", "origin_elevation_m_asl": round(terrain.abs0, 1),
-                 "attribution": "Map data (c) OpenStreetMap contributors (ODbL). Elevation: Mapzen terrain tiles (SRTM)."},
-        "terrain": {"x0": terrain.x0, "y0": terrain.y0, "cell": bw.CELL, "nx": terrain.nx, "ny": terrain.ny,
+                 "attribution": ATTRIBUTION},
+        "terrain": {"x0": terrain.x0, "y0": terrain.y0, "cell": terrain.cell, "nx": terrain.nx, "ny": terrain.ny,
                     "h_cm": [int(round(v * 100)) for v in terrain.h.ravel()]},
         "buildings": buildings, "roads": roads, "areas": areas, "points": points, "places": places, "walls": walls,
-        "species": SPECIES, "trees_packed": trees}
+        "tall": tall, "species": SPECIES, "trees_packed": trees, "rocks_packed": rocks}
     out = ROOT / "web" / "worlds"; out.mkdir(exist_ok=True)
+    land(out, tid, terrain)
+    topo_map.build(world, terrain, out / f"{tid}_topo.jpg", ROOT / "docs" / f"topo_{tid}.png")
     (out / f"{tid}.json").write_text(json.dumps(world, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     svg(world, terrain, ROOT / "docs" / f"preview_{tid}.svg")
     km = sum(LineString(r["pts"]).length for r in roads if r["drivable"]) / 1000
-    print(f"{tid}: {(terrain.nx - 1) * bw.CELL:.0f} x {(terrain.ny - 1) * bw.CELL:.0f} m, relief {terrain.h.min():.0f}..{terrain.h.max():.0f} m, "
+    print(f"{tid}: {(terrain.nx - 1) * terrain.cell:.0f} x {(terrain.ny - 1) * terrain.cell:.0f} m, relief {terrain.h.min():.0f}..{terrain.h.max():.0f} m, "
           f"{len(buildings)} buildings, {len(roads)} roads ({km:.1f} km drivable), {len(areas)} areas, {len(points)} points, "
           f"{len(places)} places, {len(walls)} walls, {len(trees) // 4} trees, file {(out / f'{tid}.json').stat().st_size // 1024} KB")
 
 
+def built_up(ways):
+    """The town's own built-up area: named land-use outlines, and the plots of its streets."""
+    he = lambda t: any("\u0590" <= c <= "\u05ff" for c in t.get("name", ""))
+    return unary_union([Polygon(w["pts"]).buffer(25) for w in ways if w["closed"] and "poly" not in w and w["tags"].get("landuse") in ("residential", "industrial", "commercial", "retail") and he(w["tags"])]
+                       + [LineString(w["pts"]).buffer(55) for w in ways if w["tags"].get("highway") in ("residential", "living_street", "tertiary") and he(w["tags"])])
+
+
+def missing(buildings, roads, ways, terrain, clip, tiles):
+    """Houses that exist but are not in OpenStreetMap yet: building outlines from aerial images, only inside the town's own built-up area."""
+    town = built_up(ways)
+    near = unary_union([LineString(r["pts"]).buffer(45) for r in roads if r["kind"] in ("residential", "tertiary")])
+    have = [Polygon(b["poly"]).buffer(1.5) for b in buildings]; have += [LineString(r["pts"]).buffer(r["width"] / 2 + 0.5) for r in roads]
+    tree, out = STRtree(have), []; prepare(town); prepare(near)
+    for k, q in enumerate(geo.footprints()):
+        poly = Polygon([bw.proj(la, lo) for lo, la in q])
+        if not poly.is_valid or poly.area < 45 or not clip.contains(poly) or not town.contains(poly.centroid) or not near.contains(poly.centroid) or len(tree.query(poly, predicate="intersects")):
+            continue
+        poly = poly.simplify(0.3); ring = list(poly.exterior.coords)[:-1]; ring = ring if poly.exterior.is_ccw else ring[::-1]; c = poly.centroid
+        kind = "house" if poly.area < 420 else "public"; floors = 2 if bw.h01(k, "ms") < 0.75 else 1
+        out.append({"id": str(9000000000 + k), "poly": [rnd2(p) for p in ring], "height": round(floors * 3.0 + 0.4, 1), "floors": floors, "roof": "tile" if kind == "house" and bw.h01(k, "r") < tiles(c.x, c.y) else "flat", "kind": kind, "area": round(poly.area)})
+    return out
+
+
+def land(out, tid, t):
+    """The land round the town: colours from Sentinel-2 and coarse height grids."""
+    far = tr.far_rings(t)
+    (out / f"{tid}_far.json").write_text(json.dumps({"rings": far}, separators=(",", ":")))
+    def save(name, x0, y0, x1, y1, w, h, wide, q):
+        X, Y = np.meshgrid(x0 + (np.arange(w) + 0.5) / w * (x1 - x0), y1 - (np.arange(h) + 0.5) / h * (y1 - y0)); lat, lon = t.geo(X, Y)
+        Image.fromarray(tr.ground_rgb(lat, lon, wide).astype(np.uint8)).save(out / f"{tid}_{name}.jpg", quality=q)
+    save("land", t.x0, t.y0, t.x1, t.y1, 512, 512, False, 88)
+    for name, r, wide in (("near", far[0], False), ("far", far[1], True)):
+        a = (r["n"] - 1) * r["cell"]; save(name, r["x0"], r["y0"], r["x0"] + a, r["y0"] + a, 1024, 1024, wide, 84)
+
+
 def scatter(buildings, roads, areas, terrain, seed=11):
-    """Trees are NOT in OSM here. Plant them by rule: gardens near houses, rows along the main streets, dense woods in
-    forest polygons, shade trees in parks. Returned packed as [x*10, y*10, scale*100, species index, ...]."""
+    """Trees and rocks where the real ones are. How green each spot is comes from Sentinel-2 (end of the dry season, so only trees and
+    watered gardens show), tall crowns from the 1 m canopy height map. Orchards and olive groves stand in rows. The species is chosen by
+    the kind of place. Returned packed: trees [x*10, y*10, scale*100, species index, ...], rocks [x*10, y*10, size*100, ...]."""
     rng = np.random.default_rng(seed)
     bpolys = [Polygon(b["poly"]) for b in buildings]
     road_ls = [(r, LineString(r["pts"])) for r in roads]
     blocked = unary_union([p.buffer(1.6) for p in bpolys] + [ls.buffer(r["width"] / 2 + (2.4 if r["kind"] in ("tertiary", "residential") else 1.0)) for r, ls in road_ls]
                           + [Polygon(a["poly"]).buffer(1) for a in areas if a["kind"] in ("parking", "pitch", "pool", "water", "track") and len(a["poly"]) >= 3])
-    homes = unary_union([p.buffer(11) for p, b in zip(bpolys, buildings) if b["kind"] == "house"])
+    homes = unary_union([p.buffer(13) for p, b in zip(bpolys, buildings) if b["kind"] == "house"])
     def U(kinds):
         ps = [Polygon(a["poly"]).buffer(0) for a in areas if a["kind"] in kinds and len(a["poly"]) >= 3]
         return unary_union(ps) if ps else Point(1e9, 1e9)
-    forest, scrub, parks, orchard, farm = U(("forest",)), U(("scrub",)), U(("park", "playground", "green", "dog_park", "school", "cemetery", "sports")), U(("orchard",)), U(("farm",))
+    zones = [("home", homes), ("park", U(("park", "playground", "green", "dog_park", "school", "cemetery", "sports"))), ("orchard", U(("orchard",))), ("forest", U(("forest",))), ("scrub", U(("scrub",))), ("farm", U(("farm",)))]
+    blocked2 = blocked.buffer(2)
+    for g in [blocked, blocked2] + [q[1] for q in zones]:
+        prepare(g)
+
+    def zone(x, y):
+        z = np.full(len(x), "open", dtype=object)
+        for n, g in reversed(zones):
+            z[contains_xy(g, x, y)] = n
+        return z
     x0, y0, x1, y1 = terrain.x0 + 6, terrain.y0 + 6, terrain.x1 - 6, terrain.y1 - 6
-    n = int((x1 - x0) * (y1 - y0) / 26)
-    xs, ys, u = rng.uniform(x0, x1, n), rng.uniform(y0, y1, n), rng.uniform(0, 1, n)
-    ok = ~contains_xy(blocked, xs, ys)
-    inF, inS, inP, inO, inFa, inH = (contains_xy(g, xs, ys) for g in (forest, scrub, parks, orchard, farm, homes))
-    p = np.where(inF, 0.6, np.where(inP, 0.22, np.where(inO, 0.5, np.where(inS, 0.2, np.where(inFa, 0.012, np.where(inH, 0.13, 0.035))))))
-    keep = np.nonzero(ok & (u < p))[0]
-    mix = {"forest": (["pine", "cypress", "oak", "carob", "eucalyptus", "olive"], [0.42, 0.14, 0.16, 0.12, 0.08, 0.08]),
+    PX, PY, PS, PZ = [], [], [], []
+    # 1. crowns seen in the canopy height map
+    ch = geo.canopy(); ly, lx = np.nonzero((ch.a >= 3) & (ch.a == maximum_filter(ch.a, 5)))
+    lon, lat = np.degrees((ch.x0 + lx * ch.sx) / geo.R), np.degrees(2 * np.arctan(np.exp((ch.y0 - ly * ch.sy) / geo.R)) - math.pi / 2)
+    cx, cy = terrain.proj(lat, lon); hh = ch.a[ly, lx].astype(float); ok = (cx > x0) & (cx < x1) & (cy > y0) & (cy < y1); cx, cy, hh = cx[ok], cy[ok], hh[ok]
+    ok = ~contains_xy(blocked, cx, cy); cx, cy, hh = cx[ok], cy[ok], hh[ok]; taken = {}
+    def free(x, y, d):
+        c = (int(x // 5), int(y // 5))
+        for i in range(-1, 2):
+            for j in range(-1, 2):
+                for q in taken.get((c[0] + i, c[1] + j), ()):
+                    if (q[0] - x) ** 2 + (q[1] - y) ** 2 < d * d:
+                        return False
+        taken.setdefault(c, []).append((x, y)); return True
+    for i in np.argsort(-hh):
+        if free(cx[i], cy[i], 3.4):
+            PX.append(cx[i]); PY.append(cy[i]); PS.append(float(np.clip(hh[i] / 7.0, 0.75, 1.5)))
+    n_crowns = len(PX)
+    # 2. rows in groves and orchards
+    for a in areas:
+        if a["kind"] != "orchard" or len(a["poly"]) < 3:
+            continue
+        g = Polygon(a["poly"]).buffer(0).buffer(-2.5)
+        if g.is_empty:
+            continue
+        rc = list(Polygon(a["poly"]).minimum_rotated_rectangle.exterior.coords); e = max(zip(rc[:-1], rc[1:]), key=lambda q: math.dist(*q)); an = math.atan2(e[1][1] - e[0][1], e[1][0] - e[0][0]); c = g.centroid; L = math.dist(rc[0], rc[2]) / 2 + 8
+        U_, V_ = np.meshgrid(np.arange(-L, L, 5.4), np.arange(-L, L, 6.4)); gx, gy = (c.x + U_ * math.cos(an) - V_ * math.sin(an)).ravel(), (c.y + U_ * math.sin(an) + V_ * math.cos(an)).ravel()
+        k = contains_xy(g, gx, gy); gx, gy = gx[k], gy[k]; k = ~contains_xy(blocked, gx, gy) & (gx > x0) & (gx < x1) & (gy > y0) & (gy < y1); gx, gy = gx[k], gy[k]
+        k = rng.random(len(gx)) < np.clip(tr.ndvi(terrain, gx, gy) * 2.6, 0.25, 0.95)
+        for x, y in zip(gx[k] + rng.normal(0, 0.3, k.sum()), gy[k] + rng.normal(0, 0.3, k.sum())):
+            if free(x, y, 3.0):
+                PX.append(x); PY.append(y); PS.append(0.8 + 0.25 * rng.random())
+    # 3. the rest by greenness
+    n = int((x1 - x0) * (y1 - y0) / 13); xs, ys = rng.uniform(x0, x1, n), rng.uniform(y0, y1, n); k = ~contains_xy(blocked, xs, ys); xs, ys = xs[k], ys[k]
+    z, v = zone(xs, ys), tr.ndvi(terrain, xs, ys); ramp = lambda lo, hi: np.clip((v - lo) / (hi - lo), 0, 1)
+    p = np.select([z == "home", z == "park", z == "forest", z == "scrub", z == "farm", z == "orchard"], [0.03 + 0.13 * ramp(0.15, 0.45), 0.01 + 0.2 * ramp(0.18, 0.5), 0.03 + 0.36 * ramp(0.2, 0.5), 0.01 + 0.17 * ramp(0.17, 0.42), 0.02 * ramp(0.3, 0.5), 0 * v], 0.008 + 0.15 * ramp(0.18, 0.45))
+    for i in np.nonzero(rng.random(len(xs)) < p)[0]:
+        if free(xs[i], ys[i], 2.6):
+            PX.append(xs[i]); PY.append(ys[i]); PS.append(0.72 + 0.45 * rng.random())
+    PX, PY, PS = np.array(PX), np.array(PY), np.array(PS); PZ, PV = zone(PX, PY), tr.ndvi(terrain, PX, PY)
+    mix = {"forest": (["pine", "cypress", "oak", "carob", "eucalyptus", "olive", "bushRound"], [0.52, 0.1, 0.1, 0.09, 0.03, 0.06, 0.1]),
            "park": (["ficus", "jacaranda", "pine", "poinciana", "olive", "datePalm", "oak", "cypress", "eucalyptus"], [0.2, 0.13, 0.15, 0.1, 0.12, 0.08, 0.1, 0.07, 0.05]),
-           "orchard": (["citrus", "olive", "pomegranate"], [0.6, 0.3, 0.1]),
-           "scrub": (["bushRound", "carob", "cactus", "olive", "oak", "agave"], [0.4, 0.18, 0.1, 0.14, 0.12, 0.06]),
+           "orchard": (["olive", "citrus"], [0.9, 0.1]) if terrain.home[0] < 32.19 else (["citrus", "olive", "pomegranate"], [0.6, 0.3, 0.1]),
+           "scrub": (["bushRound", "carob", "olive", "oak", "cactus", "agave"], [0.72, 0.09, 0.07, 0.09, 0.02, 0.01]),
            "home": (["citrus", "olive", "cypress", "fanPalm", "datePalm", "ficus", "pomegranate", "bougainTree", "pine", "jacaranda", "bushRound", "agave"],
                     [0.15, 0.13, 0.14, 0.07, 0.06, 0.09, 0.06, 0.08, 0.07, 0.05, 0.08, 0.02]),
-           "open": (["olive", "carob", "pine", "bushRound", "oak", "cactus"], [0.25, 0.15, 0.15, 0.25, 0.12, 0.08])}
+           "farm": (["olive", "carob", "pine", "bushRound", "oak", "cactus"], [0.25, 0.15, 0.15, 0.25, 0.12, 0.08]),
+           "open": (["bushRound", "olive", "carob", "oak", "pine", "cactus"], [0.62, 0.13, 0.08, 0.09, 0.06, 0.02])}
     out = []
-    for i in keep:
-        z = "forest" if inF[i] else "park" if inP[i] else "orchard" if inO[i] else "scrub" if inS[i] else "open" if inFa[i] else "home" if inH[i] else "open"
-        names, pr = mix[z]
-        sp = names[int(rng.choice(len(names), p=pr))]
-        out += [int(round(xs[i] * 10)), int(round(ys[i] * 10)), int(round((0.75 + 0.5 * rng.random()) * 100)), SP[sp]]
+    for i in range(len(PX)):
+        nm, pr = mix[PZ[i]]
+        if i < n_crowns and PZ[i] in ("scrub", "open", "farm"):            # a tall crown on the hillside is a tree, not a bush
+            nm, pr = ["pine", "oak", "carob", "olive", "eucalyptus"], [0.4, 0.2, 0.18, 0.14, 0.08]
+        sp = nm[int(rng.choice(len(nm), p=pr))]
+        out += [int(round(PX[i] * 10)), int(round(PY[i] * 10)), int(round(PS[i] * 100)), SP[sp]]
+    print(f"trees: {n_crowns} crowns from the canopy map, {len(PX) - n_crowns} by greenness and in rows")
     # street trees in rows along the wide streets: one species per street, like real avenues
     ave = ["ficus", "jacaranda", "poinciana", "datePalm", "fanPalm", "pine", "olive", "cypress"]
     bl2 = unary_union([p.buffer(1.0) for p in bpolys])
     rd_only = unary_union([ls.buffer(r["width"] / 2 + 0.6) for r, ls in road_ls if r["drivable"]])
+    prepare(bl2); prepare(rd_only)
     for r, ls in road_ls:
         if r["kind"] not in ("tertiary", "residential") or r.get("rb") or ls.length < 40:
             continue
@@ -299,12 +466,18 @@ def scatter(buildings, roads, areas, terrain, seed=11):
                 if x0 < px < x1 and y0 < py < y1 and not contains_xy(bl2, px, py) and not contains_xy(rd_only, px, py):
                     out += [int(round(px * 10)), int(round(py * 10)), int(round((0.85 + 0.3 * bw.h01(f"{r['id']}{d:.0f}{sd}")) * 100)), SP[sp]]
             d += step
-    return out
+    # limestone outcrops on the open hillsides, more of them where the ground is steep and bare
+    n = int((x1 - x0) * (y1 - y0) / 110); xs, ys = rng.uniform(x0, x1, n), rng.uniform(y0, y1, n); k = ~contains_xy(blocked2, xs, ys); xs, ys = xs[k], ys[k]; z = zone(xs, ys)
+    sl = np.hypot(terrain.at(xs + 6, ys) - terrain.at(xs - 6, ys), terrain.at(xs, ys + 6) - terrain.at(xs, ys - 6)) / 12
+    p = np.where((z == "scrub") | (z == "open"), 0.1 + 1.6 * np.clip(sl - 0.05, 0, 0.35), np.where(z == "forest", 0.12, 0)); rocks = []
+    for i in np.nonzero(rng.random(len(xs)) < p)[0]:
+        rocks += [int(round(xs[i] * 10)), int(round(ys[i] * 10)), int(round((0.35 + 1.5 * rng.random() ** 3) * 100))]
+    return out, rocks
 
 
 def svg(world, t, path):
     x0, y0 = t.x0, t.y0
-    W, H = (t.nx - 1) * bw.CELL, (t.ny - 1) * bw.CELL
+    W, H = (t.nx - 1) * t.cell, (t.ny - 1) * t.cell
     P = lambda p: f"{p[0] - x0:.0f},{H - (p[1] - y0):.0f}"
     col = {"park": "#b9d8a0", "playground": "#d9e8a8", "pitch": "#9fce9f", "green": "#c5d9ad", "parking": "#d3d3d3", "forest": "#8fbf86", "scrub": "#c9d6a8",
            "farm": "#e6dfb5", "orchard": "#cfe0a0", "pool": "#7cc4e8", "dog_park": "#d8c89a", "school": "#f0e2c0", "retail": "#f3d9d9", "water": "#9cc9ee"}

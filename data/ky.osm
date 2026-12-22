@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<osm version="0.6" generator="openstreetmap-cgimap 2.1.1 (2784485 spike-06.openstreetmap.org)" copyright="OpenStreetMap and contributors" attribution="http://www.openstreetmap.org/copyright" license="http://opendatacommons.org/licenses/odbl/1-0/">
+<osm version="0.6" generator="openstreetmap-cgimap 2.1.1 (1906676 spike-08.openstreetmap.org)" copyright="OpenStreetMap and contributors" attribution="http://www.openstreetmap.org/copyright" license="http://opendatacommons.org/licenses/odbl/1-0/">
  <bounds minlat="32.2062000" minlon="34.9785000" maxlat="32.2342000" maxlon="35.0112000"/>
  <node id="246253817" visible="true" version="13" changeset="103805047" timestamp="2021-04-29T00:24:52Z" user="user_11422772" uid="11422772" lat="32.2149108" lon="34.9891577">
   <tag k="name" v="צור יגאל"/>
@@ -66707,7 +66707,7 @@
   <tag k="natural" v="scrub"/>
   <tag k="type" v="multipolygon"/>
  </relation>
- <relation id="4733524" visible="true" version="24" changeset="149994192" timestamp="2024-04-14T13:58:53Z" user="zstadler" uid="3127">
+ <relation id="4733524" visible="true" version="25" changeset="193581363" timestamp="2026-12-21T10:43:23Z" user="Tommizanot" uid="23396370">
   <member type="node" ref="1567046521" role="admin_centre"/>
   <member type="way" ref="37145933" role="outer"/>
   <member type="way" ref="37145938" role="outer"/>
@@ -66735,6 +66735,7 @@
   <tag k="name:es" v="Gobernación de Calquelia"/>
   <tag k="name:fr" v="Gouvernorat de Qalqilya"/>
   <tag k="name:he" v="נפת קלקיליה"/>
+  <tag k="name:it" v="Governatorato di Qalqiliya"/>
   <tag k="name:ru" v="провинция Калькилия"/>
   <tag k="ref" v="QQA"/>
   <tag k="sorting_name:fr" v="Qalqilya"/>
@@ -66744,7 +66745,7 @@
   <tag k="wikipedia" v="en:Qalqilya Governorate"/>
   <tag k="wikipedia:en" v="Qalqilya Governorate"/>
  </relation>
- <relation id="4733528" visible="true" version="25" changeset="149994267" timestamp="2024-04-14T14:01:09Z" user="zstadler" uid="3127">
+ <relation id="4733528" visible="true" version="26" changeset="193581538" timestamp="2026-12-21T10:47:10Z" user="Tommizanot" uid="23396370">
   <member type="way" ref="887627432" role="outer"/>
   <member type="way" ref="97193825" role="outer"/>
   <member type="way" ref="97193949" role="outer"/>
@@ -66773,6 +66774,7 @@
   <tag k="name:es" v="Gobernación de Tulcarem"/>
   <tag k="name:fr" v="Gouvernorat de Tulkarem"/>
   <tag k="name:he" v="נפת טולכרם"/>
+  <tag k="name:it" v="Governatorato di Tulkarm"/>
   <tag k="name:ru" v="провинция Тулькарм"/>
   <tag k="name:ur" v="محافظہ طولکرم"/>
   <tag k="ref" v="TKM"/>
