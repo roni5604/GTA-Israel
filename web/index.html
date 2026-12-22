@@ -518,6 +518,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
 <script src="js/vehicles.js"></script>
 <script src="js/kit_house.js"></script>
 <script src="js/houses.js"></script>
+<script src="js/yards.js"></script>
 <script src="js/foliage.js"></script>
 <script src="js/flora.js"></script>
 <script src="js/meadow.js"></script>
@@ -613,7 +614,8 @@ function H(x, y) {
   return HOV !== null && HOV.flag[k] !== 0 ? b + HOV.at(k, fx, fy) : b;
 }
 let GOFF = null;            // height of the surface above H: roadway, pavement, path (js/streets.js)
-function F0(x, y) { return H(x, y) + (GOFF === null ? 0.14 : GOFF(x, y)); }
+let YOFF = null;            // js/yards.js: pool decks and pool floors
+function F0(x, y) { if (YOFF !== null) { const d = YOFF(x, y); if (d !== null) return H(x, y) + d; } return H(x, y) + (GOFF === null ? 0.14 : GOFF(x, y)); }
 const V3 = (x, y, h) => new THREE.Vector3(x, h, -y);
 
 // ---------- renderer / scene ----------
@@ -824,6 +826,7 @@ let finishWalls = () => {};            // builds the wall mesh: called once the 
   }
   for (const b of W.buildings) { if (b.kind === 'greenhouse') b.height = 3.2; let x = 0, y = 0; for (const q of b.poly) { x += q[0] / b.poly.length; y += q[1] / b.poly.length; } let per = 0; for (let k = 0; k < b.poly.length; k++) { const a = b.poly[k], d = b.poly[(k + 1) % b.poly.length]; per += Math.hypot(d[0] - a[0], d[1] - a[1]); } if (2 * b.area / per < 2.4 && b.kind !== 'public') { b.floors = 1; b.height = 3.1; b.roof = 'flat'; b.kind = 'shed'; } }
   W.buildings.forEach((b, bi) => {
+    if (window.YARDS && window.YARDS.look) window.YARDS.look(b, Math.imul(Math.abs(+b.id) || bi, 2654435761) >>> 0, b.poly[0][0], b.poly[0][1]);
     const P = b.poly, n = P.length, c = b.wallc ? b.wallc : b.kind === 'greenhouse' ? [0.92, 0.95, 0.92] : b.kind === 'industrial' ? [0.82, 0.82, 0.8] : walls[(Math.abs(+b.id) || bi) % walls.length], z0 = b.ground, z1 = b.ground + b.height, zb = b.ground_min - 0.6;
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, cx = 0, cy = 0, u = 0;
     for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); cx += p[0] / n; cy += p[1] / n; }
@@ -852,7 +855,7 @@ let finishWalls = () => {};            // builds the wall mesh: called once the 
     }
     b.obb = [ox, oy, ux, uy, hl, hw];
     if (b.roof === 'tile') {
-      const rc = ROOFC[(Math.abs(+b.id) || bi) % ROOFC.length], v = 0.9 + 0.18 * rnd(), rh = Math.max(0, hl - hw), rz = z1 + clamp(hw * 0.5, 1.1, 2.6), ov = 1.07;
+      const rc = b.roofc || ROOFC[(Math.abs(+b.id) || bi) % ROOFC.length], v = 0.9 + 0.18 * rnd(), rh = Math.max(0, hl - hw), rz = z1 + clamp(hw * 0.5, 1.1, 2.6), ov = 1.07;
       const ridge = q => { const t = clamp((q[0] - ox) * ux + (q[1] - oy) * uy, -rh, rh); return [ox + ux * t, oy + uy * t]; };
       if (HS) HS.tileRoof({ p: pp, c: pc, i: pi }, P, z1, rz, ridge, [rc[0] * v, rc[1] * v, rc[2] * v], c, b.kind === 'shed');
       else for (let i = 0; i < n; i++) {
@@ -889,7 +892,7 @@ let finishWalls = () => {};            // builds the wall mesh: called once the 
       // sills and shutter boxes stand out from the wall near the player
       const sill = makePool(HS.sillGeo(mergeParts), KITMAT, { range: TOUCH ? 110 : 130, shadow: !TOUCH, receive: true }), head = makePool(HS.headGeo(mergeParts), KITMAT, { range: 120, shadow: !TOUCH, receive: true });
       for (const w of HOUSEW) { if (w.b.kind !== 'house') continue; const ux = (w.d[0] - w.a[0]) / (w.len || 1), uy = (w.d[1] - w.a[1]) / (w.len || 1), ry = Math.atan2(uy, ux);
-        HS.windows(w.L, w.len, w.b.height, w.door == null ? -99 : w.door, w.sp, (s, f, y, hw, wh) => { const x = w.a[0] + ux * s, yy = w.a[1] + uy * s; sill.addAt(x, yy, w.b.ground + y, ry, hw, 1, 1); if (!TOUCH && w.st.kind === 0) head.addAt(x, yy, w.b.ground + y + wh, ry, hw, 1, 1); }); }
+        HS.windows(w.L, w.len, w.b.height, w.door == null ? -99 : w.door, w.sp, (s, f, y, hw, wh) => { const x = w.a[0] + ux * s, yy = w.a[1] + uy * s; sill.addAt(x, yy, w.b.ground + y, ry, hw, 1, 1); if (!TOUCH && w.st.kind === 0) head.addAt(x, yy, w.b.ground + y + wh, ry, hw, 1, 1); if (w.b.trim && window.YARDS) window.YARDS.window(w.b, w.st, x, yy, w.b.ground + y, ry, hw, wh, f); }); }
     }
     const a = new THREE.Mesh(g, wallMat); a.castShadow = a.receiveShadow = true; splitStatic(a, 192, 950);
   };
@@ -1044,6 +1047,7 @@ function meshPush(p, r, z) {            // parts of a model higher than a step a
 }
 // ---------- house lots: every house gets a yard with a fence, a gate, a path to the door and often a driveway ----------
 // Nothing of this is in OpenStreetMap: yards are laid out by rule from the house footprint and the nearest street.
+const YD = window.YARDS && window.YARDS.init ? window.YARDS : null;            // js/yards.js: plots, pools and the character of every garden
 const LOTS = [], LOTG = new Map(), PSLOTS = [], KP = new Map(), GATES = [];
 const hash32 = s => { let h = 2166136261; s = '' + s; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const seeded = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -1057,7 +1061,7 @@ function roadNear(x, y, skipR) {            // like roadInfo but reaches about 4
 }
 function inYard(x, y, m, before) {            // the lot whose yard contains the point (only lots numbered below `before`, if given)
   const L = LOTG.get(bkey(Math.floor(x / 32) + 2048, Math.floor(y / 32) + 2048)); if (!L) return null; m = m || 0;
-  for (const t of L) { if (before != null && t.i >= before) continue; const rx = x - t.ox, ry = y - t.oy, lf = rx * t.fx + ry * t.fy, ls = rx * t.sx + ry * t.sy; if (lf > -t.B - m && lf < t.F + m && Math.abs(ls) < t.Wd + m) return t; }
+  for (const t of L) { if (before != null && t.i >= before) continue; const rx = x - t.ox, ry = y - t.oy, lf = rx * t.fx + ry * t.fy, ls = rx * t.sx + ry * t.sy; if (lf > -t.B - m && lf < t.F + m && ls > -t.WL - m && ls < t.WR + m) return t; }
   return null;
 }
 const FENCE_H = Object.assign({ stone: 1.5, plaster: 1.3, stoneHigh: 1.7, slats: 1.6, bars: 1.4, hedge: 1.3, hedgeWall: 1.5, mesh: 2.2, picket: 0.9, bougain: 1.3, picketStone: 1.5, lattice: 1.8 }, KH && KH.FENCES ? Object.fromEntries(Object.entries(KH.FENCES).map(([k, v]) => [k, v.h])) : {});
@@ -1110,13 +1114,21 @@ const HOMEB = TOWN.home ? W.buildings.filter(b => b.kind === 'house').reduce((a,
     const sx = -fy, sy = fx, P = b.poly;
     const wallAt = lat => { let best = -1e9; const px = ox + sx * lat, py = oy + sy * lat; for (let k = 0; k < P.length; k++) { const a = P[k], d = P[(k + 1) % P.length], ex = d[0] - a[0], ey = d[1] - a[1], den = fx * ey - fy * ex; if (Math.abs(den) < 1e-6) continue; const t = ((a[0] - px) * ey - (a[1] - py) * ex) / den, u = ((a[0] - px) * fy - (a[1] - py) * fx) / den; if (u >= 0 && u <= 1 && t > best) best = t; } return best > -1e8 ? { x: px + fx * best, y: py + fy * best, t: best } : null; };
     let ds = (R() < 0.5 ? -1 : 1) * sh * (0.12 + 0.3 * R()), door = wallAt(ds); if (!door || door.t < fh * 0.55) { ds = 0; door = wallAt(0) || { x: ox + fx * fh, y: oy + fy * fh, t: fh }; }
-    let front = q.d < 60 ? clamp(roadNear(door.x, door.y).e - 2.0, 0, 9) : 3; { const gx = door.x + fx * front, gy = door.y + fy * front; for (let k = 0; k < 8 && front > 0 && roadInfo(gx - fx * k * 0.5, gy - fy * k * 0.5).d < 1.2; k++) front = Math.max(0, front - 0.5); }            // the fence line must stay off every road
+    if (YD && !home) { const clear = (w, l) => { for (const o of [0.8, 1.6, 2.6]) for (const e of [-0.55, 0.55]) if (inBuilding(ox + fx * (w.t + o) + sx * (l + e), oy + fy * (w.t + o) + sy * (l + e))) return false; return true; }; if (!clear(door, ds)) for (const l of [-ds, ds * 0.5, -ds * 0.5, 0, sh * 0.6, -sh * 0.6]) { const w = wallAt(l); if (w && w.t > fh * 0.55 && clear(w, l)) { ds = l; door = w; break; } } }            // not in a corner where a wall stands in the way
+    let front = q.d < 60 ? clamp(roadNear(door.x, door.y).e - 2.0, 0, 9) : 3; { const gx = door.x + fx * front, gy = door.y + fy * front; for (let k = 0; k < 8 && front > 0 && roadInfo(gx - fx * k * 0.5, gy - fy * k * 0.5).d < 1.2; k++) front = Math.max(0, front - 0.5);
+      if (YD && SR && q.d < 60 && !home) for (let k = 0; k < 28 && front > 0; k++) { let ok = true; for (const l of [-1, -0.5, 0, 0.5, 1]) { const x = door.x + fx * (front + 0.35) + sx * (l * (sh + 2) - ds), y = door.y + fy * (front + 0.35) + sy * (l * (sh + 2) - ds); if (roadInfo(x, y).d < 1.2 || SR.surface(x, y) || inBuilding(x, y)) { ok = false; break; } } if (!ok) break; front += 0.25; } }            // the fence line stays off every road, and reaches the pavement where the ground in between is empty
     const side = 2.2 + R() * 1.3, back = 3 + R() * 3.2;
     let r = R() * stot, style = 'stone'; for (const s of STY) { r -= s[1]; if (r <= 0) { style = s[0]; break; } } if (home) style = 'picketStone';
     const v = 0.9 + R() * 0.16; tintC.setRGB(v, v * (0.97 + R() * 0.05), v * (0.93 + R() * 0.07));
-    const lot = { wallAt, i: LOTS.length, b, ox, oy, fx, fy, sx, sy, fh, sh, F: door.t + front, B: fh + back, Wd: sh + side, front, back, door, ds, seed, R, style, home, road: q.d < 60, tint: tintC.clone(), lawn: LAWN[home ? 0 : Math.min(LAWN.length - 1, (R() * R() * LAWN.length * 1.25) | 0)] };
+    const lot = { wallAt, i: LOTS.length, b, ox, oy, fx, fy, sx, sy, fh, sh, F: door.t + front, B: fh + back, Wd: sh + side, WL: sh + side, WR: sh + side, front, back, door, ds, seed, R, style, home, road: q.d < 60, tint: tintC.clone(), lawn: LAWN[home ? 0 : Math.min(LAWN.length - 1, (R() * R() * LAWN.length * 1.25) | 0)] };
     b.lot = lot; LOTS.push(lot);
-    const rad = Math.hypot(lot.F + lot.B, lot.Wd * 2) / 2 + 2; for (let i = Math.floor((ox - rad) / 32); i <= Math.floor((ox + rad) / 32); i++) for (let j = Math.floor((oy - rad) / 32); j <= Math.floor((oy + rad) / 32); j++) { const k = bkey(i + 2048, j + 2048); let L = LOTG.get(k); if (!L) LOTG.set(k, L = []); L.push(lot); }
+    const rad = Math.hypot(lot.F + lot.B, lot.Wd * 2) / 2 + (YD ? 14 : 2); for (let i = Math.floor((ox - rad) / 32); i <= Math.floor((ox + rad) / 32); i++) for (let j = Math.floor((oy - rad) / 32); j <= Math.floor((oy + rad) / 32); j++) { const k = bkey(i + 2048, j + 2048); let L = LOTG.get(k); if (!L) LOTG.set(k, L = []); L.push(lot); }
+  }
+  if (YD) {
+    const other = (x, y, m, me) => { const L = LOTG.get(bkey(Math.floor(x / 32) + 2048, Math.floor(y / 32) + 2048)); if (L) for (const t of L) { if (t === me) continue; const rx = x - t.ox, ry = y - t.oy, lf = rx * t.fx + ry * t.fy, ls = rx * t.sx + ry * t.sy; if (lf > -t.B - m && lf < t.F + m && ls > -t.WL - m && ls < t.WR + m) return t; } return null; };
+    const env = { areas: W.areas, H, roadInfo, inBuilding, pointInPoly, seeded, makePool, kitPool, piece, addObs, looseObj, mergeParts, KITMAT, faceRot, inYardOther: other, get trees() { return W.trees; },
+      inBuildingOther(x, y, me) { const L = BGRID.get(bkey(Math.floor(x / BC) + 2048, Math.floor(y / BC) + 2048)); if (L) for (const b of L) if (b !== me && x > b.bb[0] - 0.6 && x < b.bb[2] + 0.6 && y > b.bb[1] - 0.6 && y < b.bb[3] + 0.6 && pointInPoly(x, y, b.poly)) return true; return false; } };
+    YD.init(env); YD.grow(LOTS, env); YOFF = YD.offset;
   }
   const put = (p, x, y, rot, s, tint, dh) => p ? p.addAt(x, y, H(x, y) + (dh || 0), rot, s == null ? 1 : s, null, null, tint) : -1;
   // paving that follows the ground: tilted along its run so it neither floats over a falling garden nor sinks into a rising one
@@ -1124,42 +1136,43 @@ const HOMEB = TOWN.home ? W.buildings.filter(b => b.kind === 'house').reduce((a,
   const layPath = (p, x, y, rot, len, dh) => { if (!p) return; const c = Math.cos(rot), s = Math.sin(rot); let h0 = H(x, y), k = (H(x + c * len, y + s * len) - h0) / len, up = 0; for (let t = 0; t <= 1; t += 0.2) up = Math.max(up, H(x + c * len * t, y + s * len * t) - h0 - k * len * t); if (Math.abs(k) < 0.004 && up < 0.01) return put(p, x, y, rot, 1, null, dh); _pq.setFromAxisAngle(_py, rot).multiply(_pt.setFromAxisAngle(_pa, Math.atan(k))); return p.add(new THREE.Matrix4().compose(_pp.set(x, h0 + dh + Math.min(up, 0.12), -y), _pq, _ps)); };
   const BINC = ['green', 'green', 'orange', 'blue', 'brown'], BUSH = ['round', 'round', 'box', 'lavender', 'rose', 'bougain'];
   for (const t of LOTS) {
-    const { ox, oy, fx, fy, sx, sy, F, B, Wd, R, style, ds, door, front } = t, L = (lf, ls) => [ox + fx * lf + sx * ls, oy + fy * lf + sy * ls], fr = faceRot(fx, fy), runF = Math.atan2(fy, fx);
+    const { ox, oy, fx, fy, sx, sy, F, B, Wd, WL, WR, R, style, ds, door, front } = t, L = (lf, ls) => [ox + fx * lf + sx * ls, oy + fy * lf + sy * ls], fr = faceRot(fx, fy), runF = Math.atan2(fy, fx);
     // door, step and path
     put(piece('door', [t.seed % 5], () => boxGeo(1.05, 2.1, 0.14, 0x5a3a22), 230), door.x + fx * 0.02, door.y + fy * 0.02, fr, 1, null, 0.02); t.b.hasDoor = true;
     const onWall = (x, y) => { let bw = null, bd = 0.6; for (const w of t.b.walls || []) { const ex = (w.d[0] - w.a[0]) / (w.len || 1), ey = (w.d[1] - w.a[1]) / (w.len || 1), s = (x - w.a[0]) * ex + (y - w.a[1]) * ey, d = Math.abs((x - w.a[0]) * ey - (y - w.a[1]) * ex); if (s >= 0 && s <= w.len && d < bd && ex * sx + ey * sy > 0.9) { bd = d; bw = { w, s }; } } return bw; };
     { const q = onWall(door.x, door.y); if (q) q.w.door = q.s; }
-    if (!t.road) { fenceRun(t, ...L(F, -Wd), sx, sy, Wd * 2, [[Wd + ds - 0.6, Wd + ds + 0.6]], 'hedge'); fenceRun(t, ...L(-B, Wd), -sx, -sy, Wd * 2, [], 'hedge'); fenceRun(t, ...L(F, Wd), -fx, -fy, F + B, [], 'hedge'); fenceRun(t, ...L(-B, -Wd), fx, fy, F + B, [], 'hedge'); continue; }
+    if (!t.road) { fenceRun(t, ...L(F, -WL), sx, sy, WL + WR, [[WL + ds - 0.6, WL + ds + 0.6]], 'hedge'); fenceRun(t, ...L(-B, WR), -sx, -sy, WL + WR, [], 'hedge'); fenceRun(t, ...L(F, WR), -fx, -fy, F + B, [], 'hedge'); fenceRun(t, ...L(-B, -WL), fx, fy, F + B, [], 'hedge'); continue; }
     const gaps = []; t.pathLen = Math.max(1, Math.round(front + 1.9));
     layPath(kitPool('path' + t.pathLen, KH && KH.paving && (() => KH.paving(1.25, t.pathLen, 'path', 1)), null, 150), door.x, door.y, runF, t.pathLen, 0.02);
     if (front >= 1.2) {
-      const gp = Wd + ds; gaps.push([gp - 0.55, gp + 0.55]); const g0 = L(F, ds - 0.55);
+      const gp = WL + ds; gaps.push([gp - 0.55, gp + 0.55]); const g0 = L(F, ds - 0.55);
       put(kitPool('gp' + style + (t.seed % 3), KH && (KH.gateOpen || KH.gate) && (() => (KH.gateOpen || KH.gate)(style, 'ped', 1.1, t.seed % 3)), () => mergeParts([[new THREE.BoxGeometry(0.2, 1.6, 0.2), FENCE_COL[style], new THREE.Matrix4().makeTranslation(0, 0.8, 0)], [new THREE.BoxGeometry(0.2, 1.6, 0.2), FENCE_COL[style], new THREE.Matrix4().makeTranslation(1.1, 0.8, 0)]]), 210), g0[0], g0[1], fr, 1, t.tint, -0.04);
       for (const e of [-0.62, 0.62]) { const gpost = L(F, ds + e); if (roadInfo(gpost[0], gpost[1]).d > 0.4) addObs(gpost[0], gpost[1], fr, 0.12, 0.12, FENCE_H[style] || 1.4); }
       put(piece('mailbox', [t.seed % 3], null), ...L(F + 0.28, ds + (R() < 0.5 ? -0.95 : 0.95)), fr);
       // driveway with a car gate on the far side from the door
-      if (front >= 5.3 && Wd * 2 >= 9.5 && (t.home || R() < 0.8)) {
-        const tc = -Math.sign(ds || 1) * (Wd - 1.95), dl = Math.round(Math.min(front, 6) + 1.9), c0 = L(F - Math.min(front, 6), tc), open = t.home || R() < 0.4; gaps.push([Wd + tc - 1.65, Wd + tc + 1.65]);
-        t.drive = { tc, len: dl, from: F - Math.min(front, 6) }; layPath(kitPool('drv' + dl, KH && KH.paving && (() => KH.paving(3.1, dl, 'pavers', 1)), null, 170), c0[0], c0[1], runF, dl, 0.02);
+      const dsd = -Math.sign(ds || 1), GA = YD && !t.home ? YD.garage(t, dsd) : null;            // the drive leads to a garage beside the house where there is room for one
+      if (GA || (front >= 5.3 && WL + WR >= 9.5 && (t.home || R() < 0.8))) {
+        const tc = GA ? GA.ls : dsd * ((dsd < 0 ? WL : WR) - 1.95), from = GA ? GA.f : F - Math.min(front, 6), dl = Math.round(F - from + 1.9), c0 = L(from, tc), open = t.home || R() < 0.4; gaps.push([WL + tc - 1.65, WL + tc + 1.65]);
+        t.drive = { tc, len: dl, from }; if (GA) YD.putGarage(t, GA); layPath(kitPool('drv' + dl, KH && KH.paving && (() => KH.paving(3.1, dl, 'pavers', 1)), null, 170), c0[0], c0[1], runF, dl, 0.02);
         const g1 = L(F, tc - 1.65), gk = open ? 'gateOpen' : 'gate'; put(kitPool('gc' + style + gk, KH && KH[gk] && (() => KH[gk](style, 'car', 3.3, t.seed % 2)), null, 210), g1[0], g1[1], fr, 1, t.tint, -0.04);
         if (!open) { const gm = L(F, tc); if (roadInfo(gm[0], gm[1]).d > 0.6) addObs(gm[0], gm[1], fr, 1.6, 0.12, FENCE_H[style] || 1.4); }
         GATES.push(L(F + 2.4, tc));
         const cp = L(F - 2.9, tc); if (R() < 0.66 && !inBuilding(cp[0], cp[1])) PSLOTS.push({ x: cp[0], y: cp[1], h: Math.atan2(-fy, -fx) + (R() < 0.3 ? Math.PI : 0), kind: 'drive', seed: t.seed });
-        if (R() < 0.24) put(piece('carport', [3.2, 5.2, t.seed % 3], null, 200), cp[0], cp[1], runF);
+        if (!GA && R() < 0.24) put(piece('carport', [3.2, 5.2, t.seed % 3], null, 200), cp[0], cp[1], runF);
       }
-      fenceRun(t, ...L(F, -Wd), sx, sy, Wd * 2, gaps, style);
+      fenceRun(t, ...L(F, -WL), sx, sy, WL + WR, gaps, style);
       // just inside the front fence: bins, bushes, a garden light
       const nb = 1 + (R() < 0.55 ? 1 : 0); for (let k = 0; k < nb; k++) { const bp = piece('bin', [BINC[(t.seed >> (k * 3)) % BINC.length]], () => boxGeo(0.55, 1.05, 0.7, 0x2c6b3a), 150); looseObj('wheelie', bp, put(bp, ...L(F - 0.75, ds + (ds > 0 ? 1 : -1) * (1.35 + k * 0.7)), fr)); }
-      if (front > 2.5) for (let k = 0, n = 1 + ((R() * 4) | 0); k < n; k++) { const ls = (R() * 2 - 1) * (Wd - 1); if (Math.abs(ls - ds) < 1.3 || (t.drive && Math.abs(ls - t.drive.tc) < 2.2)) continue; const bk = BUSH[(R() * BUSH.length) | 0], bv = (R() * 3) | 0, FL = window.FLORA && window.FLORA.ready ? window.FLORA : null, sp = { round: 'pittosporum', box: 'pittosporum', lavender: 'lavender', rose: 'hibiscus', bougain: 'lantana' }[bk]; put(FL ? leafFence(l => FL.tree(sp, bv & 1, l), 's' + sp + (bv & 1)) : piece('bush', [bk, bv], null, 150), ...L(F - 0.9, ls), R() * 6, 0.8 + R() * 0.5); }
+      if (front > 2.5) for (let k = 0, n = 1 + ((R() * 4) | 0); k < n; k++) { const ls = -WL + 1 + R() * (WL + WR - 2); if (Math.abs(ls - ds) < 1.3 || (t.drive && Math.abs(ls - t.drive.tc) < 2.2)) continue; const bk = BUSH[(R() * BUSH.length) | 0], bv = (R() * 3) | 0, FL = window.FLORA && window.FLORA.ready ? window.FLORA : null, sp = { round: 'pittosporum', box: 'pittosporum', lavender: 'lavender', rose: 'hibiscus', bougain: 'lantana' }[bk]; put(FL ? leafFence(l => FL.tree(sp, bv & 1, l), 's' + sp + (bv & 1)) : piece('bush', [bk, bv], null, 150), ...L(F - 0.9, ls), R() * 6, 0.8 + R() * 0.5); }
       if (front > 3 && R() < 0.3) put(piece('gardenLight', [], null, 140), ...L(F - front * 0.5, ds + 0.9), 0);
       if (t.home && KH && KH.utilityCabinet) put(piece('utilityCabinet', [3, 1], null, 200), ...L(F + 0.05, ds + (ds > 0 ? -1 : 1) * 2.6 - 1.5), fr);
     }
     const side = style === 'picketStone' || style === 'picket' || style === 'bars' ? (R() < 0.5 ? 'hedge' : 'plaster') : style;
-    fenceRun(t, ...L(F, Wd), -fx, -fy, F + B, [], side); fenceRun(t, ...L(-B, -Wd), fx, fy, F + B, [], side); fenceRun(t, ...L(-B, Wd), -sx, -sy, Wd * 2, [], R() < 0.5 ? 'hedge' : side);
-    // back yard life
+    fenceRun(t, ...L(F, WR), -fx, -fy, F + B, [], side); fenceRun(t, ...L(-B, -WL), fx, fy, F + B, [], side); fenceRun(t, ...L(-B, WR), -sx, -sy, WL + WR, [], R() < 0.5 ? 'hedge' : side);
+    // back yard life (without js/yards.js)
     const by = -(t.fh + t.back * 0.5), spot = () => L(by + (R() - 0.5) * 1.2, (R() * 2 - 1) * (t.sh - 0.5)), free = q => !inBuilding(q[0], q[1]) && roadInfo(q[0], q[1]).d > 1.5;
-    for (const [nm, args, pr, obs] of [['gardenTable', [t.seed % 3], 0.34, 1], ['trampoline', [], 0.1, 1.4], ['swingSet', [], 0.09, 1.2], ['bbq', [], 0.14, 0.4], ['kidsPool', [], 0.06, 0], ['doghouse', [], 0.1, 0.5], ['woodPile', [], 0.05, 0.6], ['bike', [], 0.12, 0], ['planter', [t.seed % 3], 0.3, 0.3]]) { if (R() > pr * (t.home ? 3 : 1)) continue; const q = spot(); if (!free(q)) continue; const yp = piece(nm, args, null, 130), yi = put(yp, q[0], q[1], R() * 6.28), yo = obs ? addObs(q[0], q[1], 0, obs, obs, 0.8) : null; if (YARD_LOOSE[nm]) looseObj(YARD_LOOSE[nm], yp, yi, yo); if (nm === 'doghouse') t.dog = q; }
-    if (t.back > 3.6 && R() < 0.28) { const q = L(-(t.fh + 1.7), 0); if (free(q)) put(piece('pergola', [4, 3, 2.5, t.seed % 2], null, 190), q[0], q[1], runF); }
+    if (!YD) for (const [nm, args, pr, obs] of [['gardenTable', [t.seed % 3], 0.34, 1], ['trampoline', [], 0.1, 1.4], ['swingSet', [], 0.09, 1.2], ['bbq', [], 0.14, 0.4], ['kidsPool', [], 0.06, 0], ['doghouse', [], 0.1, 0.5], ['woodPile', [], 0.05, 0.6], ['bike', [], 0.12, 0], ['planter', [t.seed % 3], 0.3, 0.3]]) { if (R() > pr * (t.home ? 3 : 1)) continue; const q = spot(); if (!free(q)) continue; const yp = piece(nm, args, null, 130), yi = put(yp, q[0], q[1], R() * 6.28), yo = obs ? addObs(q[0], q[1], 0, obs, obs, 0.8) : null; if (YARD_LOOSE[nm]) looseObj(YARD_LOOSE[nm], yp, yi, yo); if (nm === 'doghouse') t.dog = q; }
+    if (!YD && t.back > 3.6 && R() < 0.28) { const q = L(-(t.fh + 1.7), 0); if (free(q)) put(piece('pergola', [4, 3, 2.5, t.seed % 2], null, 190), q[0], q[1], runF); }
     // roof and wall extras
     const top = t.b.ground + t.b.height, tile = t.b.roof === 'tile', rz = tile ? clamp(Math.min(t.fh, t.sh) * 0.5, 1.1, 2.6) : 0;
     if (KH && KH.solarHeater && (t.home || R() < 0.86)) { const k = tile ? 0.42 : 0.3, hs = Math.min(t.fh, t.sh), x = ox - fx * (t.fh <= t.sh ? hs * k : 0) - sx * (t.fh > t.sh ? hs * k : 0), y = oy - fy * (t.fh <= t.sh ? hs * k : 0) - sy * (t.fh > t.sh ? hs * k : 0); piece('solarHeater', [t.seed % 3], null, 260).addAt(x, y, top + (tile ? rz * 0.5 : 0.15), fr + Math.PI); t.b.kitRoof = true; }
@@ -1176,7 +1189,9 @@ const HOMEB = TOWN.home ? W.buildings.filter(b => b.kind === 'house').reduce((a,
       const sides = t.b.walls.filter(w => w.len > 3 && Math.abs(((w.d[0] - w.a[0]) * fx + (w.d[1] - w.a[1]) * fy) / w.len) > 0.8);
       for (const w of sides) if (Q() < 0.75 && w.L.nc) { const cs = w.len / w.L.nc, c = (Q() * w.L.nc) | 0, s = (c + 0.5) * cs + w.L.hw + 0.55, f = t.b.floors >= 2 && Q() < 0.6 ? 1 : 0; if (s < w.len - 0.5 && (c === w.L.nc - 1 || cs - 2 * w.L.hw > 1.15)) { const q = S2(w, s, 0); piece('ac', [], null, 110).addAt(q[0], q[1], t.b.ground + f * 3 + (f ? 0.55 : 1.9), q[2], 1); } }
       if (t.b.roof === 'tile') for (const w of [dq && dq.w, bw]) if (w && w.len > 2.5) { const q = S2(w, 0.18, 0); piece('downpipe', [t.b.floors >= 2 ? 6.1 : 3.1, t.seed % 3], null, 150).addAt(q[0], q[1], t.b.ground, q[2], 1); }
+      if (YD && bw && bw.sp && bw.sp.floor === 0) { const q = S2(bw, bw.sp.s, 0); t.gdoor = (q[0] - ox) * sx + (q[1] - oy) * sy; }            // the terrace goes in front of the garden door
     }
+    if (YD) { YD.house(t); YD.plan(t); }
   }
   // cars parked along the kerb of the inner streets (one side per street), and in the bays of parking aisles
   const clearOf = (x, y, r) => { const L = RSEG.get(bkey(Math.floor(x / RC) + 2048, Math.floor(y / RC) + 2048)); if (L) for (const s of L) { if (s.r === r) continue; const a = s.a, ex = s.b[0] - a[0], ey = s.b[1] - a[1], t = clamp(((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1), 0, 1); if (Math.hypot(x - a[0] - ex * t, y - a[1] - ey * t) < s.r.width / 2 + 1.4) return false; } return true; };
@@ -1203,9 +1218,10 @@ const HOMEB = TOWN.home ? W.buildings.filter(b => b.kind === 'house').reduce((a,
     for (let k = 0; k < 4; k++) { const q = L(t.F + 2.7, t.ds + [-5.9, -3.1, 3.1, 5.9][k]);            // two bays on each side, the way out of the gate stays open
       if (!inBuilding(q[0], q[1])) t.court.push({ x: q[0], y: q[1], h: Math.atan2(-t.fy, -t.fx) }); }
     t.court.forEach((c, k) => { if (k !== 1) PSLOTS.push({ x: c.x, y: c.y, h: c.h + (k === 0 ? Math.PI : 0), kind: 'court', seed: 77 + k, type: k === 0 ? 'delivery' : k === 2 ? 'suv' : 'hatch', col: k === 0 ? 0xf2f2f2 : null }); });
-    W.trees.push({ species: 'fanPalm', x: L(t.F - 1.6, t.Wd - 1.3)[0], y: L(t.F - 1.6, t.Wd - 1.3)[1], s: 1 }, { species: 'pine', x: L(-t.B + 1.5, -t.Wd + 1.5)[0], y: L(-t.B + 1.5, -t.Wd + 1.5)[1], s: 1.1 }, { species: 'ficus', x: L(t.F - 1.2, -t.Wd + 1.4)[0], y: L(t.F - 1.2, -t.Wd + 1.4)[1], s: 0.55 }, { species: 'cypress', x: L(0, t.Wd - 0.9)[0], y: L(0, t.Wd - 0.9)[1], s: 1 }); }
+    W.trees.push({ species: 'fanPalm', x: L(t.F - 1.6, t.WR - 1.3)[0], y: L(t.F - 1.6, t.WR - 1.3)[1], s: 1 }, { species: 'pine', x: L(-t.B + 1.5, -t.WL + 1.5)[0], y: L(-t.B + 1.5, -t.WL + 1.5)[1], s: 1.1 }, { species: 'ficus', x: L(t.F - 1.2, -t.WL + 1.4)[0], y: L(t.F - 1.2, -t.WL + 1.4)[1], s: 0.55 }, { species: 'cypress', x: L(0, t.WR - 0.9)[0], y: L(0, t.WR - 0.9)[1], s: 1 }); }
   // trees must not stand on paths, driveways or in the house's own doorway
-  W.trees = W.trees.filter(tr => { const t = inYard(tr.x, tr.y, 0); if (!t) return true; const rx = tr.x - t.ox, ry = tr.y - t.oy, lf = rx * t.fx + ry * t.fy, ls = rx * t.sx + ry * t.sy; if (lf > t.fh - 0.5 && Math.abs(ls - t.ds) < 1.5) return false; if (t.drive && lf > t.drive.from - 1 && Math.abs(ls - t.drive.tc) < 2.6) return false; return Math.abs(Math.abs(ls) - t.Wd) > 0.9 && Math.abs(lf - t.F) > 0.9 && Math.abs(lf + t.B) > 0.9; });
+  if (YD) W.trees = W.trees.filter(tr => !YD.covered(tr.x, tr.y, 0.7));
+  W.trees = W.trees.filter(tr => { const t = inYard(tr.x, tr.y, 0); if (!t) return true; const rx = tr.x - t.ox, ry = tr.y - t.oy, lf = rx * t.fx + ry * t.fy, ls = rx * t.sx + ry * t.sy; if (lf > t.fh - 0.5 && Math.abs(ls - t.ds) < 1.5) return false; if (t.drive && lf > t.drive.from - 1 && Math.abs(ls - t.drive.tc) < 2.6) return false; if (t.garage && lf > t.garage[0] - 0.8 && lf < t.garage[2] + 0.8 && ls > t.garage[1] - 0.8 && ls < t.garage[3] + 0.8) return false; return Math.abs(ls + t.WL) > 0.7 && Math.abs(ls - t.WR) > 0.7 && Math.abs(lf - t.F) > 0.9 && Math.abs(lf + t.B) > 0.9; });
   finishWalls();
   console.info('[lots]', LOTS.length, 'yards,', PSLOTS.length, 'parking slots,', POOLS.reduce((a, p) => a + p.n, 0), 'pool instances');
 })();
@@ -1217,7 +1233,7 @@ function buildTerrain() {
   const n = T.nx * T.ny, kind = new Uint8Array(n), CODE = { parking: 2, pitch: 3, forest: 4, farm: 5, pool: 6, water: 6, dog_park: 7, scrub: 8, orchard: 9, park: 1, playground: 1, green: 1, garden: 1 };
   const raster = (bb, test, code) => { for (let j = Math.max(0, Math.floor((bb[1] - T.y0) / CELL)); j <= Math.min(T.ny - 1, Math.ceil((bb[3] - T.y0) / CELL)); j++) for (let i = Math.max(0, Math.floor((bb[0] - T.x0) / CELL)); i <= Math.min(T.nx - 1, Math.ceil((bb[2] - T.x0) / CELL)); i++) if (test(T.x0 + i * CELL, T.y0 + j * CELL)) kind[j * T.nx + i] = code; };
   for (const a of W.areas) { if (a.poly.length < 3) continue; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of a.poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } a.bb = [x0, y0, x1, y1]; if (CODE[a.kind]) raster(a.bb, (x, y) => pointInPoly(x, y, a.poly), CODE[a.kind]); }
-  for (const t of LOTS) { const r = Math.hypot(t.F + t.B, t.Wd * 2) / 2 + 1; t.bb = [t.ox - r, t.oy - r, t.ox + r, t.oy + r]; raster(t.bb, (x, y) => { const rx = x - t.ox, ry = y - t.oy, lf = rx * t.fx + ry * t.fy, ls = rx * t.sx + ry * t.sy; return lf > -t.B && lf < t.F && Math.abs(ls) < t.Wd; }, 10); }
+  for (const t of LOTS) { const r = Math.hypot(Math.max(t.F, t.B), Math.max(t.WL, t.WR)) + 1; t.bb = [t.ox - r, t.oy - r, t.ox + r, t.oy + r]; raster(t.bb, (x, y) => { const rx = x - t.ox, ry = y - t.oy, lf = rx * t.fx + ry * t.fy, ls = rx * t.sx + ry * t.sy; return lf > -t.B && lf < t.F && ls > -t.WL && ls < t.WR; }, 10); }
   const HZL = window.HORIZON && window.HORIZON.ready ? window.HORIZON : null, NAT = { 0: 1, 4: 1, 5: 1, 8: 1, 9: 1 };            // open land takes the colour it has from above (js/horizon.js)
   const pal = [[0.62, 0.55, 0.37], [0.30, 0.48, 0.22], [0.40, 0.40, 0.41], [0.22, 0.52, 0.27], [0.37, 0.41, 0.23], [0.66, 0.6, 0.38], [0.2, 0.5, 0.75], [0.6, 0.52, 0.36], [0.5, 0.52, 0.3], [0.45, 0.5, 0.28], [0.36, 0.5, 0.25]];
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), CS = 32, hh = (i, j) => HM[clamp(j, 0, T.ny - 1) * T.nx + clamp(i, 0, T.nx - 1)], S = CS * CELL;
@@ -1256,8 +1272,8 @@ function paintChunk(c) {
     else if (a.kind === 'farm' || a.kind === 'orchard') { g.save(); g.clip(); g.strokeStyle = 'rgba(90,70,40,.16)'; g.lineWidth = Math.max(1, 0.7 * k); for (let y = a.bb[1]; y < a.bb[3]; y += 3) { g.beginPath(); g.moveTo(X(a.bb[0]), Y(y)); g.lineTo(X(a.bb[2]), Y(y + (a.bb[2] - a.bb[0]) * 0.12)); g.stroke(); } g.restore(); }
     else if (a.kind === 'playground') { g.save(); g.clip(); g.fillStyle = 'rgba(214,90,60,.55)'; const mx = (a.bb[0] + a.bb[2]) / 2, my = (a.bb[1] + a.bb[3]) / 2; g.beginPath(); g.arc(X(mx), Y(my), Math.min(a.bb[2] - a.bb[0], a.bb[3] - a.bb[1]) * 0.3 * k, 0, 7); g.fill(); g.restore(); } }
   const rect = (t, f0, f1, s0, s1) => poly([[t.ox + t.fx * f0 + t.sx * s0, t.oy + t.fy * f0 + t.sy * s0], [t.ox + t.fx * f1 + t.sx * s0, t.oy + t.fy * f1 + t.sy * s0], [t.ox + t.fx * f1 + t.sx * s1, t.oy + t.fy * f1 + t.sy * s1], [t.ox + t.fx * f0 + t.sx * s1, t.oy + t.fy * f0 + t.sy * s1]]);
-  for (const t of LOTS) { if (!hit(t.bb)) continue; rect(t, -t.B, t.F, -t.Wd, t.Wd); g.fillStyle = t.lawn; g.fill(); g.lineWidth = Math.max(2, 1.3 * k); g.strokeStyle = 'rgba(58,86,44,.55)'; g.stroke();
-    if ((t.seed & 3) < 2) { rect(t, -t.fh - 2.6, -t.fh + 0.3, -t.sh * 0.75, t.sh * 0.75); g.fillStyle = (t.seed & 4) ? '#c9bca6' : '#a8805c'; g.fill(); }
+  for (const t of LOTS) { if (!hit(t.bb)) continue; const own = YD && YD.paint(t, g, rect, k); if (!own) { rect(t, -t.B, t.F, -t.WL, t.WR); g.fillStyle = t.lawn; g.fill(); g.lineWidth = Math.max(2, 1.3 * k); g.strokeStyle = 'rgba(58,86,44,.55)'; g.stroke(); }
+    if (!own && (t.seed & 3) < 2) { rect(t, -t.fh - 2.6, -t.fh + 0.3, -t.sh * 0.75, t.sh * 0.75); g.fillStyle = (t.seed & 4) ? '#c9bca6' : '#a8805c'; g.fill(); }
     if (t.home) { rect(t, t.F, t.F + 6.2, -9, 9); g.fillStyle = '#ad7767'; g.fill(); }
     if (t.drive) { rect(t, t.drive.from, t.F + 1.9, t.drive.tc - 1.6, t.drive.tc + 1.6); g.fillStyle = '#ad7767'; g.fill(); }
     if (t.road) { rect(t, t.door.t - 0.2, t.F + 1.9, t.ds - 0.65, t.ds + 0.65); g.fillStyle = '#d9d0c0'; g.fill(); } }
@@ -1272,11 +1288,11 @@ function paintChunk(c) {
 const DETAIL = (function () { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let s = 31; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 9000; i++) { const v = 128 + (r() - 0.5) * 150; x.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; x.fillRect(r() * 256, r() * 256, 1 + r() * 2, 1 + r() * 3); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; })();
 function groundDetail(sh) { sh.uniforms.detailMap = { value: DETAIL }; sh.fragmentShader = 'uniform sampler2D detailMap;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 0.74 + 0.52 * texture2D(detailMap, vUv * 40.0).g;'); }
-function groundTick(px, py) {            // paint the nearest unpainted chunk; free painted chunks that are far behind
+function groundTick(px, py, more) {            // paint the nearest unpainted chunk; free painted chunks that are far behind
   let best = null, bd = 1e9; for (const c of TCH) { const dx = Math.max(c.x0 - px, 0, px - c.x0 - c.S), dy = Math.max(c.y0 - py, 0, py - c.y0 - c.S), d = Math.hypot(dx, dy);
     if (c.g1) { const want = d > 330 ? c.g1 : c.g; if (c.m.geometry !== want) c.m.geometry = want; } c.m.visible = d < 1350;
     if (!c.tex && d < 240 * RNG + 40 && d < bd) { bd = d; best = c; } else if (c.tex && d > 620) { c.tex.dispose(); c.m.material.dispose(); c.m.material = c.mat; c.tex = null; } }
-  if (best) paintChunk(best);
+  if (best) { paintChunk(best); if (bd < 14 && (more || 0) < 3) groundTick(px, py, (more || 0) + 1); }            // the ground under and next to the player at once, the rest one by one
 }
 buildTerrain();
 const lampMat = new THREE.MeshBasicMaterial({ color: 0x555555 });
@@ -1299,6 +1315,7 @@ const CTX = { THREE, scene, W, TOWN, KY, TOUCH, RNG, H, rnd, seeded, hash32, cla
 if (SR) { SR.finish({ addObs, roadInfo }); CTX.tick.push(SR.tick); }
 if (window.MEADOW && window.MEADOW.build) { window.MEADOW.build({ T, scene, H, areas: W.areas, pointInPoly, inBuilding, inYard, surface: SR ? SR.surface : (x, y) => (offRoad(x, y, 0.5) ? 0 : 1) }); CTX.tick.push(window.MEADOW.tick); }
 CTX.nearObs = (x, y, r) => { const i = Math.floor(x / 8), j = Math.floor(y / 8); for (const L of [OBST.get(bkey(i + 2048, j + 2048))]) if (L) for (const o of L) { const dx = x - o.cx, dy = y - o.cy; if (Math.hypot(Math.max(0, Math.abs(dx * o.ux + dy * o.uy) - o.hl), Math.max(0, Math.abs(dy * o.ux - dx * o.uy) - o.hw)) < r) return true; } return false; };
+if (YD) try { YD.finish(Object.assign({ lampMat }, CTX)); } catch (e) { console.error('yards:', e); }
 if (window.POWER) try { window.POWER(CTX); } catch (e) { console.error('power:', e); }
 if (window.ROOFTOPS) try { window.ROOFTOPS(CTX); } catch (e) { console.error('rooftops:', e); }
 for (const [nm, fn] of [['places', window.TOWNPLACES && window.TOWNPLACES.build], ['dress', window.TOWNDRESS]]) if (fn) try { fn(CTX); } catch (e) { console.error('town module failed: ' + nm, e); }
@@ -1323,10 +1340,11 @@ function simpleTree(sp, lod) {            // stand-in shapes, used only when the
     W.trees = W.trees.filter(q => !(G.get(key(q.x, q.y)) || []).some(([x, y, t, w, out]) => { const dx = q.x - x, dy = q.y - y, lf = dx * t.fx + dy * t.fy; return lf > -1.5 && lf < out && Math.abs(dx * t.sx + dy * t.sy) < w; })); }
   // shrubs in the house gardens: a bed under the front windows and a loose row inside the fence, away from the door, the gate, the drive and whatever stands there
   if (SHRUB.hibiscus) for (const t of LOTS) {
+    if (/^(desert|med|modern|wild)$/.test(t.theme)) continue;            // these gardens have their own planting
     const R = seeded(t.seed ^ 0x5b1d), KIND = ['hibiscus', 'pittosporum', 'lantana', 'rosemary', 'oleander'], bed = KIND[(R() * 4) | 0], row = KIND[(R() * 5) | 0], base = W.trees.length;
-    const put = (lf, ls, sp) => { if (Math.abs(ls - t.ds) < 1.7 && lf > 0) return; if (t.drive && lf > t.drive.from - 1 && Math.abs(ls - t.drive.tc) < 2.5) return; if (lf > t.F - 0.95 || lf < 0.95 - t.B || Math.abs(ls) > t.Wd - 0.95) return; const x = t.ox + t.fx * lf + t.sx * ls, y = t.oy + t.fy * lf + t.sy * ls; if (inBuilding(x, y) || CTX.nearObs(x, y, 0.55) || !offRoad(x, y, 0.8)) return; for (let k = base; k < W.trees.length; k++) if (Math.hypot(W.trees[k].x - x, W.trees[k].y - y) < 1) return; W.trees.push({ species: sp, x, y, s: 0.8 + R() * 0.35 }); };
+    const put = (lf, ls, sp) => { if (Math.abs(ls - t.ds) < 1.7 && lf > 0) return; if (t.drive && lf > t.drive.from - 1 && Math.abs(ls - t.drive.tc) < 2.5) return; if (lf > t.F - 0.95 || lf < 0.95 - t.B || ls < 0.95 - t.WL || ls > t.WR - 0.95) return; const x = t.ox + t.fx * lf + t.sx * ls, y = t.oy + t.fy * lf + t.sy * ls; if (inBuilding(x, y) || (YD && YD.covered(x, y, 0.5)) || CTX.nearObs(x, y, 0.55) || !offRoad(x, y, 0.8)) return; for (let k = base; k < W.trees.length; k++) if (Math.hypot(W.trees[k].x - x, W.trees[k].y - y) < 1) return; W.trees.push({ species: sp, x, y, s: 0.8 + R() * 0.35 }); };
     if (R() < 0.75) for (let ls = 0.7 - t.sh; ls < t.sh - 0.5; ls += 1.25) { const w = t.wallAt(ls), p = R(); if (w && p < 0.72) put(w.t + 0.75, ls, bed); }
-    if (R() < 0.7) { const s = R() < 0.5 ? 1 : -1; for (let lf = 1.6 - t.B; lf < t.F - 1.5; lf += 1.9) if (R() < 0.45) put(lf, s * (t.Wd - 1.2), row); if (R() < 0.5) for (let ls = 1.6 - t.Wd; ls < t.Wd - 1.5; ls += 1.9) if (R() < 0.45) put(1.2 - t.B, ls, row); }
+    if (R() < 0.7) { const s = R() < 0.5 ? 1 : -1; for (let lf = 1.6 - t.B; lf < t.F - 1.5; lf += 1.9) if (R() < 0.45) put(lf, s < 0 ? 1.2 - t.WL : t.WR - 1.2, row); if (R() < 0.5) for (let ls = 1.6 - t.WL; ls < t.WR - 1.5; ls += 1.9) if (R() < 0.45) put(1.2 - t.B, ls, row); }
   }
   const tint = new THREE.Color(), tr = W.trees, pools = new Map(), TREEMAT = window.FOLIAGE ? window.FOLIAGE.patch(ENG.take('treeMaterial', KITMAT) || KITMAT.clone()) : ENG.take('treeMaterial', KITMAT) || KITMAT;            // js/wind.js: a copy of the kit material that sways
   const pool = (sp, v) => { const k = sp + v; let p = pools.get(k); if (!p) { const has = KS && KS.TREES && KS.TREES[sp]; const FL = window.FLORA && window.FLORA.ready && window.FLORA.has(sp) ? window.FLORA : null;            // js/flora.js: crowns of leaves
