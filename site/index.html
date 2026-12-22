@@ -508,7 +508,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
   <button id="rulesBtn" class="ghost">חוקי המשחק המלאים</button>
   <p>בטלפון משחקים לרוחב: אגודל שמאל מזיז את הדמות (עד הסוף לריצה), הכפתור הגדול מימין יורה או נותן אגרוף, וגרירה על המסך מכוונת.</p>
   <button id="go" disabled>טוען את הישוב…</button>
-  <div id="credit">נתוני מפה © תורמי OpenStreetMap (ODbL). גבהים: Copernicus DEM © DLR ו-Airbus Defence and Space, מסופק במסגרת COPERNICUS על ידי האיחוד האירופי ו-ESA; ALOS World 3D © JAXA; GEDTM30 (CC BY 4.0). צבעי הקרקע: נתוני Copernicus Sentinel מעובדים 2026. עצים: מפת גובה חופת עצים, Meta ו-WRI (CC BY 4.0). מבנים משלימים: Microsoft (ODbL). דמויות ואנימציות: Quaternius ו-Kenney (CC0). גובה הבתים מנוחש, צבע הגגות ומיקום העצים מוערכים מתצלומי לוויין.</div>
+  <div id="credit">נתוני מפה © תורמי OpenStreetMap (ODbL). גבהים: Copernicus DEM © DLR ו-Airbus Defence and Space, מסופק במסגרת COPERNICUS על ידי האיחוד האירופי ו-ESA; ALOS World 3D © JAXA; GEDTM30 (CC BY 4.0). צבעי הקרקע: נתוני Copernicus Sentinel מעובדים 2026. עצים: מפת גובה חופת עצים, Meta ו-WRI (CC BY 4.0). מבנים משלימים: Microsoft (ODbL). דמויות: MakeHuman (CC0). אנימציות ודמויות קלות: Quaternius ו-Kenney (CC0). גובה הבתים מנוחש, צבע הגגות ומיקום העצים מוערכים מתצלומי לוויין.</div>
 </div></div>
 <script>
 // runs before anything heavy loads, so a phone shows the landscape layout from the very first frame
@@ -524,6 +524,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
 <script src="js/noise.js"></script>
 <script src="js/meshopt_rt.js"></script>
 <script src="js/anim_ozz.js"></script>
+<script src="js/people.js"></script>
 <script src="js/phys.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/nav.js"></script>
@@ -1566,6 +1567,12 @@ const HERO = { hair: { style: 'fade', color: 0x9a7b4f }, stripe: 0xf2f2f2, long:
 let MODELS = [];
 async function loadModels() {
   const L = new THREE.GLTFLoader(); ENG.take('gltfLoader', L); const ld = u => new Promise((res, rej) => L.load(u, res, undefined, rej)), limit = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  if (QUALITY === 'high' && window.PEOPLE && ENG.enabled('people')) {            // js/people.js: about 40 realistic people. If they cannot be loaded, the two base bodies below take over
+    try {
+      const [anim] = await limit(Promise.all([ENG.take('animClips', 'q') || ld('models/q/ual1.glb'), window.PEOPLE.load(['hero'])]), 60000), clips = {};
+      for (const c of anim.animations) clips[c.name] = c; window.PEOPLE.setClips(clips); return window.PEOPLE.list.map(n => window.PEOPLE.models[n]);
+    } catch (e) { console.warn('realistic people failed, trying the base bodies', e); }
+  }
   if (QUALITY === 'high') {
     try {
       const [anim, male, female] = await limit(Promise.all([ENG.take('animClips', 'q') || ld('models/q/ual1.glb'), ld('models/q/male.gltf'), ld('models/q/female.gltf')]), 60000);            // an animation module (js/anim_ozz.js) may bring the clips itself
@@ -1579,12 +1586,30 @@ async function loadModels() {
   });
 }
 try { if (THREE.GLTFLoader && THREE.SkeletonUtils) MODELS = await loadModels(); } catch (e) { console.warn('character models not loaded, using simple figures', e); MODELS = []; }
-const HIGH = MODELS.length > 0 && MODELS[0].kind === 'q';
+const HIGH = MODELS.length > 0 && MODELS[0].kind === 'q', REAL = HIGH && !!MODELS[0].real;
+// who plays whom: residents by chance (their own dice, so the town is laid out the same as before), police, clerks and friends from their own lists
+const CAST = { dice: ENG.rng(4711), bag: {}, tag(t) { return MODELS.filter(m => (m.meta.tags || []).includes(t)); },
+  // everybody of a group once before anybody comes twice
+  draw(key, list) { let b = this.bag[key]; if (!b || !b.length) { b = this.bag[key] = list.slice(); for (let i = b.length - 1; i > 0; i--) { const j = (this.dice() * (i + 1)) | 0; [b[i], b[j]] = [b[j], b[i]]; } } return b.pop(); },
+  pick(idx, o) {
+    if (o.who && window.PEOPLE.models[o.who]) return window.PEOPLE.models[o.who];
+    if (o.police) return this.draw('police', this.tag('police')); if (o.clerk) return this.draw('clerk', this.tag('clerk'));
+    return o.tough ? this.draw('tough', this.tag('res').filter(m => !m.meta.tags.includes('old'))) : this.draw('res', this.tag('res'));
+  },
+  colors(M, o) {            // clothes in other colours now and then, so the same person rarely looks the same twice
+    const d = this.dice, any = a => a[(d() * a.length) | 0], c = {}; if (o.shirt != null) c.top = o.shirt; if (o.pants != null) c.bottom = o.pants;
+    if (!o.who && !o.police) { if (c.top == null && d() < 0.7) c.top = any(OUTFIT_SHIRTS); if (c.bottom == null && d() < 0.5) c.bottom = any(OUTFIT_PANTS); const t = 0.9 + d() * 0.12; c.skin = new THREE.Color(Math.min(1, t * 1.01), t * 0.99, t * 0.975).getHex(); }
+    return c;
+  } };
+function setReal(g, idx, o) {
+  const M = CAST.pick(idx, o), inner = THREE.SkeletonUtils.clone(M.scene), body = inner.getObjectByName('BODY'); inner.rotation.y = Math.PI / 2;
+  body.material = window.PEOPLE.material(M, CAST.colors(M, o)); body.castShadow = body.receiveShadow = true; body.frustumCulled = true; Object.assign(g.userData, { body, lods: M.lods, lod: null, person: M }); window.PEOPLE.setLod(g.userData, 99); return [M, inner];
+}
 function setModel(g, idx, o) {
-  o = o || {}; const u = g.userData, M = MODELS[idx % MODELS.length]; if (u.inner) g.remove(u.inner);
-  const inner = THREE.SkeletonUtils.clone(M.scene); inner.scale.setScalar(M.scale); inner.rotation.y = Math.PI / 2;
-  inner.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; if (o.tint && M.kind === 'k') { m.material = m.material.clone(); m.material.color.setHex(o.tint); } } });
-  if (M.kind === 'q') {
+  o = o || {}; const u = g.userData; if (u.inner) g.remove(u.inner); let M, inner;
+  if (REAL) [M, inner] = setReal(g, idx, o); else { M = MODELS[idx % MODELS.length]; inner = THREE.SkeletonUtils.clone(M.scene); inner.scale.setScalar(M.scale); inner.rotation.y = Math.PI / 2; }
+  if (!REAL) inner.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; if (o.tint && M.kind === 'k') { m.material = m.material.clone(); m.material.color.setHex(o.tint); } } });
+  if (M.kind === 'q' && !REAL) {
     const body = inner.getObjectByName('BODY'); let geo;
     if (o.shirt != null) geo = outfitGeo(M, o.shirt, o.pants != null ? o.pants : 0x2d3550, !!o.long, false, o.shoe != null ? o.shoe : 0x1a1a1c, o.stripe);
     else { if (M.outfits.length < 12) M.outfits.push(outfitGeo(M, OUTFIT_SHIRTS[(rnd() * OUTFIT_SHIRTS.length) | 0], OUTFIT_PANTS[(rnd() * OUTFIT_PANTS.length) | 0], rnd() < 0.3, rnd() < 0.25, rnd() < 0.5 ? 0x1a1a1c : 0xe8e8e8)); geo = M.outfits[(rnd() * M.outfits.length) | 0]; }
@@ -1592,18 +1617,20 @@ function setModel(g, idx, o) {
     addHair(inner, o.hair || randomHair(idx % 2 === 1));
     if (o.chain) { const nk = inner.getObjectByName('neck_01'); if (nk) { const ch = new THREE.Mesh(HAIRG.chain, new THREE.MeshLambertMaterial({ color: 0xe0b020, emissive: 0x6b4a00 })); ch.rotation.x = Math.PI / 2 + 0.45; ch.position.set(0, 0.035, 0.035); nk.add(ch); } }
   }
-  g.add(inner); Object.assign(u, { inner, b: inner, kind: M.kind, set: CLIPSETS[M.kind], mixer: ENG.take('mixer', inner, M) || new THREE.AnimationMixer(inner), clips: M.clips, actions: {}, cur: '', lastT: 0, lastFire: false, hand: inner.getObjectByName(M.hand), baseRY: inner.rotation.y, thighL: inner.getObjectByName('thigh_l'), calfL: inner.getObjectByName('calf_l'), spine: inner.getObjectByName('spine_02'), thigh: inner.getObjectByName('thigh_r'), armR: inner.getObjectByName('upperarm_r'), armL: inner.getObjectByName('upperarm_l'), foreR: inner.getObjectByName('lowerarm_r'), foreL: inner.getObjectByName('lowerarm_l'), neck: inner.getObjectByName('neck_01'), calf: inner.getObjectByName('calf_r') });
+  g.add(inner); Object.assign(u, { inner, b: inner, kind: M.kind, set: CLIPSETS[M.kind], mixer: ENG.take('mixer', inner, M) || new THREE.AnimationMixer(inner), clips: M.clips, actions: {}, cur: '', lastT: 0, lastFire: false, hand: inner.getObjectByName(M.hand), baseRY: inner.rotation.y, thighL: inner.getObjectByName('thigh_l'), calfL: inner.getObjectByName('calf_l'), spine: inner.getObjectByName('spine_02'), thigh: inner.getObjectByName('thigh_r'), armR: inner.getObjectByName('upperarm_r'), armL: inner.getObjectByName('upperarm_l'), foreR: inner.getObjectByName('lowerarm_r'), foreL: inner.getObjectByName('lowerarm_l'), neck: inner.getObjectByName('neck_01'), calf: inner.getObjectByName('calf_r'), footL: inner.getObjectByName('foot_l'), footR: inner.getObjectByName('foot_r'), rest: 0 });
 }
 function gunPose(mesh, M, len) { if (M === 'q') { mesh.scale.set(0.035, len, 0.05); mesh.position.set(0, 0.1 + len / 2 - 0.06, 0.03); } else { mesh.scale.set(len / 2.25, 0.035, 0.03); mesh.position.set(-0.36 - len / 4.5, 0, 0); } }
 function makeHuman(o) {
   o = o || {}; if (!MODELS.length) return makeBoxHuman(o);
   const g = new THREE.Group(); g.userData = { model: true };
-  setModel(g, o.model != null ? o.model : (rnd() * MODELS.length) | 0, { tint: o.police ? 0x7f9dff : 0, shirt: o.shirt, pants: o.pants, long: o.police || o.long, tone: o.tone, hair: o.police ? { style: 'cap', color: 0x16233f } : o.hair, stripe: o.stripe, shoe: o.shoe, chain: o.chain });
+  setModel(g, o.model != null ? o.model : (rnd() * MODELS.length) | 0, { tint: o.police ? 0x7f9dff : 0, shirt: o.shirt, pants: o.pants, long: o.police || o.long, tone: o.tone, hair: o.police ? { style: 'cap', color: 0x16233f } : o.hair, stripe: o.stripe, shoe: o.shoe, chain: o.chain, who: o.who, police: o.police, clerk: o.clerk, tough: o.tough || (o.w || 1) > 1.1 });
   if (o.gun) { const gun = new THREE.Mesh(GEO.item, gunMat); gunPose(gun, g.userData.kind, 0.26); g.userData.hand.add(gun); }
-  const k = HIGH ? 0.5 : 1; g.scale.set(1 + ((o.w || 1) - 1) * k, o.h || 1, 1 + ((o.w || 1) - 1) * k); scene.add(g); animHuman(g, 0, 0.05, {}); return g;
+  // the realistic people already have their own height and build
+  const k = HIGH ? 0.5 : 1; if (REAL) g.scale.setScalar(o.who ? 1 : 1 + clamp((o.h || 1) - 1, -0.1, 0.1) * 0.35); else g.scale.set(1 + ((o.w || 1) - 1) * k, o.h || 1, 1 + ((o.w || 1) - 1) * k); scene.add(g); animHuman(g, 0, 0.05, {}); return g;
 }
 function animHuman(g, speed, dt, st) {
   const u = g.userData; if (!u.model) return animBox(g, speed, dt, st);
+  if (u.lods) { window.PEOPLE.setLod(u, camera.position.distanceTo(g.position), g === HEROG.g); u.body.frustumCulled = !st.dead && !st.pk; }
   // Body language from how the figure really moved: speed changes are eased, people lean into turns and into acceleration, and look where they are going
   if (dt > 0) {
     const h = g.rotation.y, tele = u.mvH == null, tr = tele ? 0 : angDiff(u.mvH, h) / dt; u.mvH = h; if (u.spA == null) u.spA = speed; const a0 = u.spA;
@@ -1637,6 +1664,10 @@ function animHuman(g, speed, dt, st) {
     if (prev && prev !== next) next.crossFadeFrom(prev, key === 'die' ? 0.1 : GAIT[key] && GAIT[u.key] ? 0.28 : GAIT[key] || key === 'idle' ? 0.22 : once ? 0.09 : 0.18, false); next.play(); u.cur = name; u.key = key;
   }
   u.actions[u.cur].timeScale = ts; u.mixer.update(dt);
+  if (u.lods && u.thighL) {            // the library's idle is a fighter's stance: people who just stand put their feet closer together and look up
+    const rest = u.key === 'idle' && !st.dead && !st.prone && !st.pk && !st.slide && !(a && a.t > 0) ? 1 : 0; u.rest = (u.rest || 0) + (rest - (u.rest || 0)) * Math.min(1, dt * 6);
+    if (u.rest > 0.01) { const k = u.rest * STANCE; u.thighL.rotateZ(k); u.thigh.rotateZ(-k); u.footL.rotateZ(-k); u.footR.rotateZ(k); u.neck.rotateX(-0.1 * u.rest); } u.inner.position.y = (u.rest || 0) * STANCE * 0.1;
+  }
   if (u.kind === 'q' && !st.dead && !st.prone && u.neck) {            // the head turns first: toward a look target, or into the turn
     let lk = st.look != null ? clamp(angDiff(g.rotation.y, st.look), -1.9, 1.9) : u.turn || 0; if (st.look != null && Math.abs(lk) > 1.7) lk = 0; lk = clamp(lk, -1.15, 1.15) * (a && a.t > 0 ? 0 : 1);
     u.lk = (u.lk || 0) + (lk - (u.lk || 0)) * Math.min(1, dt * 5); if (Math.abs(u.lk) > 0.01) { u.neck.rotateY(u.lk * 0.6); if (u.spine) u.spine.rotateY(u.lk * 0.25); }
@@ -1650,7 +1681,7 @@ function animHuman(g, speed, dt, st) {
   }
   if (u.inner && u.baseRY != null) { if (u.inner.rotation.order !== 'ZXY') u.inner.rotation.order = 'ZXY'; u.inner.rotation.set(-(u.bank || 0), u.baseRY + (pk ? pk.spin : 0), u.lean || 0); } u.kickLift = pk ? pk.lift : 0;
 }
-const KICK_SIGN = -1, GAIT = { walk: 1, jog: 1, sprint: 1, crouchWalk: 1 };
+const HEROG = { g: null }, STANCE = 0.11, KICK_SIGN = -1, GAIT = { walk: 1, jog: 1, sprint: 1, crouchWalk: 1 };
 
 // ---------- cars ----------
 const CARCOL = [0xf2f2f2, 0xc8ccd2, 0x2a2d33, 0x8e1b1b, 0x1e4a8c, 0x6b7078, 0xe8e0c8, 0x2f5d3a, 0xd98a1f];
@@ -2007,7 +2038,8 @@ function wantedPlace(n, h) { if (n.owl) h = (h + 12) % 24; let p = n.home; for (
 
 // ---------- player ----------
 let autoRun = false;
-const player = { stance: 0, g: makeHuman(Object.assign({ h: 1.02, w: 1.02, shirt: 0x15161a, pants: 0x15161a, hat: 0x1c1c20, model: 0 }, HERO)), medkits: 0, boostT: 0, look: { shirt: 0x15161a, pants: 0x15161a, hat: false, model: 0 }, x: 0, y: 0, z: 0, vz: 0, heading: 0, car: null, speed: 0, act: newAct(), flinch: 0,
+const LOOK0 = REAL ? { shirt: 0xf6f6f4, pants: 0x24252a, hat: false, model: 0, v: 2 } : { shirt: 0x15161a, pants: 0x15161a, hat: false, model: 0 };            // v 2: white T-shirt and black cargo trousers
+const player = { stance: 0, g: makeHuman(Object.assign({ h: 1.02, w: 1.02, shirt: LOOK0.shirt, pants: LOOK0.pants, hat: 0x1c1c20, model: 0, who: 'hero' }, HERO)), medkits: 0, boostT: 0, look: Object.assign({}, LOOK0), x: 0, y: 0, z: 0, vz: 0, heading: 0, car: null, speed: 0, act: newAct(), flinch: 0,
   hp: 100, armor: 0, money: 1500, owned: { fist: true, pistol: true }, ammo: { pistol: 24 }, cur: 'fist', cool: 0, aimT: 0, sinceHit: 99, dead: 0, combo: 0, comboT: 0, jabSide: 0 };
 const held = new THREE.Mesh(GEO.item, new THREE.MeshLambertMaterial({ color: 0x1b1b1d })); held.visible = false;
 function attachHeld() { const u = player.g.userData; (u.hand || u.elR).add(held); }
@@ -2526,7 +2558,7 @@ function buildRoom(s, i) {
   const ceil = new THREE.PlaneGeometry(Wd, Dp); ceil.rotateX(Math.PI / 2); put(ceil, M(0xf4f2ec), ox, oy, Ht);
   const solid = (x, y, w, d, h, c) => { put(new THREE.BoxGeometry(w, h, d), M(c), x, y, h / 2).castShadow = true; rects.push([x - w / 2, y - d / 2, x + w / 2, y + d / 2]); };
   const cx = ox + Wd / 2 - 3, cy = oy + Dp / 2 - 2.6; solid(cx, cy, 3.2, 0.8, 1.05, 0x6b5a45); put(new THREE.BoxGeometry(0.5, 0.35, 0.4), M(0x1c1c20), cx - 0.9, cy, 1.23);
-  const clerk = makeHuman({ shirt: SHOP_TYPES[s.type].col }); clerk.position.set(cx, 0.02, -(cy + 1)); clerk.rotation.y = -Math.PI / 2; animHuman(clerk, 0, 0.1, {});
+  const clerk = makeHuman({ shirt: SHOP_TYPES[s.type].col, clerk: true }); clerk.position.set(cx, 0.02, -(cy + 1)); clerk.rotation.y = -Math.PI / 2; animHuman(clerk, 0, 0.1, {});
   const rows = s.type === 'kiosk' ? (big ? 4 : 2) : s.type === 'gun' ? 1 : 0, len = Wd - 8;
   for (let r = 0; r < rows; r++) {
     const y = oy - Dp / 2 + 3 + r * 2.5, x = ox - 2; solid(x, y, len, 0.7, 1.7, 0x8a8f99);
@@ -2616,8 +2648,8 @@ let crewTarget = null;
     else if (f.ext === 'pool') { const g = new THREE.PlaneGeometry(4.2, 2.6); g.rotateX(-Math.PI / 2); put(g, new THREE.MeshLambertMaterial({ color: 0x3ab6d9, emissive: 0x0a4a5a }), sx, sy, sh + 0.22, Math.atan2(oy, ox)); put(new THREE.BoxGeometry(4.6, 0.2, 3), M(0xf2f2f2), sx, sy, sh + 0.08, Math.atan2(oy, ox)); }
     else if (f.ext === 'flag') { put(new THREE.CylinderGeometry(0.04, 0.05, 4, 8), M(0xd9d9d9), sx, sy, sh + 2); put(new THREE.PlaneGeometry(1.2, 0.8), new THREE.MeshLambertMaterial({ color: 0x1f8a8a, side: THREE.DoubleSide }), sx + 0.6, sy, sh + 3.5).castShadow = false; }
     // the friend himself
-    const g = makeHuman({ model: 0, tone: f.tone, hair: f.hair, shirt: f.shirt, pants: f.pants, stripe: f.stripe, chain: f.chain, gun: true, w: f.w, h: 1.0 + (i % 3) * 0.03 });
-    if (f.nose && g.userData.inner) { const hd = g.userData.inner.getObjectByName('Head'); if (hd) { const ns = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), M(0xc99572)); ns.scale.set(1, 1.25, 1.5); ns.position.set(0, 0.07, 0.122); hd.add(ns); } }
+    const g = makeHuman({ model: 0, who: 'fr' + (i + 1), tone: f.tone, hair: f.hair, shirt: f.shirt, pants: f.pants, stripe: f.stripe, chain: f.chain, gun: true, w: f.w, h: 1.0 + (i % 3) * 0.03 });
+    if (f.nose && !REAL && g.userData.inner) { const hd = g.userData.inner.getObjectByName('Head'); if (hd) { const ns = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), M(0xc99572)); ns.scale.set(1, 1.25, 1.5); ns.position.set(0, 0.07, 0.122); hd.add(ns); } }
     const n = { g, friend: f, type: 'fighter', wp: WBY[f.wp], owl: false, name: f.name, home: { x: f.hx, y: f.hy, node: nearestNode(WALKM, f.hx, f.hy), isHome: true }, plan: [], x: f.hx, y: f.hy, heading: Math.atan2(oy, ox), at: null, path: null, pi: 0, speed: 1.6, side: 1,
       hp: 160, money: 200 + ((rnd() * 300) | 0), ammo: 30, loot: null, cool: 0, act: newAct(), flinch: 0, fall: 0, vx: 0, vy: 0, vz: 0, zoff: 0, hitCd: 0, state: 'wait', timer: 0, idleA: 0, crew: false, slot: 0, angry: 0 };
     n.plan = [[0, n.home]]; npcs.push(n); f.npc = n;
@@ -2795,11 +2827,12 @@ function bribe() {
 
 
 // ---------- save ----------
-function applyLook() { const u = player.g.userData; if (u.model) { setModel(player.g, player.look.model || 0, HIGH ? Object.assign({ shirt: player.look.shirt, pants: player.look.pants }, HERO, (player.look.model || 0) % 2 ? { hair: { style: 'tail', color: 0x9a7b4f } } : {}) : {}); attachHeld(); return; } u.mats.shirt.color.setHex(player.look.shirt); u.mats.pants.color.setHex(player.look.pants); u.hat.visible = !!player.look.hat; }
+const HEROES = ['hero', 'heroine', 'hero_suit'];
+function applyLook() { const u = player.g.userData; HEROG.g = player.g; if (u.model) { setModel(player.g, player.look.model || 0, HIGH ? Object.assign({ who: HEROES[player.look.model || 0] || 'hero', shirt: player.look.shirt, pants: player.look.pants }, HERO, (player.look.model || 0) % 2 ? { hair: { style: 'tail', color: 0x9a7b4f } } : {}) : {}); attachHeld(); return; } u.mats.shirt.color.setHex(player.look.shirt); u.mats.pants.color.setHex(player.look.pants); u.hat.visible = !!player.look.hat; }
 function saveGame() { try { localStorage.setItem('am_save', JSON.stringify({ money: player.money, owned: player.owned, ammo: player.ammo, armor: player.armor, medkits: player.medkits, look: player.look, boost: myCar.boost || 0, armored: !!myCar.armored, car: { t: myCar.type, c: myCar.col } })); } catch (_) {} }
 function loadGame() {
   try { const s = JSON.parse(localStorage.getItem('am_save') || 'null'); if (!s || typeof s.money !== 'number') return;
-    Object.assign(player, { money: s.money, owned: Object.assign({ fist: true }, s.owned), ammo: s.ammo || {}, armor: s.armor || 0, medkits: s.medkits || 0, look: Object.assign(player.look, s.look) }); if (s.boost) myCar.boost = s.boost; myCar.armored = !!s.armored; if (s.car && HANDLING[s.car.t] && (s.car.t !== myCar.type || s.car.c !== myCar.col)) setVehicle(myCar, s.car.t, s.car.c);
+    Object.assign(player, { money: s.money, owned: Object.assign({ fist: true }, s.owned), ammo: s.ammo || {}, armor: s.armor || 0, medkits: s.medkits || 0, look: Object.assign(player.look, REAL && !(s.look && s.look.v === 2) ? {} : s.look) }); if (s.boost) myCar.boost = s.boost; myCar.armored = !!s.armored; if (s.car && HANDLING[s.car.t] && (s.car.t !== myCar.type || s.car.c !== myCar.col)) setVehicle(myCar, s.car.t, s.car.c);
   } catch (_) {}
 }
 function resetGame() {
@@ -2849,7 +2882,7 @@ function shopItems(t) {
     add('medkit3', 'שלוש ערכות עזרה ראשונה', 'מחיר מוזל', 380, () => { P.medkits += 3; });
   } else if (t === 'clothes') {
     const fresh = () => { if (wanted > 0) { wanted = 0; calmPolice(); toast('החלפת מראה. כוכבי המבוקש נמחקו.'); } applyLook(); };
-    if (HIGH) { add('g-0', 'דמות גבר', 'החלפת דמות מוחקת כוכבי מבוקש', 150, () => { P.look.model = 0; fresh(); }, (P.look.model || 0) % 2 === 0); add('g-1', 'דמות אישה', 'החלפת דמות מוחקת כוכבי מבוקש', 150, () => { P.look.model = 1; fresh(); }, (P.look.model || 0) % 2 === 1); }
+    if (HIGH) { add('g-0', 'דמות גבר', 'החלפת דמות מוחקת כוכבי מבוקש', 150, () => { P.look.model = 0; fresh(); }, (P.look.model || 0) === 0); add('g-1', 'דמות אישה', 'החלפת דמות מוחקת כוכבי מבוקש', 150, () => { P.look.model = 1; fresh(); }, (P.look.model || 0) % 2 === 1); if (REAL) add('g-2', 'חליפה בז׳', 'חליפה מלאה לאירועים. מוחקת כוכבי מבוקש', 400, () => { P.look.model = 2; fresh(); }, P.look.model === 2); }
     if (MODELS.length && !HIGH) { MODEL_NAMES.forEach((m, i) => add('m-' + i, (i < 6 ? 'דמות גבר ' : 'דמות אישה ') + (i % 6 + 1), 'החלפת דמות מוחקת כוכבי מבוקש', 150, () => { P.look.model = i; fresh(); }, (P.look.model || 0) === i)); return it; }
     for (const [n, c] of SHIRTS) add('s-' + c, 'חולצה ' + n, 'החלפת בגדים מוחקת כוכבי מבוקש', 80, () => { P.look.shirt = c; fresh(); }, P.look.shirt === c);
     for (const [n, c] of TROUSERS) add('p-' + c, 'מכנסיים ' + n, 'החלפת בגדים מוחקת כוכבי מבוקש', 80, () => { P.look.pants = c; fresh(); }, P.look.pants === c);
@@ -4263,7 +4296,7 @@ loadGame(); applyLook(); setPeople(showPeople); setHeld();
 window.__propReport = (function () { const seen = new Set(), inRoad = []; for (const L of OBST.values()) for (const o of L) { if (seen.has(o)) continue; seen.add(o); const q = roadInfo(o.cx, o.cy); if (q.d < -0.1) inRoad.push({ x: +o.cx.toFixed(1), y: +o.cy.toFixed(1), h: o.h, d: +q.d.toFixed(2) }); }
   const carsIn = cars.filter(c => !c.ai && c !== myCar).map(c => ({ c, q: roadInfo(c.x, c.y) })).filter(z => z.q.r && -z.q.d > 1.6).map(z => ({ x: +z.c.x.toFixed(1), y: +z.c.y.toFixed(1), d: +z.q.d.toFixed(2) }));
   const r = { obstacles: seen.size, inRoad, parkedInLane: carsIn, moved: PROPFIX.moved, dropped: PROPFIX.dropped }; console.info('[props]', seen.size, 'obstacles,', inRoad.length, 'inside a road,', carsIn.length, 'parked cars in a lane, moved', PROPFIX.moved.length, 'points, dropped', JSON.stringify(PROPFIX.dropped)); return r; })();
-window.__game = { F0, makeCar, nearestNode, DRIVE, CTX, POOLS, AP, autopilot, CFG, LOTS, PSLOTS, TCH, HOMEB, KP, OBST, floorAt, spotFree, roadInfo, carObb, carBoxes, MESHCOL, meshFloor, get FRIENDS() { return FRIENDS; }, FALLS, get myCar() { return myCar; }, setVehicle, HANDLING, ANIM, BIRDS, STABLE, quietNow() { tq.length = 0; toastT = 0; }, get mis() { return mis; }, MISSION_DONE, openOffer, startMission, endMission, tq, renderer, WALK, findPath, nearestNode, spots, player, cars, npcs, W, H, SHOPS, LANDMARKS: PLABELS, TOWN, POOLS, STATICS, pickups, enterShop, get inside() { return inside; }, cops, lockOn, startJob, get aimTgt() { return aimTgt; }, get job() { return job; }, WEAPONS, keys, cam, fire, move, use, hurt, hitPlayer, openOv, closeOv, setWaypoint, selectWeapon,
+window.__game = { F0, applyLook, makeCar, nearestNode, DRIVE, CTX, POOLS, AP, autopilot, CFG, LOTS, PSLOTS, TCH, HOMEB, KP, OBST, floorAt, spotFree, roadInfo, carObb, carBoxes, MESHCOL, meshFloor, get FRIENDS() { return FRIENDS; }, FALLS, get myCar() { return myCar; }, setVehicle, HANDLING, ANIM, BIRDS, STABLE, quietNow() { tq.length = 0; toastT = 0; }, get mis() { return mis; }, MISSION_DONE, openOffer, startMission, endMission, tq, renderer, WALK, findPath, nearestNode, spots, player, cars, npcs, W, H, SHOPS, LANDMARKS: PLABELS, TOWN, POOLS, STATICS, pickups, enterShop, get inside() { return inside; }, cops, lockOn, startJob, get aimTgt() { return aimTgt; }, get job() { return job; }, WEAPONS, keys, cam, fire, move, use, hurt, hitPlayer, openOv, closeOv, setWaypoint, selectWeapon,
   get hour() { return hour; }, set hour(v) { hour = v; }, get wanted() { return wanted; }, set wanted(v) { if (v > wanted) { HEAT.lx = player.x; HEAT.ly = player.y; HEAT.lose = 0; } wanted = v; }, crime, HEAT, bailOut, get route() { return route; }, get waypoint() { return waypoint; },
   start() { started = true; document.body.classList.add('started'); $('start').hidden = true; } };
 // the game context for the engine-library modules (js/eng.js, docs/libs_interface.md): everything in window.__game plus the internals below

@@ -11,6 +11,7 @@
 - three.js r128 (MIT), with GLTFLoader and SkeletonUtils from its examples. Loaded from CDN.
 - Quaternius "Universal Animation Library" (CC0): web/models/q/ual1.glb. https://quaternius.com
 - Quaternius "Universal Base Characters" (CC0): web/models/q/male.gltf, female.gltf and their .bin/.jpg files (textures downscaled to 1024 px JPEG, normal/roughness maps removed).
+- MakeHuman (CC0 data): base mesh, body and face targets, rig and weight tables, system assets and the CC0 community asset packs (https://files.makehumancommunity.org/asset_packs/, https://static.makehumancommunity.org/). Source of every person in web/models/people/, built offline by tools/people/. Only assets whose own file says CC0 are used (authors: MakeHuman team, toigo, cortu / Cortu Johnstone, namuhekam, spamrakuen); packs marked AGPL or CC-BY were left out, and no MakeHuman or MPFB program code is used. Shoes with maker's marks were repainted. Hair curls, beards, brows, caps, kippah, scarf, police vest, chain, watch and earrings are made by this project's own code.
 - Kenney "Mini Characters" (CC0): web/models/character-*.glb and Textures/colormap.png. https://kenney.nl/assets/mini-characters
 The model files were fetched from public GitHub mirrors of these CC0 packs (series-ai/jam-ready-assets, ryanfitzpatrickio/threejs-playground).
 - Maccabi Healthcare Services logo (web/img/maccabi.png), from Hebrew Wikipedia (file Maccabi.svg). It is a registered trademark of its owner, used here only to mark the real clinic's location. Remove it if the owner objects.
