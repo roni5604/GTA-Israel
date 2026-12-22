@@ -149,7 +149,8 @@ const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name 
     const s = await p.evaluate(() => { const g = __game, P = g.player; P.car = null; g.myCar.v = 0;
       // the place with the most light loose objects within 5 m of one of them
       const L = (QA.loose.bin || []).concat(QA.loose.bollard || []).filter(o => !o.dead && Math.hypot(o.cx - P.x, o.cy - P.y) < 900); let best = null, bn = 0;
-      for (const o of L.slice(0, 300)) { let n = 0; for (const q of QA.all()) if (q.loose && !q.dead && Math.hypot(q.cx - o.cx, q.cy - o.cy) < 5) n++; if (n > bn && g.spotFree(o.cx + 2.5, o.cy, 0.5)) { bn = n; best = o; } }
+      const every = [...QA.all()].filter(q => q.loose && !q.dead);
+      for (const o of L.slice(0, 300)) { let n = 0; for (const q of every) if ( Math.hypot(q.cx - o.cx, q.cy - o.cy) < 5) n++; if (n > bn && g.spotFree(o.cx + 2.5, o.cy, 0.5)) { bn = n; best = o; } }
       if (!best) return null; QA.c = best; P.x = best.cx + 2.5; P.y = best.cy; P.z = g.H(P.x, P.y) + 0.14; QA.cam(0, 0, Math.PI, 8, 0.5); return { n: bn, x: best.cx, y: best.cy }; });
     check('impulse: a spot with loose objects', !!s, s);
     if (s) {
