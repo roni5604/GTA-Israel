@@ -19,7 +19,7 @@ from scipy.ndimage import maximum_filter
 from shapely.geometry import Polygon, LineString, Point, box as sbox
 from shapely.ops import unary_union, polygonize
 from shapely import contains_xy, prepare, STRtree
-import geo, terrain as tr, topo_map
+import geo, terrain as tr, topo_map, streets
 import hashlib
 
 
@@ -279,6 +279,7 @@ def main(tid):
         if key and t[key] not in ("bench", "waste_basket", "drinking_water", "recycling", "parking", "post_box", "fountain", "telephone", "vending_machine", "bicycle_parking") and (t.get("name") or t[key] in ("fuel", "viewpoint", "bank", "fire_station", "cafe", "fast_food", "pharmacy")):
             places.append({"k": t[key], "name": t.get("name", ""), "en": t.get("name:en", ""), "brand": t.get("brand", ""), "x": round(x, 1), "y": round(y, 1)})
 
+    streets.smooth(roads, points, places)
     n_osm = len(buildings); buildings += missing(buildings, roads, ways, terrain, clip, tiles)
     own = built_up(ways); prepare(own)
     for b in buildings:            # neighbouring villages are part of the view, not of the game: flat roofs, no yards, nobody lives there
@@ -287,6 +288,7 @@ def main(tid):
             b["bg"], b["roof"] = 1, "flat"
     print("background houses", sum("bg" in b for b in buildings))
     areas.sort(key=lambda a: -Polygon(a["poly"]).buffer(0).area)            # small ones are painted over large ones
+    fences, patrol = streets.perimeter(built_up(ways), buildings, roads, walls, terrain); roads += patrol
     raw = terrain.h.copy()
     tr.grade_roads(roads, terrain)
     tr.level_pads(buildings, terrain)
@@ -316,12 +318,13 @@ def main(tid):
                  "attribution": ATTRIBUTION},
         "terrain": {"x0": terrain.x0, "y0": terrain.y0, "cell": terrain.cell, "nx": terrain.nx, "ny": terrain.ny,
                     "h_cm": [int(round(v * 100)) for v in terrain.h.ravel()]},
-        "buildings": buildings, "roads": roads, "areas": areas, "points": points, "places": places, "walls": walls,
+        "buildings": buildings, "roads": roads, "areas": areas, "points": points, "places": places, "walls": walls, "fences": fences,
         "tall": tall, "species": SPECIES, "trees_packed": trees, "rocks_packed": rocks}
     out = ROOT / "web" / "worlds"; out.mkdir(exist_ok=True)
-    land(out, tid, terrain)
+    land(out, tid, terrain, tiles)
     topo_map.build(world, terrain, out / f"{tid}_topo.jpg", ROOT / "docs" / f"topo_{tid}.png")
     (out / f"{tid}.json").write_text(json.dumps(world, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    streets.build(world, out / f"{tid}_streets.bin")
     svg(world, terrain, ROOT / "docs" / f"preview_{tid}.svg")
     km = sum(LineString(r["pts"]).length for r in roads if r["drivable"]) / 1000
     print(f"{tid}: {(terrain.nx - 1) * terrain.cell:.0f} x {(terrain.ny - 1) * terrain.cell:.0f} m, relief {terrain.h.min():.0f}..{terrain.h.max():.0f} m, "
@@ -352,10 +355,36 @@ def missing(buildings, roads, ways, terrain, clip, tiles):
     return out
 
 
-def land(out, tid, t):
+def scenery(t, tiles):
+    """What is seen beyond the detailed ground: every building outline and the tall trees of the neighbouring towns, villages and groves.
+    houses [x*10, y*10, half length*10, half width*10, angle in degrees, height*10, tile roof], trees [x*10, y*10, height*10]; nearest first."""
+    out = []; cx, cy = (t.x0 + t.x1) / 2, (t.y0 + t.y1) / 2
+    for k, q in enumerate(geo.footprints()):
+        p = [bw.proj(la, lo) for lo, la in q]; x, y = np.mean(p, 0)
+        dx, dy = max(t.x0 - x, 0, x - t.x1), max(t.y0 - y, 0, y - t.y1); d = math.hypot(dx, dy)
+        if d < 4 or max(abs(x - cx), abs(y - cy)) > 4600:
+            continue
+        g = Polygon(p)
+        if not g.is_valid or g.area < 60:
+            continue
+        rc = np.array(g.minimum_rotated_rectangle.exterior.coords); e0, e1 = rc[1] - rc[0], rc[2] - rc[1]; l0, l1 = np.hypot(*e0), np.hypot(*e1)
+        if l0 < l1:
+            e0, l0, l1 = e1, l1, l0
+        f = g.area / (l0 * l1); r = bw.h01(k, "far"); fl = (1 if r < 0.25 else 2 if r < 0.7 else 3 if r < 0.92 else 4) if g.area < 900 else (2 if r < 0.7 else 3)
+        c = rc[:4].mean(0); out.append((d, [round(c[0] * 10), round(c[1] * 10), round(l0 * 5 * f ** 0.5), round(l1 * 5 * f ** 0.5), round(math.degrees(math.atan2(e0[1], e0[0]))) % 180, round(fl * 31 + 5), int(g.area < 420 and fl < 3 and bw.h01(k, "r") < tiles(c[0], c[1]))]))
+    out.sort(key=lambda q: q[0]); houses = [v for q in out[:16000] for v in q[1]]
+    ch = geo.canopy(); step = 14; H = ch.a[:ch.a.shape[0] // step * step, :ch.a.shape[1] // step * step]; B = H.reshape(H.shape[0] // step, step, H.shape[1] // step, step).swapaxes(1, 2).reshape(H.shape[0] // step, H.shape[1] // step, -1); m = B.argmax(2); hh = B.max(2)
+    j, i = np.nonzero(hh >= 4); ly, lx = j * step + m[j, i] // step, i * step + m[j, i] % step
+    lon, lat = np.degrees((ch.x0 + lx * ch.sx) / geo.R), np.degrees(2 * np.arctan(np.exp((ch.y0 - ly * ch.sy) / geo.R)) - math.pi / 2); x, y = t.proj(lat, lon); z = hh[j, i].astype(float)
+    d = np.hypot(np.maximum(np.maximum(t.x0 - x, 0), x - t.x1), np.maximum(np.maximum(t.y0 - y, 0), y - t.y1)); ok = (d > 3) & (np.abs(x - cx) < 4700) & (np.abs(y - cy) < 4700); x, y, z, d = x[ok], y[ok], z[ok], d[ok]; o = np.argsort(d)[:26000]
+    print("scenery:", len(houses) // 7, "buildings of", len(out), ",", len(o), "trees of", len(d))
+    return {"houses": houses, "trees": np.stack([x[o] * 10, y[o] * 10, np.clip(z[o], 3, 20) * 10], 1).round().astype(int).ravel().tolist()}
+
+
+def land(out, tid, t, tiles):
     """The land round the town: colours from Sentinel-2 and coarse height grids."""
     far = tr.far_rings(t)
-    (out / f"{tid}_far.json").write_text(json.dumps({"rings": far}, separators=(",", ":")))
+    (out / f"{tid}_far.json").write_text(json.dumps({"rings": far, **scenery(t, tiles)}, separators=(",", ":")))
     def save(name, x0, y0, x1, y1, w, h, wide, q):
         X, Y = np.meshgrid(x0 + (np.arange(w) + 0.5) / w * (x1 - x0), y1 - (np.arange(h) + 0.5) / h * (y1 - y0)); lat, lon = t.geo(X, Y)
         Image.fromarray(tr.ground_rgb(lat, lon, wide).astype(np.uint8)).save(out / f"{tid}_{name}.jpg", quality=q)

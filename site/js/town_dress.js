@@ -165,24 +165,29 @@ window.TOWNDRESS = function (ctx) {
   const quad = (F, u0, v0, u1, v1) => [F.at(u0, v0), F.at(u1, v0), F.at(u1, v1), F.at(u0, v1)];
 
   // ================= roundabouts: a planted island sized to the ring, with a feature in the middle =================
-  section('roundabouts', () => {
+  const FP = {}; section('roundabouts', () => {
     for (const r of W.roads) {
       const n = r.pts.length - 1; if (!r.rb || n < 5 || nk(r.pts[0]) !== nk(r.pts[n])) continue;
       let cx = 0, cy = 0, R = 0; for (let i = 0; i < n; i++) { cx += r.pts[i][0] / n; cy += r.pts[i][1] / n; } for (let i = 0; i < n; i++) R += hyp(r.pts[i][0] - cx, r.pts[i][1] - cy) / n;
       const rr = min(14, Math.floor((R - r.width / 2 - 0.3) * 2) / 2); if (rr < 2) continue;
-      const sd = hash32('rb' + Math.round(cx) + ',' + Math.round(cy)), h0 = lay(pool('roundaboutCentre', [rr, sd % 6]), cx, cy, (sd % 12) * PI / 6, rr, 0.1), top = h0 + 0.17 + rr * 0.1;
+      const sd = hash32('rb' + Math.round(cx) + ',' + Math.round(cy)), ST = window.STREETS && window.STREETS.built ? window.STREETS : null, h0 = ST ? 0 : lay(pool('roundaboutCentre', [rr, sd % 6]), cx, cy, (sd % 12) * PI / 6, rr, 0.1), top = ST ? ST.mound(cx, cy) : h0 + 0.17 + rr * 0.1, zAt = (x, y) => ST ? ST.mound(x, y) || H(x, y) : top - 0.12 - hyp(x - cx, y - cy) * 0.12;
       for (let k = 0; k < 3; k++) addObs(cx, cy, k * PI / 3, rr * 0.88, rr * 0.47, 0.5);
       OCC.add(cx, cy, [cx, cy, rr]); cnt('roundabout');
       const a0 = (sd >> 4) % 628 / 100, ring = (m, d, f) => { for (let k = 0; k < m; k++) f(cx + Math.cos(a0 + k * 2 * PI / m) * d, cy + Math.sin(a0 + k * 2 * PI / m) * d, k); };
-      const plant = (sp, x, y, s) => { W.trees.push({ species: sp, x, y, s }); TREES.add(x, y, { x, y }); cnt('tree'); };
-      const low = (sp, x, y, s) => { const p = kitPool('td:low:' + sp, () => K.tree(sp, 0, 0), null, 220, { shadow: false }); if (p) p.addAt(x, y, top - 0.12 - hyp(x - cx, y - cy) * 0.12, (sd % 7) + x, s); };
+      const plant = (sp, x, y, s) => { W.trees.push({ species: sp, x, y, s, z: ST ? zAt(x, y) - H(x, y) : 0 }); TREES.add(x, y, { x, y }); cnt('tree'); };
+      const low = (sp, x, y, s) => { const p = kitPool('td:low:' + sp, () => K.tree(sp, 0, 0), null, 220, { shadow: false }); if (p) p.addAt(x, y, zAt(x, y), (sd % 7) + x, s); };
       const boulder = (x, y, s) => { const p = kitPool('td:boulder', () => ctx.mergeParts([[new T3.IcosahedronGeometry(1, 1), [0.62, 0.57, 0.46], new T3.Matrix4().makeScale(1.25, 0.8, 1)], [new T3.IcosahedronGeometry(0.7, 0), [0.56, 0.52, 0.42], new T3.Matrix4().makeTranslation(0.95, -0.2, 0.35)]]), null, 240, { shadow: !ctx.TOUCH }); if (p) { p.addAt(x, y, top + 0.25 * s, a0, s); addObs(x, y, a0, 1.3 * s, 0.9 * s, 1.4 * s); } };
       const v = sd % 5, big = rr >= 9;
       if (v === 0) { plant('olive', cx, cy, 1.55); if (big) ring(3, rr * 0.34, (x, y) => low('agave', x, y, 1.1)); }            // an old olive
       else if (v === 1) ring(3, max(1.3, rr * 0.2), (x, y, k) => plant('datePalm', x, y, 1 + k * 0.12));            // three date palms
       else if (v === 2) { boulder(cx, cy, clamp(rr / 7, 0.8, 1.5)); ring(3, rr * 0.32, (x, y) => low('agave', x, y, 1.15)); }            // a boulder among agaves
       else if (v === 3) { ring(big ? 3 : 2, max(1.2, rr * 0.17), (x, y, k) => plant('fanPalm', x, y, 0.8 + k * 0.1)); ring(4, rr * 0.36, (x, y) => low('bougainTree', x, y, 0.8)); }            // palms over bougainvillea
-      else { ring(2, max(1.5, rr * 0.22), (x, y, k) => plant('olive', x, y, 1.25 + k * 0.2)); if (big) boulder(cx + Math.cos(a0 + 1.6) * rr * 0.3, cy + Math.sin(a0 + 1.6) * rr * 0.3, 0.7); }            // two olives
+      // beds of flowers and lavender round the mound
+      const FLR = window.FLORA && window.FLORA.ready ? window.FLORA : null; if (ST && FLR && rr >= 2.5) {
+        const bed = (sp, v, m, d, s) => { const k = sp + v, p = FP[k] || (FP[k] = ctx.makePool(FLR.tree(sp, v, 0), FLR.material(), { geo1: FLR.tree(sp, v, 1), sw: 40, range: 230, receive: true })); for (let i = 0; i < m; i++) { const a = a0 + (i + (i * 7 % 5) * 0.08) * 2 * PI / m, e = d + ((i * 13) % 7 - 3) * 0.09, x = cx + Math.cos(a) * e, y = cy + Math.sin(a) * e; p.addAt(x, y, zAt(x, y) - 0.02, i * 2.1, s * (0.85 + (i * 11 % 7) * 0.05)); } };
+        const ri = rr - (rr > 3.5 ? 1.7 : 0.8); bed('flowers', sd % 2, Math.round(ri * 5.2), ri, 0.95); if (rr > 4) { bed('flowers', 1 - sd % 2, Math.round(ri * 4.2), ri - 0.85, 0.9); bed('lavender', 0, Math.round(ri * 3), ri - 1.8, 1.1); } }
+      if (v < 4) continue;
+      { ring(2, max(1.5, rr * 0.22), (x, y, k) => plant('olive', x, y, 1.25 + k * 0.2)); if (big) boulder(cx + Math.cos(a0 + 1.6) * rr * 0.3, cy + Math.sin(a0 + 1.6) * rr * 0.3, 0.7); }            // two olives
     }
   });
 
@@ -350,7 +355,7 @@ window.TOWNDRESS = function (ctx) {
       for (let i = 0; i < n; i++) { const s0 = L * (i + 0.5) / n + (R() - 0.5) * 16; let s = -1;
         for (const sl of [0, 9, -9, 18, -18]) { const t = s0 + sl, q = at(r, t); if (t > 14 && t < L - 14 && !JN.find(q[0], q[1], 16, v => hyp(v[0] - q[0], v[1] - q[1]) < 16)) { s = t; break; } }
         if (s < 0) continue; const q = at(r, s), hw = r.width / 2;
-        thing('speedBump', [6], q[0] - q[3] * hw, q[1] + q[2] * hw, Math.atan2(-q[2], q[3]), { h: H(q[0], q[1]) + 0.15, sx: r.width / 6, sy: 1, sz: 1, obs: false });
+        thing('speedBump', [6], q[0] - q[3] * hw, q[1] + q[2] * hw, Math.atan2(-q[2], q[3]), { h: H(q[0], q[1]) + (window.STREETS && window.STREETS.built ? 0.04 : 0.15), sx: r.width / 6, sy: 1, sz: 1, obs: false });
         JN.add(q[0], q[1], [q[0], q[1]]); for (const dir of r.oneway ? [1] : [1, -1]) sign('bump', r, s - dir * 11, dir);
       }
     }

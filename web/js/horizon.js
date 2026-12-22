@@ -50,7 +50,7 @@
       for (j = 0; j < n - 1; j++) for (i = 0; i < n - 1; i++) { var mx = R.x0 + (i + 0.5) * c, my = R.y0 + (j + 0.5) * c; if (mx > hx0 && mx < hx1 && my > hy0 && my < hy1) continue; var k = j * n + i; idx.push(k, k + 1, k + n + 1, k, k + n + 1, k + n); }
       return add(pos, uv, idx, map, -5);
     }
-    if (LOW) D.rings = D.rings.map(function (R) {            // phones: every second height, a quarter of the triangles
+    HZ.data = D; if (LOW) D.rings = D.rings.map(function (R) {            // phones: every second height, a quarter of the triangles
       var m = (R.n - 1) / 2 + 1, h = []; if (m % 1) return R; for (var j = 0; j < m; j++) for (var i = 0; i < m; i++) h.push(R.h_dm[j * 2 * R.n + i * 2]); return { x0: R.x0, y0: R.y0, cell: R.cell * 2, n: m, h_dm: h };
     });
     var N = D.rings[0], F = D.rings[1], NA = (N.n - 1) * N.cell, tn = tex(IMG.near), tf = tex(IMG.far);
@@ -69,8 +69,21 @@
     for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var ci = Math.min(T.nx - 1, i * ST), cj = Math.min(T.ny - 1, j * ST), lo = 1e9; for (var b = Math.max(0, cj - ST); b <= Math.min(T.ny - 1, cj + ST); b += 2) for (var a = Math.max(0, ci - ST); a <= Math.min(T.nx - 1, ci + ST); a += 2) lo = Math.min(lo, HM[b * T.nx + a]); pos.push(T.x0 + ci * T.cell, Math.min(lo, HM[cj * T.nx + ci]) - 1.2, -(T.y0 + cj * T.cell)); uv.push(ci / (T.nx - 1), cj / (T.ny - 1)); if (i && j) { k = j * nx + i; idx.push(k - nx - 1, k - nx, k, k - nx - 1, k, k - 1); } }
     add(pos, uv, idx, tex(IMG.land), -3);
     B.scene.add(group);
-    farHouses(B, T3, LOW); farTrees(B, T3, LOW); tall(B, T3);
+    HZ.near = hN; neighbours(B, T3, LOW); farHouses(B, T3, LOW); farTrees(B, T3, LOW); tall(B, T3);
   }
+
+  // ---- the towns and villages around: every real building outline as a box, with a hipped roof where the roofs are red ----
+  function neighbours(B, T3, LOW) {
+    var L = HZ.data && HZ.data.houses; if (!L || !L.length) return; var pos = [], col = [], nor = [], idx = [], W = [[0.8, 0.78, 0.72], [0.74, 0.7, 0.62], [0.83, 0.82, 0.79], [0.7, 0.66, 0.6]], TILE = [0.42, 0.15, 0.085], n = L.length / 7, lim = LOW ? 3000 : n;
+    for (var k = 0; k < min2(n, lim); k++) {
+      var o = k * 7, x = L[o] / 10, y = L[o + 1] / 10, a = L[o + 2] / 10, b = L[o + 3] / 10, t = L[o + 4] * Math.PI / 180, h = L[o + 5] / 10, red = L[o + 6], c = Math.cos(t), s = Math.sin(t), w = W[k * 7 % 4], C = [[-a, -b], [a, -b], [a, b], [-a, b]].map(function (q) { return [x + q[0] * c - q[1] * s, y + q[0] * s + q[1] * c]; }), hs = C.map(function (q) { return HZ.near(q[0], q[1]); }), lo = Math.min.apply(null, hs) - 1.5, g = (hs[0] + hs[1] + hs[2] + hs[3]) / 4 + h, v = 0.9 + (k * 13 % 20) / 100;
+      for (var e = 0; e < 4; e++) { var p = C[e], q = C[(e + 1) % 4], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = (q[1] - p[1]) / l, ny = -(q[0] - p[0]) / l, i = pos.length / 3; pos.push(p[0], lo, -p[1], q[0], lo, -q[1], q[0], g, -q[1], p[0], g, -p[1]); for (var z = 0; z < 4; z++) { nor.push(nx, 0, -ny); col.push(w[0] * v, w[1] * v, w[2] * v); } idx.push(i, i + 1, i + 2, i, i + 2, i + 3); }
+      if (red) { var rl = Math.max(0, a - b), rz = g + Math.min(2.6, b * 0.5), R1 = [x - rl * c, y - rl * s], R2 = [x + rl * c, y + rl * s], F = [[C[0], C[1], R2, R1], [C[1], C[2], R2, R2], [C[2], C[3], R1, R2], [C[3], C[0], R1, R1]]; F.forEach(function (f, fi) { i = pos.length / 3; pos.push(f[0][0], g, -f[0][1], f[1][0], g, -f[1][1], f[2][0], rz, -f[2][1], f[3][0], rz, -f[3][1]); var mx = (f[0][0] + f[1][0]) / 2 - x, my = (f[0][1] + f[1][1]) / 2 - y, ml = Math.hypot(mx, my) || 1; for (var z = 0; z < 4; z++) { nor.push(mx / ml * 0.45, 0.89, -my / ml * 0.45); col.push(TILE[0] * v, TILE[1] * v, TILE[2] * v); } idx.push(i, i + 1, i + 2, i, i + 2, i + 3); }); }
+      else { i = pos.length / 3; C.forEach(function (q) { pos.push(q[0], g, -q[1]); nor.push(0, 1, 0); col.push(0.64 * v, 0.63 * v, 0.59 * v); }); idx.push(i, i + 1, i + 2, i, i + 2, i + 3); }
+    }
+    var ge = new T3.BufferGeometry(); ge.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); ge.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3)); ge.setAttribute('color', new T3.Float32BufferAttribute(col, 3)); ge.setIndex(idx); var m = new T3.Mesh(ge, new T3.MeshLambertMaterial({ vertexColors: true })); m.matrixAutoUpdate = false; m.frustumCulled = false; group.add(m); HZ.villages = m;
+  }
+  function min2(a, b) { return a < b ? a : b; }
 
   // ---- far houses: one mesh of boxes; a house folds away while its detailed model is drawn ----
   function farHouses(B, T3, LOW) {
@@ -94,10 +107,11 @@
       i++; if (LOW && i % 5 > 2) return; var d = TD[t.species] || { h: 5, r: 2.5 }, c = C[t.species] || [0.14, 0.22, 0.09], v = 0.8 + ((t.x * 7 + t.y * 13) % 10 + 10) % 10 / 25, w = Math.min(d.r * 2, d.h) * t.s, h = d.h * t.s;
       pos.push(t.x, B.H(t.x, t.y) + Math.max(w * 0.5, h - w * 0.55), -t.y); col.push(c[0] * v, c[1] * v, c[2] * v, w);
     });
+    var FT = (HZ.data && HZ.data.trees) || []; for (i = 0; i < FT.length; i += LOW ? 9 : 3) { var fx = FT[i] / 10, fy = FT[i + 1] / 10, fh = FT[i + 2] / 10, fw = Math.max(4, fh * 0.95), k = (i * 7 % 11) / 11; pos.push(fx, HZ.near(fx, fy) + Math.max(fw * 0.5, fh - fw * 0.55), -fy); col.push(0.12 + 0.08 * k, 0.2 + 0.06 * k, 0.09 + 0.05 * k, fw); }
     var g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setAttribute('tc', new T3.Float32BufferAttribute(col, 4));
     var un = T3.UniformsUtils.clone(T3.UniformsLib.fog); un.uEye = U.uEye; un.uLit = U.uLit; un.uPx = U.uPx;
     var m = new T3.ShaderMaterial({ uniforms: un, fog: true,
-      vertexShader: 'uniform vec3 uEye; uniform float uPx; attribute vec4 tc; varying vec3 vC;\n#include <fog_pars_vertex>\nvoid main() { vC = tc.rgb; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition; float d = max(-mvPosition.z, 1.0); gl_PointSize = clamp(tc.a * uPx / d, 1.0, 40.0); if (distance(position.xz, uEye.xz) < ' + ((LOW ? 0.6 : 1) * 500).toFixed(1) + ') gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n#include <fog_vertex>\n}',
+      vertexShader: 'uniform vec3 uEye; uniform float uPx; attribute vec4 tc; varying vec3 vC;\n#include <fog_pars_vertex>\nvoid main() { vC = tc.rgb; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition; float d = max(-mvPosition.z, 1.0); gl_PointSize = clamp(tc.a * uPx / d, 1.0, 40.0); if (distance(position.xz, uEye.xz) < ' + ((LOW ? 0.6 : 1) * 410).toFixed(1) + ') gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n#include <fog_vertex>\n}',
       fragmentShader: 'uniform vec3 uLit; varying vec3 vC;\n#include <common>\n#include <fog_pars_fragment>\nvoid main() { vec2 q = gl_PointCoord * 2.0 - 1.0; if (dot(q, q) > 1.0) discard; gl_FragColor = vec4(vC * uLit * (1.05 - 0.45 * q.y), 1.0);\n#include <encodings_fragment>\n#include <fog_fragment>\n}' });
     var p = new T3.Points(g, m); p.frustumCulled = false; p.matrixAutoUpdate = false; group.add(p); HZ.trees = p;
   }
