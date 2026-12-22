@@ -1317,6 +1317,9 @@ function simpleTree(sp, lod) {            // stand-in shapes, used only when the
   const SHRUB = window.FLORA && window.FLORA.ready ? window.FLORA.SHRUB : {}, TRUNK = window.FLORA && window.FLORA.TRUNK || {};
   // nothing grows on a road, a path or a trail; shrubs keep off the pavements too, with some room for their width
   if (SR) W.trees = W.trees.filter(t => { const at = (x, y) => SR.surface(x, y), c = at(t.x, t.y); if (SHRUB[t.species] == null) return c === 0 || c === 2 || c === 5; for (const [dx, dy] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) if (at(t.x + dx, t.y + dy)) return false; return true; });
+  // street trees keep the garden gates and the drives open
+  { const G = new Map(), key = (x, y) => Math.floor(x / 12) + ',' + Math.floor(y / 12); for (const t of LOTS) for (const [ls, w, out] of t.drive ? [[t.ds, 1.35, 1.8], [t.drive.tc, 2.2, 3.5]] : [[t.ds, 1.35, 1.8]]) { const x = t.ox + t.fx * t.F + t.sx * ls, y = t.oy + t.fy * t.F + t.sy * ls; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = key(x + i * 12, y + j * 12); let L = G.get(k); if (!L) G.set(k, L = []); L.push([x, y, t, w, out]); } }
+    W.trees = W.trees.filter(q => !(G.get(key(q.x, q.y)) || []).some(([x, y, t, w, out]) => { const dx = q.x - x, dy = q.y - y, lf = dx * t.fx + dy * t.fy; return lf > -1.5 && lf < out && Math.abs(dx * t.sx + dy * t.sy) < w; })); }
   // shrubs in the house gardens: a bed under the front windows and a loose row inside the fence, away from the door, the gate, the drive and whatever stands there
   if (SHRUB.hibiscus) for (const t of LOTS) {
     const R = seeded(t.seed ^ 0x5b1d), KIND = ['hibiscus', 'pittosporum', 'lantana', 'rosemary', 'oleander'], bed = KIND[(R() * 4) | 0], row = KIND[(R() * 5) | 0], base = W.trees.length;
