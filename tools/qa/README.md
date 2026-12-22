@@ -20,3 +20,5 @@ They use Playwright with Chromium in software rendering (swiftshader), so the ga
 - parked_ghosts.js [url]: at the home spawn and five other places, every parking slot within 40 m is a real car (or hidden under one), and the player dropped into each nearby parked car is pushed out
 - houses_check.js [url] [town]: window layout of every house (no window in a door or on a corner), porches, the picture chain with ambient occlusion, shader errors
 - motion_check.js [url]: running starts and stops gradually, leaning, no running on the spot at a wall, car springs, auto gas does not steer, traffic points where it drives
+- bail_police.js [url] [bail|police|police2]: jumping out of a moving vehicle (roll, health, the car rolls on); police react only to crimes an officer or a resident saw
+- start_check.js [url] [town]: room around the start position and a clear walk out to the street

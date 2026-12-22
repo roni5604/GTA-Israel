@@ -92,7 +92,7 @@
     for (n = 0; n < G.cars.length; n++) { var c = G.cars[n]; if (c === by || c.dead || !c.g.visible) continue; d = Math.hypot(c.x - x, c.y - y) - c.L * 0.35; if (d < r) damage(c, 170 * (1 - Math.max(0, d) / r) * power, 'chain'); }
     // lamps and signs nearby go down
     if (G.knockProp) for (var gx = -1; gx <= 1; gx++) for (var gy = -1; gy <= 1; gy++) { var L = G.obsCell(x + gx * G.OC, y + gy * G.OC); if (!L) continue; for (var q = 0; q < L.length; q++) { var o = L[q]; if (!o.prop || o.dead) continue; d = Math.hypot(o.cx - x, o.cy - y); if (d < r * 0.75) G.knockProp(o, o.cx - x, o.cy - y, 9 + 6 * power); } }
-    G.alarm(x, y, 95, true); G.wanted = Math.min(5, G.wanted + 1.1);
+    G.alarm(x, y, 95, true); G.crime(1.1);
     if (!(window.FX && FX.ready)) { flash(x, y, z, r * 0.55, 0.5); for (var s = 0; s < 8; s++) G.dust(x + (Math.random() - 0.5) * r * 0.7, y + (Math.random() - 0.5) * r * 0.7); }
     ENG.emit('explosion', { x: x, y: y, z: z, r: r, power: power, by: by || null });
   }
