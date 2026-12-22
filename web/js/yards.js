@@ -107,7 +107,7 @@
     garage: [function () { var p = new P(), w = [0.98, 0.98, 0.98], s = [0.8, 0.77, 0.7]; p.box(-1.7, -1.6, -5.6, 1.7, 2.65, -0.02, w).box(-1.72, -1.6, -5.62, 1.72, 0.32, -0.12, s).box(-1.8, 2.65, -5.7, 1.8, 2.8, 0.18, [0.86, 0.84, 0.79]); return p.done(); }, 3.4, 5.6, 1, 0, 260]
   };
   var POOLC = new Map();
-  function kit(name, v) { var k = KIT[name]; v = ((v % k[3]) + k[3]) % k[3]; return E.kitPool('yd_' + name + v, function () { return k[0](v); }, null, k[5]); }
+  function kit(name, v) { var k = KIT[name]; v = ((v % k[3]) + k[3]) % k[3]; return E.kitPool('yd_' + name + v, function () { return k[0](v); }, null, k[5] * (k[5] < 135 ? 0.75 : 1), k[5] > 105 && !LOW ? undefined : { shadow: false }); }            // small things throw no shadow and are drawn only near the player
 
   // ---------------------------------------------------------------- swimming pools
   // sd: distance to the wall of the basin (positive inside); the same formula is used by the shader, the outline and whoever swims in it
