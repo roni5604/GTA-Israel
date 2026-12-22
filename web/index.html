@@ -453,7 +453,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
     <section><h3>כסף ועבודה</h3><ul><li>במכולת לוקחים משלוח: מגיעים ליעד לפני שהזמן נגמר ומקבלים תשלום לפי המרחק.</li><li>כסף לוקחים גם מגופות.</li><li>הכסף, הנשקים, הבגדים ושדרוגי הרכב נשמרים בדפדפן הזה.</li></ul></section>
     <section><h3>חיים ומוות</h3><ul><li>הפס הירוק הוא חיים, הכחול הוא אפוד מגן.</li><li>החיים מתמלאים לאט אחרי 10 שניות בלי פגיעה.</li><li>אם מתים: חוזרים לארבל 27, מאבדים את כל הנשקים וחצי מהכסף, ומקבלים אקדח עם 12 כדורים.</li></ul></section>
     <section><h3>מפה וניווט</h3><ul><li><kbd>M</kbd> פותח מפה מלאה. לחיצה על נקודה קובעת יעד.</li><li>קו ורוד במפה הקטנה מוביל ליעד, ועמוד אור ורוד מסמן אותו כשמתקרבים.</li><li><kbd>P</kbd> מציג או מסתיר אנשים במפה. צהוב: תושב, אדום: תוקף אותך, ירוק: גופה עם שלל.</li></ul></section>
-    <section><h3>כוכבי מבוקש</h3><ul><li>מכות, ירי, הריגה וגניבת רכב מוסיפים כוכבים.</li><li>משני כוכבים מגיעים שוטרים ויורים בך. ככל שיש יותר כוכבים מגיעים יותר, ומארבעה הם עם תת-מקלע.</li><li>משלושה כוכבים גם תושבים חמושים יורים בך.</li><li>נפטרים מהמשטרה אם מתרחקים 90 מטר, מחכים שהכוכבים ירדו, או מחליפים בגדים.</li><li>כל עוד השוטרים רואים אותך, הכוכבים נשארים. כשהם מאבדים אותך, הכוכבים מהבהבים בכחול ומופיע עיגול חיפוש במפה.</li><li>תתחבא (בית, חנות, מאחורי בניין) או צא מהעיגול, והפס מתחת לכוכבים מתמלא. כשהוא מלא, הכוכבים נעלמים והשוטרים הולכים.</li><li>כפתור השוחד למעלה מוחק את הכוכבים מיד, תמורת 350 ₪ לכל כוכב. אפשר להשתמש בו פעם בדקה וחצי.</li><li><kbd>T</kbd> מקדם את השעון בשעה.</li></ul></section>
+    <section><h3>כוכבי מבוקש</h3><ul><li>המשטרה יודעת רק מה שמישהו ראה. בלי עדים אין כוכבים.</li><li>תושב שראה הריגה מתקשר למשטרה תוך כמה שניות. גם הרבה מכות או יריות מול אנשים יגרמו לשיחה.</li><li>כוכב אחד: שוטרים באים לבדוק את האזור ולא יורים. אם לא תמשיך, הם הולכים.</li><li>עבירה מול שוטר נותנת אזהרה. עוד עבירה או הריגה מולו מתחילה מרדף.</li><li>משני כוכבים שוטרים יורים בך. ככל שיש יותר כוכבים מגיעים יותר, ומארבעה הם עם תת-מקלע.</li><li>משלושה כוכבים גם תושבים חמושים יורים בך.</li><li>נפטרים מהמשטרה אם מתרחקים 90 מטר, מחכים שהכוכבים ירדו, או מחליפים בגדים.</li><li>כל עוד השוטרים רואים אותך, הכוכבים נשארים. כשהם מאבדים אותך, הכוכבים מהבהבים בכחול ומופיע עיגול חיפוש במפה.</li><li>תתחבא (בית, חנות, מאחורי בניין) או צא מהעיגול, והפס מתחת לכוכבים מתמלא. כשהוא מלא, הכוכבים נעלמים והשוטרים הולכים.</li><li>כפתור השוחד למעלה מוחק את הכוכבים מיד, תמורת 350 ₪ לכל כוכב. אפשר להשתמש בו פעם בדקה וחצי.</li><li><kbd>T</kbd> מקדם את השעון בשעה.</li></ul></section>
   </div>
 </div></div>
 <div class="ov" id="shop" hidden><div class="box">
@@ -1191,7 +1191,8 @@ const HOMEB = TOWN.home ? W.buildings.filter(b => b.kind === 'house').reduce((a,
     for (let t = 2; t < bl - 2; t += 2.7) { if (rnd() > fill + 0.15) continue; const x = a[0] + dx * t + nx * 3, y = a[1] + dy * t + ny * 3; if (pointInPoly(x, y, ar.poly) && !inBuilding(x, y)) PSLOTS.push({ x, y, h: Math.atan2(ny, nx) + (rnd() < 0.5 ? Math.PI : 0), kind: 'lot', seed: hash32('a' + x + y) }); } }
   // the first house: the parking court in front of it, as in the owner's photos (cars nose-in on the pavers)
   if (HOMEB && HOMEB.lot) { const t = HOMEB.lot, L = (lf, ls) => [t.ox + t.fx * lf + t.sx * ls, t.oy + t.fy * lf + t.sy * ls]; t.court = [];
-    for (let k = 0; k < 4; k++) { const q = L(t.F + 2.7, (k - 1.5) * 2.75 + t.ds * 0.3); if (!inBuilding(q[0], q[1])) t.court.push({ x: q[0], y: q[1], h: Math.atan2(-t.fy, -t.fx) }); }
+    for (let k = 0; k < 4; k++) { const q = L(t.F + 2.7, t.ds + [-5.9, -3.1, 3.1, 5.9][k]);            // two bays on each side, the way out of the gate stays open
+      if (!inBuilding(q[0], q[1])) t.court.push({ x: q[0], y: q[1], h: Math.atan2(-t.fy, -t.fx) }); }
     t.court.forEach((c, k) => { if (k !== 1) PSLOTS.push({ x: c.x, y: c.y, h: c.h + (k === 0 ? Math.PI : 0), kind: 'court', seed: 77 + k, type: k === 0 ? 'delivery' : k === 2 ? 'suv' : 'hatch', col: k === 0 ? 0xf2f2f2 : null }); });
     W.trees.push({ species: 'fanPalm', x: L(t.F - 1.6, t.Wd - 1.3)[0], y: L(t.F - 1.6, t.Wd - 1.3)[1], s: 1 }, { species: 'pine', x: L(-t.B + 1.5, -t.Wd + 1.5)[0], y: L(-t.B + 1.5, -t.Wd + 1.5)[1], s: 1.1 }, { species: 'ficus', x: L(t.F - 1.2, -t.Wd + 1.4)[0], y: L(t.F - 1.2, -t.Wd + 1.4)[1], s: 0.55 }, { species: 'cypress', x: L(0, t.Wd - 0.9)[0], y: L(0, t.Wd - 0.9)[1], s: 1 }); }
   // trees must not stand on paths, driveways or in the house's own doorway
@@ -1769,16 +1770,48 @@ function freePlayer() { if (player.g.parent !== scene) scene.add(player.g); play
 function startEnter(c) {
   player.stance = 0; autoRun = false; cam.free = 0; let n = null, mode = 'own';
   if (c !== myCar && !c.stolen) {
-    if (c.ai) { mode = 'jack'; c.ai = null; c.v = 0; wanted = Math.min(5, wanted + 1); n = npcs.find(q => q.state === 'home' && !q.police && !q.friend && !q.crew); if (n) { n.state = 'jacked'; n.g.visible = true; n.g.userData.b.visible = true; n.at = null; n.path = null; } }
+    if (c.ai) { mode = 'jack'; c.ai = null; c.v = 0; crime(0.6); n = npcs.find(q => q.state === 'home' && !q.police && !q.friend && !q.crew); if (n) { n.state = 'jacked'; n.g.visible = true; n.g.userData.b.visible = true; n.at = null; n.path = null; } }
     else mode = 'break';
   }
-  if (c.bike && c.lean) { c.lean = 0; placeCar(c); }            // a fallen bike is lifted back up
+  c.coast = false; if (c.bike && c.lean) { c.lean = 0; placeCar(c); }            // a fallen bike is lifted back up
   c.doorSide = (VT(c.type) || {}).doorSide === 1 ? 1 : (freeSide(c) || -1); c.stolen = true; if (c.driver) dropDriver(c); player.jack = { c, ph: 'go', t: 0, n, mode }; if (mode !== 'own') toast(n ? 'מוציא את הנהג מהרכב' : c.bike ? 'גונב את ' + (c.type === 'scooter' ? 'הקטנוע' : 'האופנוע') : 'פורץ לרכב');
 }
 function startExit(c) {
   const sd = (VT(c.type) || {}).doorSide === 1 ? 1 : freeSide(c); if (!sd) { toast('אין מקום לצאת כאן'); return; } c.doorSide = sd;
   player.car = null; c.auto = false; c.v = 0; player.jack = { c, ph: c.bike ? 'xout' : 'xopen', t: 0, mode: 'exit' };
   if (!c.bike && hasDoor(c, sd)) { c.doorTo = 1; doorSnd('open'); }
+}
+// Leaving at speed: the player is thrown out of the door, rolls along the ground and gets up. The vehicle rolls on without a driver.
+const _tq = new THREE.Quaternion(), _tu = new THREE.Quaternion(), _tm = new THREE.Matrix4(), _tx = new THREE.Vector3(), _ty = new THREE.Vector3(), _tz = new THREE.Vector3();
+function bailOut(c) {
+  const sd = (VT(c.type) || {}).doorSide === 1 ? 1 : freeSide(c); if (!sd) { toast('אין מקום לקפוץ כאן'); return; }
+  const v = c.v, sp = Math.abs(v), dp = doorOf(c), q = carPt(c, dp.x, sd * Math.abs(dp.z)), mv = c.mv == null ? c.heading : c.mv, lx = Math.sin(c.heading) * sd, ly = -Math.cos(c.heading) * sd, k = Math.min(1, 17 / sp) * 0.85;
+  c.doorSide = sd; c.auto = false; c.coast = true; if (!c.bike && hasDoor(c, sd)) { c.doorTo = 1; doorSnd('open'); }
+  player.car = null; player.jack = null; freePlayer(); player.stance = 0; autoRun = false; player.x = q.x; player.y = q.y; player.z = F0(q.x, q.y);
+  player.tumble = { c, t: 0, up: 0, ph: 0, z: 0.45, vz: 1.8, vx: Math.cos(mv) * v * k + lx * 2.8, vy: Math.sin(mv) * v * k + ly * 2.8 }; player.vx = player.vy = player.vz = 0; held.visible = false;
+  shake = Math.max(shake, 0.3); haptic([40, 30, 60]); sfx('hit'); hitPlayer(clamp((sp - 4) * 1.5, 2, 42), 0, 0); if (!player.dead) toast(c.bike ? 'קפצת מהאופנוע' : 'קפצת מהרכב');
+}
+function updateTumble(dt) {
+  const P = player, T = P.tumble; T.t += dt; P.cool = Math.max(P.cool, 0.15); let sp = Math.hypot(T.vx, T.vy);
+  T.vz -= 14 * dt; T.z += T.vz * dt; if (T.z <= 0) { if (T.vz < -2) { sfx('hit'); haptic(20); shake = Math.max(shake, 0.12); dust(P.x, P.y); } T.vz = T.vz < -2.5 ? -T.vz * 0.3 : 0; T.z = 0; }
+  if (T.z < 0.05) { const n = Math.max(0, sp - (T.up > 0 ? 12 : 10.5) * dt); if (sp > 0) { T.vx *= n / sp; T.vy *= n / sp; } sp = n; }
+  const st = Math.max(1, Math.ceil(sp * dt / 0.3)); for (let i = 0; i < st; i++) {            // small steps: a fast roll never passes through a wall
+    P.x += T.vx * dt / st; P.y += T.vy * dt / st; const a = collideBld(P, CFG.player.r), b = collideObs(P, CFG.player.r, P.z + 0.1), k = pushFromCars(P, CFG.player.r, T.t < 0.6 ? T.c : null);
+    if (a || b || k) { if (sp > 6) { hitPlayer(Math.min(18, sp), 0, 0); shake = Math.max(shake, 0.25); if (P.dead) return; } T.vx *= 0.35; T.vy *= 0.35; sp *= 0.35; break; } }
+  P.x = clamp(P.x, XMIN, XMAX); P.y = clamp(P.y, YMIN, YMAX); if (sp > 0.5) T.h = Math.atan2(T.vy, T.vx); const h = T.h || 0;
+  T.ph += Math.min(13, Math.max(sp, T.z > 0 ? 6 : 0) / 0.42) * dt; if (T.z < 0.05 && sp < 1.6) T.up += dt / 0.6;
+  const e = ease(clamp(T.up, 0, 1)), g = F0(P.x, P.y); P.z = g;
+  // lying across the direction of travel and turning around the long axis of the body, then up to the feet
+  _tx.set(Math.cos(h), 0, -Math.sin(h)); _ty.set(-Math.sin(h), 0, -Math.cos(h)); _tz.crossVectors(_tx, _ty); _tq.setFromRotationMatrix(_tm.makeBasis(_tx, _ty, _tz)); _tu.setFromAxisAngle(_ty, T.ph); _tq.premultiply(_tu);
+  _tu.setFromAxisAngle(_tz.set(0, 1, 0), h); _tq.slerp(_tu, e); P.g.quaternion.copy(_tq); _ty.set(0, 1, 0).applyQuaternion(_tq);
+  P.g.position.set(P.x, g + T.z + 0.24 + 0.66 * e, -P.y).addScaledVector(_ty, -0.9); P.heading = h; P.speed = sp; animHuman(P.g, 0, dt, { crouch: true });
+  if (T.up >= 1) { P.tumble = null; P.vx = P.vy = 0; P.g.rotation.set(0, h, 0); P.airT = 0; setHeld(); unstick(P, P.x, P.y, null); }
+}
+function coastCar(c, dt) {            // nobody at the wheel: rolls straight on, slows down, still hits things and people
+  c.steer = (c.steer || 0) * Math.max(0, 1 - 4 * dt); c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), (1.6 + Math.abs(c.v) * 0.12) * dt); const m = c.mv == null ? c.heading : c.mv; c.x = clamp(c.x + Math.cos(m) * c.v * dt, XMIN, XMAX); c.y = clamp(c.y + Math.sin(m) * c.v * dt, YMIN, YMAX);
+  carCollide(c); const s = Math.sign(c.v), cx = Math.cos(c.heading), cy = Math.sin(c.heading);
+  if (Math.abs(c.v) > 2.5) for (const n of npcs) if (n.g.visible && n.state !== 'dead' && !(n.hitCd > 0) && !n.zoff && Math.hypot(n.x - c.x - cx * s * 1.4, n.y - c.y - cy * s * 1.4) < 1.5) runOver(n, c, cx, cy);
+  if (Math.abs(c.v) < 0.4) { c.v = 0; c.coast = false; if (c.bike) c.lean = 1.32; else c.doorTo = 0; } placeCar(c); carFx(c, dt, false);
 }
 function updateRide(dt) {
   const R = player.jack, c = R.c, s = seatOf(c), S = sideOf(c), dp0 = doorOf(c), dp = { x: dp0.x, z: S * Math.abs(dp0.z) }, door = carPt(c, dp.x, dp.z), seat = carPt(c, s.x, s.z), gy = F0(player.x, player.y), sy = c.g.position.y + s.y - SEAT_DROP;
@@ -1942,7 +1975,8 @@ collide(player, 0.6);
 let myCar = makeCar(4, -3, 0, null, 'sedan', 0x2a2d33);
 (function () { const n = nearestNode(DRIVE, 0, 0), e = n.e[0]; if (e) { const l = e.d, dx = (e.to.x - n.x) / l, dy = (e.to.y - n.y) / l; myCar.x = n.x + dy * (e.r.width / 2 - 1); myCar.y = n.y - dx * (e.r.width / 2 - 1); myCar.heading = Math.atan2(dy, dx); placeCar(myCar); player.x = myCar.x + dy * 2.2; player.y = myCar.y - dx * 2.2; collide(player, 0.6); } })();
 let homeYaw = null;
-if (HOMEB && HOMEB.lot && HOMEB.lot.court && HOMEB.lot.court.length > 1) { const t = HOMEB.lot, c = t.court[1]; setVehicle(myCar, 'mini', 0xc8ccd2); myCar.x = c.x; myCar.y = c.y; myCar.heading = c.h + Math.PI; placeCar(myCar); player.x = t.ox + t.fx * (t.F + 1.3) + t.sx * t.ds; player.y = t.oy + t.fy * (t.F + 1.3) + t.sy * t.ds; player.heading = Math.atan2(t.fy, t.fx); homeYaw = Math.atan2(-t.fy, -t.fx) + 0.5; }
+if (HOMEB && HOMEB.lot && HOMEB.lot.court && HOMEB.lot.court.length > 1) { const t = HOMEB.lot, c = t.court[1]; setVehicle(myCar, 'mini', 0xc8ccd2); myCar.x = c.x; myCar.y = c.y; myCar.heading = c.h + Math.PI; placeCar(myCar); player.x = t.door.x + t.fx * t.pathLen * 0.55; player.y = t.door.y + t.fy * t.pathLen * 0.55;            // on the garden path, clear on every side
+  player.heading = Math.atan2(t.fy, t.fx); homeYaw = Math.atan2(-t.fy, -t.fx) + 0.5; }
 const spawn = { x: player.x, y: player.y };
 const cam = { yaw: homeYaw != null ? homeYaw : Math.PI * 0.75, pitch: 0.32, dist: 6.5, free: 0 };
 const keys = {};
@@ -2075,11 +2109,11 @@ function provoke(n) {
 }
 function alarm(x, y, r, gun) {
   for (const n of npcs) {
-    if (!alive(n) || n.friend || n.misNpc || n.state === 'fight' || n.state === 'shoot') continue; const d = Math.hypot(n.x - x, n.y - y); if (d > r) continue;
+    if (!alive(n) || n.friend || n.police || n.misNpc || n.state === 'fight' || n.state === 'shoot') continue; const d = Math.hypot(n.x - x, n.y - y); if (d > r) continue;
     if (n.type === 'armed' && d < 45) provoke(n); else if (n.type === 'fighter' && d < 14 && !gun) provoke(n); else { n.state = 'flee'; n.timer = 7 + rnd() * 5; n.path = null; n.at = null; }
   }
 }
-function killNpc(n) { n.state = 'dead'; ENG.emit('npcDie', n); n.timer = n.friend ? 45 : 150; if (n.friend) { n.crew = false; n.angry = 0; } n.fall = 0; if (!n.vz && !n.zoff) pool(n.x, n.y); n.loot = n.misNpc ? null : { money: n.money, w: null, ammo: 0 }; if (n.police && mis && mis.id === 'evade') mis.copHarmed = true; if (n.wp && !n.misNpc) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; if (!n.noWanted) wanted = Math.min(5, wanted + (n.police ? 2 : 1)); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
+function killNpc(n) { n.state = 'dead'; ENG.emit('npcDie', n); n.timer = n.friend ? 45 : 150; if (n.friend) { n.crew = false; n.angry = 0; } n.fall = 0; if (!n.vz && !n.zoff) pool(n.x, n.y); n.loot = n.misNpc ? null : { money: n.money, w: null, ammo: 0 }; if (n.police && mis && mis.id === 'evade') mis.copHarmed = true; if (n.wp && !n.misNpc) addPickup(n.x + 0.9, n.y + 0.6, 'weapon', { id: n.wp.id, ammo: n.ammo }, 240); n.g.userData.b.visible = true; kills++; if (!n.noWanted) crime(n.police ? 2 : 1, n); toast(n.name + ' מת. E ליד הגופה לוקח את הכסף' + (n.wp ? ', והנשק שלו מרחף לידה.' : '.')); }
 function hurt(n, dmg, kx, ky) {
   if (n.patient) return;            // the injured man is protected from the player, like a crew member
   if (n.police && mis && mis.id === 'evade' && mis.stage === 'evade') mis.copHarmed = true;
@@ -2125,7 +2159,7 @@ function runOver(n, c, cx, cy) {            // slow hit: knocked down and gets u
   n.hp -= fast ? 40 + sp * 8 : 15 + sp * 3; const k = fast ? 0.9 : 0.6;
   fling(n, cx * sg * sp * k - cy * side * (fast ? 1 : 0.3), cy * sg * sp * k + cx * side * (fast ? 1 : 0.3), fast ? 3.5 + sp * 0.25 : 2.5);
   if (n.hp <= 0) { killNpc(n); toast(n.name + ' נדרס ומת'); } else { stunNpc(n, fast ? 4 : 2.5); toast(n.name + ' נדרס ונפצע'); }
-  if (!n.noWanted) { alarm(c.x, c.y, 25, false); wanted = Math.min(5, wanted + 0.5); } c.v *= fast ? 0.8 : 0.9;
+  if (!n.noWanted) { alarm(c.x, c.y, 25, false); crime(0.5, n); } c.v *= fast ? 0.8 : 0.9;
 }
 
 // kicks: G cycles through five kicks (front, roundhouse, side, spinning back, flying); G while crouched sweeps the legs.
@@ -2175,7 +2209,7 @@ function strike(range, dmg, knock, arc, all, stun) {
   const fx = Math.cos(player.heading), fy = Math.sin(player.heading); let hit = false; ENG.emit('melee', player.x, player.y, fx, fy, range, dmg, knock);
   let loud = false; for (const n of npcs) { if (!alive(n) || n.crew) continue; const dx = n.x - player.x, dy = n.y - player.y, d = Math.hypot(dx, dy); if (d < range && (dx * fx + dy * fy) / (d || 1) > arc) { if (!n.noWanted) loud = true; hurt(n, dmg, fx * knock, fy * knock); if (stun && alive(n)) { fling(n, fx * 1.2, fy * 1.2, 2.6); stunNpc(n, stun); } else if (knock > 3 && alive(n)) fling(n, fx * knock * 0.9, fy * knock * 0.9, 1.6 + knock * 0.15); hit = true; if (!all) break; } }
   if (!hit && animalsHitBy(range, dmg, fx, fy, knock)) { haptic(18); sfx('hit'); return true; }
-  if (hit) { haptic(18); sfx('hit'); if (loud) { alarm(player.x, player.y, 22, false); wanted = Math.min(5, wanted + 0.25); } }
+  if (hit) { haptic(18); sfx('hit'); if (loud) { alarm(player.x, player.y, 22, false); crime(0.25); } }
   return hit;
 }
 const TYPE_HE = { civil: 'אזרח', fighter: 'לוחם', armed: 'חמוש' };
@@ -2224,7 +2258,7 @@ function fire() {
     ENG.emit('shot', { who: player, w, x: ox + dx * 0.8, y: oy + dy * 0.8, z: oz, dx, dy, ex, ey, ez: H(ex, ey) + 1.2, hit: hc ? 'car' : best ? 'npc' : bestA ? 'animal' : end < w.range ? 'wall' : 'none', first: p === 0 }); if (hc) ENG.emit('carShot', hc.c, w.dmg, ex, ey);
     if (!best || !best.noWanted) loudShot = true; if (best) hurt(best, w.dmg * (end > w.range * 0.7 ? 0.7 : 1), dx * 0.35, dy * 0.35);
   }
-  if (loudShot) { alarm(player.x, player.y, 60, true); wanted = Math.min(5, wanted + 0.12); } renderSlots();
+  if (loudShot) { alarm(player.x, player.y, 60, true); crime(0.12); } renderSlots();
 }
 function hitPlayer(dmg, kx, ky) {
   if (player.dead) return; dmg *= 0.75; haptic([25, 30, 25]); shake = Math.max(shake, 0.22); if (player.car) dmg *= player.car.armored ? 0.15 : 0.5;
@@ -2233,13 +2267,13 @@ function hitPlayer(dmg, kx, ky) {
   if (player.hp <= 0) die();
 }
 function die() {
-  if (player.horse) dismount(); player.hp = 0; player.dead = 4; fireHeld = false; haptic(250); player.jack = null; bleed(player.x, player.y, player.z + 1.1, 10); pool(player.x, player.y);
+  if (player.horse) dismount(); player.hp = 0; player.dead = 4; fireHeld = false; haptic(250); player.jack = null; player.tumble = null; bleed(player.x, player.y, player.z + 1.1, 10); pool(player.x, player.y);
   if (player.jack && player.jack.c) player.jack.c.doorTo = 0; if (player.car) { player.car.v = 0; player.car = null; player.z = F0(player.x, player.y); } player.jack = null; if (player.g.parent !== scene) scene.add(player.g); player.g.rotation.set(0, player.heading, 0);
   player.g.position.set(player.x, player.z + 0.02, -player.y); player.stance = 0; player.g.rotation.z = player.g.userData.model ? 0 : Math.PI / 2; $('deadmsg').hidden = false;
 }
 function respawn() {
   Object.assign(player, { x: spawn.x, y: spawn.y, vz: 0, hp: 100, armor: 0, money: Math.floor(player.money / 2), owned: { fist: true, pistol: true }, ammo: { pistol: 12 }, cur: 'fist', dead: 0, sinceHit: 99, medkits: 0, boostT: 0, stance: 0 }); autoRun = false;
-  inside = null; player.z = F0(player.x, player.y); player.g.rotation.z = 0; wanted = 0;
+  inside = null; player.z = F0(player.x, player.y); player.g.rotation.z = 0; wanted = 0; dismissCops();
   for (const n of npcs) if (n.state === 'fight' || n.state === 'shoot') { n.state = 'idle'; n.at = null; n.path = null; }
   $('deadmsg').hidden = true; clearWaypoint(); setHeld(); saveGame(); toast('חזרת לארבל 27. איבדת את הנשקים וחצי מהכסף.');
 }
@@ -2249,13 +2283,13 @@ function loot(n) {
   toast(msg); renderSlots(); saveGame(); haptic([8, 25, 8]); pulseMoney();
 }
 function useCar() {
-  if (player.car) { const c = player.car; if (Math.abs(c.v) > 4) { toast('תאט לפני שיוצאים'); return; } return startExit(c); }
+  if (player.car) { const c = player.car; return Math.abs(c.v) > 4 ? bailOut(c) : startExit(c); }
   let best = null, bd = 3.6; for (const c of cars) { const d = Math.hypot(c.x - player.x, c.y - player.y) - (c.bike ? 0.6 : 0); if (d < bd && c.g.visible) { bd = d; best = c; } }
   if (best && best.dead) { toast('הרכב הזה שרוף'); return; }
   if (best) startEnter(best);
 }
 function use() {
-  if (!started || player.dead || paused() || player.jack) return; if (player.car) return useCar(); if (player.horse) return dismount();
+  if (!started || player.dead || paused() || player.jack || player.tumble) return; if (player.car) return useCar(); if (player.horse) return dismount();
   const hr = horseNear(); if (hr) return mount(hr);
   for (const n of npcs) if (n.state === 'dead' && n.loot && Math.hypot(n.x - player.x, n.y - player.y) < 2.6) return loot(n);
   const hm0 = !inside && homeNear(); if (hm0 && Math.hypot(hm0.dx - player.x, hm0.dy - player.y) < 1.6) return fadeDo(() => enterHome(hm0));
@@ -2635,40 +2669,81 @@ for (let i = 0; i < 6; i++) {
     x: 0, y: 0, heading: 0, at: null, path: null, pi: 0, speed: 1.6, side: 1, hp: 140, money: 120, ammo: 24, loot: null, cool: 0, act: newAct(), flinch: 0, fall: 0, vx: 0, vy: 0, vz: 0, zoff: 0, hitCd: 0, state: 'home', timer: 0, idleA: 0 };
   n.plan = [[0, n.home]]; n.at = n.home; n.g.visible = false; npcs.push(n); cops.push(n);
 }
-let copT = 0;
+let copT = 0, beatT = 4;
+// One or two officers walk a beat near the player while nothing is wrong, so there is somebody to be careful of.
+function patrolTick(dt) {
+  if ((beatT -= dt) > 0) return; beatT = 5; let on = 0;
+  for (const c of cops) { if (!c.patrol) continue; if (c.state !== 'idle' && c.state !== 'walk') { c.patrol = false; continue; }
+    if (Math.hypot(c.x - player.x, c.y - player.y) > 190) { c.patrol = false; c.state = 'home'; c.g.visible = false; c.path = null; c.at = c.home; continue; }
+    on++; if (c.state === 'idle' && rnd() < 0.5) { const q = WALKM.filter(n => { const d = Math.hypot(n.x - c.x, n.y - c.y); return d > 25 && d < 110; }); if (q.length) { const nd = q[(rnd() * q.length) | 0]; c.plan = [[0, { x: nd.x, y: nd.y, node: nd }]]; } } }
+  if (on >= 2 || rnd() < 0.5) return; const c = cops.find(c => c.state === 'home'); if (!c) return;
+  const q = WALKM.filter(n => { const d = Math.hypot(n.x - player.x, n.y - player.y); return d > 75 && d < 140; }); if (!q.length) return;
+  const nd = q[(rnd() * q.length) | 0], at = { x: nd.x, y: nd.y, node: nd }; c.home = { x: nd.x, y: nd.y, node: nd, isHome: true };
+  Object.assign(c, { x: nd.x, y: nd.y, hp: 140, wp: WBY.pistol, state: 'idle', timer: 3, cool: 1.5, at, plan: [[0, at]], path: null, speed: 1.4, patrol: true }); c.g.visible = true;
+}
+function rally() { for (const c of cops) if (alive(c) && (c.patrol || c.state === 'leave') && Math.hypot(c.x - HEAT.lx, c.y - HEAT.ly) < 95) { c.patrol = false; c.state = 'shoot'; c.timer = 60; c.cool = 1.2; c.path = null; c.at = null; } }
 function updatePolice(dt) {
-  copT -= dt; if (wanted < 2 || player.dead || copT > 0) return; copT = HEAT.seen ? 6 : 10;
-  const active = cops.filter(c => c.state !== 'home' && c.state !== 'dead').length; if (active >= Math.min(6, Math.ceil(wanted) + (wanted >= 4 ? 1 : 0))) return;
+  if (wanted < 1 && !player.dead && !inside) patrolTick(dt);
+  copT -= dt; if (wanted < 1 || player.dead || copT > 0) return; copT = HEAT.seen ? 8 : 11;
+  const active = cops.filter(c => c.state !== 'home' && c.state !== 'dead' && c.state !== 'leave' && !c.patrol).length; if (active >= (wanted <= 1 ? 2 : Math.min(6, Math.ceil(wanted) + (wanted >= 4 ? 1 : 0)))) return;
   const c = cops.find(c => c.state === 'home'); if (!c) return;
   const opts = WALKM.filter(n => { const d = Math.hypot(n.x - HEAT.lx, n.y - HEAT.ly), dp = Math.hypot(n.x - player.x, n.y - player.y); return d > 25 && d < 70 && dp > 32; }); if (!opts.length) return;
-  const nd = opts[(rnd() * opts.length) | 0]; c.home = { x: nd.x, y: nd.y, node: nd, isHome: true }; c.plan = [[0, c.home]];
+  const nd = opts[(rnd() * opts.length) | 0]; c.home = { x: nd.x, y: nd.y, node: nd, isHome: true }; c.plan = [[0, c.home]]; c.patrol = false;
   Object.assign(c, { x: nd.x, y: nd.y, hp: 140, wp: wanted >= 4 ? WBY.smg : WBY.pistol, state: 'shoot', timer: 60, cool: 1.5, at: null, path: null }); c.g.visible = true;
-  if (!active) toast('המשטרה בדרך אליך');
+  if (!active) toast(wanted <= 1 ? 'שוטרים הגיעו לבדוק את האזור. תתרחק ולא יקרה כלום.' : 'המשטרה בדרך אליך');
 }
 function calmPolice() { dismissCops(); }
-// ---------- wanted level, GTA style ----------
+// ---------- wanted level: the police only know what somebody saw ----------
+// An officer who sees a crime reacts at once: a warning (one star) for a small one, a chase for a killing or when it goes on.
+// Without an officer, only a resident who sees the player can call. The call takes a few seconds and never happens if the witnesses are gone.
+// The first call only brings officers to look around the place (one star, nobody shoots); more reported crimes add stars. Unseen crimes add nothing.
 // Stars stay while the police can see you. Out of sight a search starts around your last known position (blue circle on the map):
 // stay hidden long enough, or get out of the circle, and the stars go away and the police leave. A bribe clears it at once.
-const HEAT = { seen: false, lx: 0, ly: 0, lose: 0, bribeCd: 0, prev: 0, flash: 0 };
-const zoneR = () => 45 + 22 * Math.ceil(wanted), needT = () => 5 + 3.5 * Math.ceil(wanted), bribeCost = () => 350 * Math.ceil(wanted);
+const HEAT = { seen: false, lx: 0, ly: 0, lose: 0, bribeCd: 0, sus: 0, warnT: 0, call: null };
+function seesPlayer(q, r) {            // in range, nothing in between, and not behind the back unless close enough to hear
+  const dx = player.x - q.x, dy = player.y - q.y, d = Math.hypot(dx, dy); if (d > r || (d > 12 && dx * Math.cos(q.heading) + dy * Math.sin(q.heading) < -0.2 * d)) return false; return clearLine(q.x, q.y, player.x, player.y);
+}
+function copWitness() { for (const c of cops) if (alive(c) && c.state !== 'home' && c.state !== 'stun' && seesPlayer(c, player.car ? 50 : 40)) return c; for (const c of cars) if (c.type === 'police' && c.ai && c.g.visible && seesPlayer(c, 45)) return c; return null; }
+const canCall = n => alive(n) && !n.police && !n.friend && !n.crew && !n.misNpc && !n.thief && !n.vandal && !n.patient && !n.debtor && n.state !== 'home' && n.state !== 'fight' && n.state !== 'shoot';
+const witnesses = () => npcs.filter(n => canCall(n) && seesPlayer(n, 34));
+function raise(v, x, y) { wanted = Math.min(5, Math.max(wanted, v)); HEAT.lx = x; HEAT.ly = y; HEAT.lose = 0; rally(); }
+function crime(sev, victim) {            // sev: 1 or more is a killing or an explosion, less is a shove, a shot, a theft or a run-over
+  if (player.dead) return; const cop = copWitness(), big = sev >= 1;
+  if (cop) {
+    if (big) { const first = wanted <= 1; raise(first ? 2 : wanted + sev * 0.6, player.x, player.y); if (first) toast('שוטר ראה אותך! תברח.'); copT = Math.min(copT, 3); }
+    else if (wanted < 1) { raise(1, player.x, player.y); HEAT.warnT = 2.5; copT = Math.max(copT, 5); toast('שוטר ראה אותך. עוד עבירה והוא רודף אחריך.'); }
+    else if (HEAT.warnT <= 0) raise(wanted <= 1 ? 1.25 : wanted + sev * 0.7, player.x, player.y);
+    return;
+  }
+  const L = witnesses().filter(n => n !== victim || !big), K = HEAT.call;
+  if (K) { for (const n of L) if (!K.who.includes(n)) K.who.push(n); if (big) { K.big++; K.x = player.x; K.y = player.y; } return; }
+  if (victim && victim.police && big) { HEAT.call = { t: 9, who: null, big: 1, x: player.x, y: player.y }; return; }            // an officer who stops answering the radio is looked for
+  if (!L.length) return; if (!big && (HEAT.sus += sev) < 1.4) return; HEAT.sus = 0;
+  HEAT.call = { t: 6, who: L, big: big ? 1 : 0, x: player.x, y: player.y }; toast(L[0].name + ' ראה אותך ומתקשר למשטרה');
+}
+function callTick(dt) {
+  HEAT.warnT = Math.max(0, HEAT.warnT - dt); HEAT.sus = Math.max(0, HEAT.sus - dt / 45); const K = HEAT.call; if (!K) return;
+  if (K.who) { K.who = K.who.filter(alive); if (!K.who.length) { HEAT.call = null; toast('אף אחד לא הספיק להתקשר למשטרה'); return; } if (K.who.every(n => n.state === 'stun')) return; }
+  if ((K.t -= dt) > 0) return; HEAT.call = null; const first = wanted < 1, x = HEAT.seen ? HEAT.lx : K.x, y = HEAT.seen ? HEAT.ly : K.y;
+  raise(first ? (K.big > 2 ? 2 : 1) : Math.max(wanted, Math.min(3, wanted + (K.big ? 1 : 0.5))), x, y); if (first) { copT = 5; toast('המשטרה קיבלה דיווח ובדרך לאזור'); }
+}
+const zoneR = () => 45 + 20 * Math.ceil(wanted), needT = () => wanted <= 1 ? 26 : 4 + 3 * Math.ceil(wanted), bribeCost = () => 350 * Math.ceil(wanted);
 function copsSee() {
   if (inside || player.dead) return false;
   for (const c of cops) { if (c.state !== 'shoot' && c.state !== 'fight' || !c.g.visible) continue; const d = Math.hypot(c.x - player.x, c.y - player.y); if (d < (player.car ? 55 : 42) && clearLine(c.x, c.y, player.x, player.y)) return true; }
   return false;
 }
-function dismissCops() { for (const c of cops) if (c.state !== 'home' && c.state !== 'dead') { c.state = 'leave'; c.timer = 14; c.path = null; c.at = null; } }
-function clearWanted(msg) { wanted = 0; HEAT.lose = 0; HEAT.prev = 0; dismissCops(); for (const n of npcs) if (n.type === 'armed' && n.state === 'shoot' && !n.friend && !n.police) { n.state = 'flee'; n.timer = 4; } if (msg) toast(msg); }
+function dismissCops() { HEAT.call = null; HEAT.sus = 0; HEAT.seen = false; for (const c of cops) if (!c.patrol && c.state !== 'home' && c.state !== 'dead') { c.state = 'leave'; c.timer = 14; c.path = null; c.at = null; } }
+function clearWanted(msg) { wanted = 0; HEAT.lose = 0; dismissCops(); for (const n of npcs) if (n.type === 'armed' && n.state === 'shoot' && !n.friend && !n.police) { n.state = 'flee'; n.timer = 4; } if (msg) toast(msg); }
 function updateWanted(dt) {
   HEAT.bribeCd = Math.max(0, HEAT.bribeCd - dt);
-  if (wanted <= 0) { HEAT.prev = 0; return; }
-  if (wanted > HEAT.prev + 0.01) { HEAT.lx = player.x; HEAT.ly = player.y; HEAT.lose = 0; }      // a new crime: they know where you are
-  HEAT.prev = wanted;
+  callTick(dt); if (wanted <= 0) { HEAT.seen = false; return; }
   if (wanted < 1) { wanted = Math.max(0, wanted - dt / 25); return; }      // a scuffle with nobody calling it in fades on its own
-  HEAT.seen = copsSee();
+  HEAT.seen = wanted > 1 && copsSee();            // at one star they look around but do not know who did it
   if (HEAT.seen) { HEAT.lx = player.x; HEAT.ly = player.y; HEAT.lose = Math.max(0, HEAT.lose - dt * 2); return; }
   const out = Math.hypot(player.x - HEAT.lx, player.y - HEAT.ly) > zoneR();
   HEAT.lose += dt * (out ? 2.2 : 1) * (inside ? 1.6 : 1) * (player.stance === 2 ? 1.3 : 1);
-  if (HEAT.lose >= needT()) { clearWanted('ברחת מהמשטרה. הכוכבים נעלמו.'); haptic([20, 40, 20, 40, 60]); }
+  if (HEAT.lose >= needT()) { clearWanted(wanted <= 1 ? 'השוטרים לא מצאו כלום והלכו.' : 'ברחת מהמשטרה. הכוכבים נעלמו.'); haptic([20, 40, 20, 40, 60]); }
 }
 function bribe() {
   if (wanted < 1 || player.dead) return; if (HEAT.bribeCd > 0) { toast('השוטרים עוד לא שכחו. נסה שוב בעוד ' + Math.ceil(HEAT.bribeCd) + ' שניות'); return; }
@@ -2921,7 +2996,7 @@ function carCollide(c) {            // buildings, props and other vehicles: slid
   if (hitCar && imp > 3 && hitCar.ai) hitCar.stun = 4;
   if (imp > 5) { haptic(Math.min(80, imp * 4)); shake = Math.max(shake, Math.min(0.5, imp * 0.03)); sfx('hit'); }
   if (imp > 2) ENG.emit('carHit', c, imp, hitCar, tx / n, ty / n);            // tx, ty: unit push direction away from what was hit
-  if (c.bike && imp > CFG.bike.crash) { bikeCrash(c); return true; }
+  if (c.bike && imp > CFG.bike.crash && c === player.car) { bikeCrash(c); return true; }
   if (along < -0.25) c.v = imp > 4 ? -c.v * 0.2 : c.v * (1 + along * 0.8);            // head-on: bounce back (reverse out of a wall works), glancing: keep sliding and lose speed
   return false;
 }
@@ -2988,7 +3063,7 @@ function updatePlayer(dt) {
   player.cool = Math.max(0, player.cool - dt); player.boostT -= dt; player.aimT -= dt; player.comboT -= dt; player.sinceHit += dt;
   player.act.t = Math.max(0, player.act.t - dt / player.act.dur); player.flinch = Math.max(0, player.flinch - dt * 4);
   if (player.dead > 0) { player.dead -= dt; if (player.g.userData.model) animHuman(player.g, 0, dt, { dead: true }); if (player.dead <= 0) respawn(); return; }
-  if (player.jack) return updateRide(dt);
+  if (player.jack) return updateRide(dt); if (player.tumble) return updateTumble(dt);
   if (player.sinceHit > 10 && player.hp < 100) player.hp = Math.min(100, player.hp + 3 * dt);
   if (player.car) { const pc = player.car; updateDriving(pc, dt); if (player.car === pc) { seatPlayer(pc, dt); return; } }            // a bike crash inside updateDriving leaves the player on foot
   if (player.g.parent !== scene) freePlayer();
@@ -3129,6 +3204,7 @@ function updateTraffic(dt) {
     for (const c of cars) { if (!c.ai || Math.hypot(c.x - player.x, c.y - player.y) < 360) continue; for (let k = 0; k < 30; k++) { const n = DRIVEM[(rnd() * DRIVEM.length) | 0], d = Math.hypot(n.x - player.x, n.y - player.y); if (d < 170 || d > 300 || !n.e.length || cars.some(o => Math.abs(o.x - n.x) < 9 && Math.abs(o.y - n.y) < 9)) continue; c.x = n.x; c.y = n.y; c.v = 0; c.lane = null; c.ai = {}; newRoute(c, n, null); c.heading = Math.atan2(c.ai.b.y - n.y, c.ai.b.x - n.x); placeCar(c); break; } break; } }
   for (const c of cars) {
     if (c.doorT !== c.doorTo) animDoor(c, dt);
+    if (c.coast && (c.ai || c === player.car || c.dead)) c.coast = false; if (c.coast) { coastCar(c, dt); continue; }
     if (!c.ai) { if (c !== player.car && c.v) { c.v *= Math.max(0, 1 - 3 * dt); if (Math.abs(c.v) < 0.1) c.v = 0; placeCar(c); carFx(c, dt, true); } else if (c !== player.car && c.lk[0] === '1' && NIGHT <= 0.45) carFx(c, 0); continue; }
     if (c.stun > 0) { c.stun -= dt; continue; }
     const a = c.ai, dx = (a.b.x - a.a.x) / a.d, dy = (a.b.y - a.a.y) / a.d; let off = a.r.oneway ? 0 : a.r.width / 4;
@@ -3183,10 +3259,10 @@ function updateNPC(n, dt) {
     if (ad > 40 || n.timer <= 0) { n.state = 'home'; n.g.visible = false; n.path = null; n.x = n.home.x; n.y = n.home.y; n.at = n.home; return; }
     n.g.position.set(n.x, F0(n.x, n.y), -n.y); n.g.rotation.y = n.heading; animHuman(n.g, 2.2, dt, {}); return;
   }
-  if (n.police && (n.state === 'shoot' || n.state === 'fight') && wanted >= 1 && !(Math.hypot(n.x - player.x, n.y - player.y) < (player.car ? 55 : 42) && clearLine(n.x, n.y, player.x, player.y) && !inside)) {
+  if (n.police && (n.state === 'shoot' || n.state === 'fight') && wanted >= 1 && !((wanted > 1 || n.hp < 140) && Math.hypot(n.x - player.x, n.y - player.y) < (player.car ? 55 : 42) && clearLine(n.x, n.y, player.x, player.y) && !inside)) {
     const tx = HEAT.lx + Math.sin(n.idleA += dt * 0.6) * zoneR() * 0.5, ty = HEAT.ly + Math.cos(n.idleA * 0.8) * zoneR() * 0.5, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy) || 1, v = d > 3 ? 3.2 : 0;      // search the area where you were last seen
     n.heading += angDiff(n.heading, Math.atan2(dy, dx)) * Math.min(1, dt * 6); if (v) navStep(n, tx, ty, v, dt);
-    n.g.position.set(n.x, F0(n.x, n.y), -n.y); n.g.rotation.y = n.heading; animHuman(n.g, v, dt, { aim: v === 0 }); return;
+    n.g.position.set(n.x, F0(n.x, n.y), -n.y); n.g.rotation.y = n.heading; animHuman(n.g, v, dt, { aim: v === 0 && wanted > 1 }); return;
   }
   let sp = 0; const pdx = player.x - n.x, pdy = player.y - n.y, pd = Math.hypot(pdx, pdy) || 1, hostile = n.state === 'fight' || n.state === 'shoot';
   n.act.t = Math.max(0, n.act.t - dt / n.act.dur); n.flinch = Math.max(0, n.flinch - dt * 4);
@@ -3203,7 +3279,7 @@ function updateNPC(n, dt) {
         else if (pd < 6) { sp = 2.6; navStep(n, player.x, player.y, sp, dt, 2); }
         if (n.cool <= 0 && pd < n.wp.range * 0.8 && clearLine(n.x, n.y, player.x, player.y)) {
           n.cool = Math.max(0.4, n.wp.rate * 2.5) + rnd() * 0.6; n.timer = Math.max(n.timer, 12); if (pd < 90) sfx('shot');
-          const chance = clamp(0.7 - pd / n.wp.range * 0.6, 0.1, 0.7) * (player.car ? 0.6 : 1) * (player.speed > 5 ? 0.7 : 1) * [1, 0.7, 0.45][player.stance], hit = rnd() < chance, mx = hit ? 0 : (rnd() - 0.5) * 3;
+          const chance = clamp(0.7 - pd / n.wp.range * 0.6, 0.1, 0.7) * (player.car ? 0.6 : 1) * (player.speed > 5 ? 0.7 : 1) * [1, 0.7, 0.45][player.stance] * (n.police ? 0.7 : 1), hit = rnd() < chance, mx = hit ? 0 : (rnd() - 0.5) * 3;
           tracer(n.x, n.y, H(n.x, n.y) + 1.4, player.x + mx, player.y + mx, player.z + 1.1);
           ENG.emit('shot', { who: n, w: n.wp, x: n.x, y: n.y, z: H(n.x, n.y) + 1.4, dx: pdx / pd, dy: pdy / pd, ex: player.x + mx, ey: player.y + mx, ez: player.z + 1.1, hit: hit ? 'player' : 'none', first: true });
           if (hit) hitPlayer(n.wp.dmg * (n.wp.pellets ? 2.5 : 1) * 0.35, 0, 0);
@@ -3501,7 +3577,7 @@ function updateSlide(dt) {
   player.slideT -= dt; const f = Math.cos(player.heading), g = Math.sin(player.heading), steer = joyX || ((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0));
   player.heading -= steer * dt * 0.8; player.x += f * player.slideV * dt; player.y += g * player.slideV * dt; player.slideV *= Math.max(0, 1 - dt * 2.1);
   if (collide(player, 0.45)) player.slideV *= 0.4;
-  for (const n of npcs) { if (!alive(n) || n.crew || n.zoff || n.state === 'stun') continue; const dx = n.x - player.x, dy = n.y - player.y; if (Math.hypot(dx, dy) < 1.25 && dx * f + dy * g > -0.2) { hurt(n, 12, f * 1.2, g * 1.2); if (alive(n)) { fling(n, f * 2.5, g * 2.5, 2.2); stunNpc(n, 2.4); } haptic(25); if (!n.noWanted) wanted = Math.min(5, wanted + 0.25); } }
+  for (const n of npcs) { if (!alive(n) || n.crew || n.zoff || n.state === 'stun') continue; const dx = n.x - player.x, dy = n.y - player.y; if (Math.hypot(dx, dy) < 1.25 && dx * f + dy * g > -0.2) { hurt(n, 12, f * 1.2, g * 1.2); if (alive(n)) { fling(n, f * 2.5, g * 2.5, 2.2); stunNpc(n, 2.4); } haptic(25); if (!n.noWanted) crime(0.25, n); } }
   for (const a of ANIM) if (!a.dead && a.near && Math.hypot(a.x - player.x, a.y - player.y) < a.r + 0.8) hurtAnimal(a, 15, f, g);
   if (Math.random() < dt * 30) dust(player.x - f * 0.4, player.y - g * 0.4);
   if (player.slideT <= 0) { player.slideT = 0; player.stance = 1; }
@@ -4136,7 +4212,7 @@ function frame(now) {
       if (!hint && player.horse) hint = 'E לרדת מהסוס'; if (!hint && horseNear()) hint = 'E לרכוב על הסוס';
       if (!hint && !player.horse && !player.jack) for (const o of cars) if (!o.dead && Math.hypot(o.x - player.x, o.y - player.y) < 3.6) { const nm = o.type === 'scooter' ? 'הקטנוע' : o.bike ? 'האופנוע' : 'הרכב'; hint = o.ai ? 'E לגנוב את ' + nm : o === myCar ? 'E להיכנס לרכב שלך' : o.bike ? (o.stolen ? 'E לעלות על ' + nm : 'E לגנוב את ' + nm) : o.stolen ? 'E להיכנס לרכב' : 'E לפרוץ לרכב'; break; }
     }
-    if (started && c && Math.abs(c.v) < 4) hint = c.bike ? 'E לרדת' : 'E לצאת מהרכב';
+    if (started && c && Math.abs(c.v) < 4) hint = c.bike ? 'E לרדת' : 'E לצאת מהרכב'; else if (started && c && !TOUCH) hint = c.bike ? 'E לקפוץ מהאופנוע' : 'E לקפוץ מהרכב';
     $('hint').hidden = !hint; if (TOUCH) { if (hint !== lastHint) $('hint').innerHTML = svg(ICONS.use) + '<span>' + hint.replace(/^E /, '') + '</span>'; const ic = w.id; if (ic !== fireIc) { fireIc = ic; $('tFire').innerHTML = svg(ICONS[ic]); $('tFire').classList.toggle('gun', w.kind === 'gun'); } $('tCrouch').classList.toggle('act', player.stance === 1); $('tProne').classList.toggle('act', player.stance === 2);  $('tRun').classList.toggle('act', autoRun); $('tMed').hidden = false; $('tMed').classList.toggle('empty', !player.medkits); $('tMedN').textContent = player.medkits; } else $('hint').textContent = hint; lastHint = hint;
     renderMisCard(); if (toastT <= 0 && tq.length) { const l = tq.shift(); if (l) toast(l); } if (toastT > 0) { toastT -= 0.12; if (toastT <= 0) $('toast').style.opacity = 0; }
   }
@@ -4147,7 +4223,7 @@ window.__propReport = (function () { const seen = new Set(), inRoad = []; for (c
   const carsIn = cars.filter(c => !c.ai && c !== myCar).map(c => ({ c, q: roadInfo(c.x, c.y) })).filter(z => z.q.r && -z.q.d > 1.6).map(z => ({ x: +z.c.x.toFixed(1), y: +z.c.y.toFixed(1), d: +z.q.d.toFixed(2) }));
   const r = { obstacles: seen.size, inRoad, parkedInLane: carsIn, moved: PROPFIX.moved, dropped: PROPFIX.dropped }; console.info('[props]', seen.size, 'obstacles,', inRoad.length, 'inside a road,', carsIn.length, 'parked cars in a lane, moved', PROPFIX.moved.length, 'points, dropped', JSON.stringify(PROPFIX.dropped)); return r; })();
 window.__game = { F0, makeCar, nearestNode, DRIVE, CTX, POOLS, AP, autopilot, CFG, LOTS, PSLOTS, TCH, HOMEB, KP, OBST, floorAt, spotFree, roadInfo, carObb, carBoxes, MESHCOL, meshFloor, get FRIENDS() { return FRIENDS; }, FALLS, get myCar() { return myCar; }, setVehicle, HANDLING, ANIM, BIRDS, STABLE, quietNow() { tq.length = 0; toastT = 0; }, get mis() { return mis; }, MISSION_DONE, openOffer, startMission, endMission, tq, renderer, WALK, findPath, nearestNode, spots, player, cars, npcs, W, H, SHOPS, LANDMARKS: PLABELS, TOWN, POOLS, STATICS, pickups, enterShop, get inside() { return inside; }, cops, lockOn, startJob, get aimTgt() { return aimTgt; }, get job() { return job; }, WEAPONS, keys, cam, fire, move, use, hurt, hitPlayer, openOv, closeOv, setWaypoint, selectWeapon,
-  get hour() { return hour; }, set hour(v) { hour = v; }, get wanted() { return wanted; }, set wanted(v) { wanted = v; }, get route() { return route; }, get waypoint() { return waypoint; },
+  get hour() { return hour; }, set hour(v) { hour = v; }, get wanted() { return wanted; }, set wanted(v) { if (v > wanted) { HEAT.lx = player.x; HEAT.ly = player.y; HEAT.lose = 0; } wanted = v; }, crime, HEAT, bailOut, get route() { return route; }, get waypoint() { return waypoint; },
   start() { started = true; document.body.classList.add('started'); $('start').hidden = true; } };
 // the game context for the engine-library modules (js/eng.js, docs/libs_interface.md): everything in window.__game plus the internals below
 Object.defineProperties(window.__game, Object.getOwnPropertyDescriptors({ THREE, scene, camera, canvas, sun, hemi, T, CELL, HM, V3, TOUCH, RNG, KY, XMIN, XMAX, YMIN, YMAX, clamp, lerp, angDiff, dist, pointInPoly, densify, geo, mergeParts, splitStatic, makePool, kitPool, KITMAT, wallMat, lampMat,
