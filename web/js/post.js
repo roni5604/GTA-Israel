@@ -21,8 +21,9 @@
   var S = {
     hdr: 'auto', sky: true, clouds: true, stars: 0.6, weatherAuto: true, rainSound: true,
     tonemap: true, exposure: 1.0, nightExposure: 1.05, indoorExposure: 1.2,
+    ao: true, aoStrength: 1.0, aoRadius: 0.9,
     bloom: true, bloomThreshold: 0.85, bloomThresholdDay: 2.6, bloomStrength: 0.6, bloomNight: 0.6,
-    shafts: true, shaftStrength: 0.5,
+    shafts: true, shaftStrength: 0.12,
     msaa: 'auto', fxaa: 'auto', sharpen: 0.12, vignette: 0.22, contrast: 1.03, saturation: 1.08, brightness: 0.0, dither: true,
     wet: true, glow: 1.0, scale: 1.0
   };
@@ -527,6 +528,9 @@
   // saturationMatrix is from WickedEngine/shaders/globals.hlsli.
   var FS_COMPOSITE = [
     'varying vec2 vUv; uniform sampler2D tScene; uniform vec2 uRcp; uniform float uExposure; uniform vec4 uGrade;            // contrast, brightness, saturation, vignette',
+    '#ifdef AO',
+    'uniform sampler2D tAO; uniform float uAO;',
+    '#endif',
     '#ifdef BLOOM',
     'uniform sampler2D tBloom; uniform float uBloom;',
     '#endif',
@@ -551,6 +555,10 @@
     '}',
     'void main() {',
     '  vec3 result = texture2D(tScene, vUv).rgb;',
+    '#ifdef AO',
+    // full strength in the shade, less on surfaces in direct sun, none on things that glow
+    '  { float ao = texture2D(tAO, vUv).r, lm = dot(result, vec3(0.3, 0.59, 0.11)) * uExposure; result *= mix(1.0, ao, uAO * mix(1.0, 0.5, smoothstep(0.25, 0.9, lm)) * (1.0 - smoothstep(1.2, 2.2, lm))); }',
+    '#endif',
     '#ifdef SHARPEN',
     // sharpenCS.hlsl: center + (4 * center - top - bottom - left - right) * amount, measured on the display-referred picture as in Wicked (its sharpen runs after tone mapping)
     '  vec3 sharp = 4.0 * toDisplay(result * uExposure) - toDisplay(texture2D(tScene, vUv + vec2(0.0, -1.0) * uRcp).rgb * uExposure) - toDisplay(texture2D(tScene, vUv + vec2(-1.0, 0.0) * uRcp).rgb * uExposure)',
@@ -613,6 +621,35 @@
     '#endif',
     '  gl_FragColor = vec4(clamp(result, 0.0, 1.0), 1.0);',
     '}'
+  ].join('\n');
+  // Ambient occlusion from the depth buffer (written for this game): corners, the ground under cars and people, and the inside of
+  // porches receive less sky light. Half resolution, 12 taps on a spiral turned per pixel, then a depth-aware blur in two passes.
+  // Output: red = open share (1 = nothing nearby), green = distance along the view axis for the blur.
+  var FS_AO = [
+    'varying vec2 vUv; uniform sampler2D tDepth; uniform vec2 uRcp; uniform vec2 uNearFar; uniform vec2 uProj; uniform float uRadius;',
+    'float lz(vec2 uv) { float d = texture2D(tDepth, uv).x; return uNearFar.x * uNearFar.y / (uNearFar.y - d * (uNearFar.y - uNearFar.x)); }',
+    'vec3 vp(vec2 uv, float z) { return vec3((uv * 2.0 - 1.0) * uProj * z, -z); }',
+    'void main() {',
+    '  float z = lz(vUv); if (z > 160.0) { gl_FragColor = vec4(1.0, z, 0.0, 1.0); return; }',
+    '  vec3 P = vp(vUv, z);',
+    // the normal from the nearer neighbour on each axis, so silhouettes do not bend it
+    '  float zr = lz(vUv + vec2(uRcp.x, 0.0)), zl = lz(vUv - vec2(uRcp.x, 0.0)), zu = lz(vUv + vec2(0.0, uRcp.y)), zd = lz(vUv - vec2(0.0, uRcp.y));',
+    '  vec3 dx = abs(zr - z) < abs(zl - z) ? vp(vUv + vec2(uRcp.x, 0.0), zr) - P : P - vp(vUv - vec2(uRcp.x, 0.0), zl);',
+    '  vec3 dy = abs(zu - z) < abs(zd - z) ? vp(vUv + vec2(0.0, uRcp.y), zu) - P : P - vp(vUv - vec2(0.0, uRcp.y), zd);',
+    '  vec3 N = normalize(cross(dx, dy));',
+    '  float R = uRadius * (1.0 + z * 0.03); vec2 sr = min(vec2(R) / (uProj * z * 2.0), vec2(0.16));',
+    '  float a0 = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), occ = 0.0;',
+    '  for (int i = 0; i < 12; i++) { float f = (float(i) + 0.5) / 12.0, a = a0 + float(i) * 2.3999632; vec2 uv = vUv + vec2(cos(a), sin(a)) * sr * sqrt(f) * mix(0.35, 1.0, f);',
+    '    if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) continue; vec3 V = vp(uv, lz(uv)) - P; float d2 = dot(V, V), nv = dot(V, N);',
+    '    occ += max(nv - 0.02 - z * 0.0012, 0.0) / sqrt(d2 + 0.0025) * max(1.0 - d2 / (R * R), 0.0); }',
+    '  float ao = clamp(1.0 - occ * 0.30, 0.0, 1.0); gl_FragColor = vec4(mix(ao, 1.0, smoothstep(90.0, 160.0, z)), z, 0.0, 1.0);',
+    '}'
+  ].join('\n');
+  var FS_AO_BLUR = [
+    'varying vec2 vUv; uniform sampler2D tInput; uniform vec2 uDir;',
+    'void main() { vec2 c = texture2D(tInput, vUv).rg; float s = c.r, w = 1.0;',
+    '  for (int i = 1; i <= 3; i++) for (int k = -1; k <= 1; k += 2) { vec2 t = texture2D(tInput, vUv + uDir * float(i * k)).rg; float q = exp(-float(i * i) * 0.13) * max(0.0, 1.0 - abs(t.g - c.g) / (0.12 + c.g * 0.025)); s += t.r * q; w += q; }',
+    '  gl_FragColor = vec4(s / w, c.g, 0.0, 1.0); }'
   ].join('\n');
   // Anti-aliasing of the final picture when the scene target has no MSAA. Wicked runs NVIDIA FXAA 3.11 here (fxaaCS.hlsl includes fxaa.hlsli).
   // That file says "COPYRIGHT (C) 2010, 2011 NVIDIA CORPORATION. ALL RIGHTS RESERVED" and grants no licence, so none of it is copied.
@@ -934,6 +971,8 @@
     c.mats.blur = fsMat(FS_BLUR, { tInput: { value: null }, uDir: { value: new T.Vector2() } });
     c.mats.mix = fsMat(FS_BLOOM_MIX, { t1: { value: null }, t2: { value: null }, t3: { value: null }, t4: { value: null } });
     c.mats.shaftBlur = fsMat(FS_SHAFT_BLUR, { tInput: { value: null }, uLightPos: { value: new T.Vector2() }, uParams: { value: new T.Vector4(0.65, 0.25, 0.945, 0.5) } }, { NUM_SAMPLES: 64 });
+    c.mats.ao = fsMat(FS_AO, { tDepth: { value: null }, uRcp: { value: new T.Vector2() }, uNearFar: { value: new T.Vector2() }, uProj: { value: new T.Vector2() }, uRadius: { value: 0.9 } });
+    c.mats.aoBlur = fsMat(FS_AO_BLUR, { tInput: { value: null }, uDir: { value: new T.Vector2() } });
     c.mats.aa = fsMat(FS_AA, { tInput: { value: null }, uRcp: { value: new T.Vector2() } });
     c.cam = { fwd: new T.Vector3(), right: new T.Vector3(), up: new T.Vector3() };
     // an invisible mesh that is drawn first in the main pass. three.js r128 resolves a multisampled target at the end of every render() into it;
@@ -973,17 +1012,18 @@
     for (i = 1; i <= 4; i++) { var w = Math.max(1, qw >> i), h = Math.max(1, qh >> i); c.bw[i] = w; c.bh[i] = h; c.t['bt' + i] = rt(w, h, T.HalfFloatType); c.t['b' + i] = rt(w, h, T.HalfFloatType); c.list.push(['bloom ' + i + ' (x2)', w, h, 'RGBA16F']); }
     c.t.bmix = rt(c.bw[1], c.bh[1], T.HalfFloatType); c.list.push(['bloom mix', c.bw[1], c.bh[1], 'RGBA16F']);
     c.t.s0 = rt(qw, qh, T.HalfFloatType); c.t.s1 = rt(qw, qh, T.HalfFloatType); c.list.push(['light shafts (x2)', qw, qh, 'RGBA16F']);
+    c.aw = Math.max(1, W >> 1); c.ah = Math.max(1, H >> 1); c.t.ao0 = rt(c.aw, c.ah, T.HalfFloatType); c.t.ao1 = rt(c.aw, c.ah, T.HalfFloatType); c.list.push(['ambient occlusion (x2)', c.aw, c.ah, 'RGBA16F']);
     c.t.ldr = rt(W, H, T.UnsignedByteType); c.list.push(['LDR (only with FXAA)', W, H, 'RGBA8']);
     c.key = '';
   }
   // the composite and the cutout are compiled for exactly the stages that are on, so a stage that is off costs nothing
   function chainMaterials(f) {
-    var c = chain, key = [f.bloom, f.shafts, f.wet, f.sharpen, f.tonemap, f.dither, f.grade, f.vignette, f.clouds].join('');
+    var c = chain, key = [f.bloom, f.shafts, f.wet, f.sharpen, f.tonemap, f.dither, f.grade, f.vignette, f.clouds, f.ao].join('');
     if (key === c.key) return; c.key = key;
     if (c.mats.comp) c.mats.comp.dispose(); if (c.mats.cut) c.mats.cut.dispose();
-    var d = {}; if (f.bloom) d.BLOOM = 1; if (f.shafts) d.SHAFTS = 1; if (f.wet) d.WET = 1; if (f.sharpen) d.SHARPEN = 1; if (f.tonemap) d.TONEMAP = 1; if (f.dither) d.DITHER = 1; if (f.grade) d.GRADE = 1; if (f.vignette) d.VIGNETTE = 1;
+    var d = {}; if (f.ao) d.AO = 1; if (f.bloom) d.BLOOM = 1; if (f.shafts) d.SHAFTS = 1; if (f.wet) d.WET = 1; if (f.sharpen) d.SHARPEN = 1; if (f.tonemap) d.TONEMAP = 1; if (f.dither) d.DITHER = 1; if (f.grade) d.GRADE = 1; if (f.vignette) d.VIGNETTE = 1;
     c.mats.comp = fsMat(FS_COMPOSITE, { tScene: { value: null }, uRcp: { value: new T.Vector2() }, uExposure: { value: 1 }, uGrade: { value: new T.Vector4(1, 0, 1, 0) },
-      tBloom: { value: null }, uBloom: { value: 1 }, tShafts: { value: null }, uShaftFade: { value: 0 }, uSharpen: { value: 0 },
+      tAO: { value: null }, uAO: { value: 1 }, tBloom: { value: null }, uBloom: { value: 1 }, tShafts: { value: null }, uShaftFade: { value: 0 }, uSharpen: { value: 0 },
       tDepth: { value: null }, tNoise: { value: sky ? sky.noise : null }, uFwd: { value: c.cam.fwd }, uRight: { value: c.cam.right }, uUp: { value: c.cam.up }, uCamPos: { value: new T.Vector3() }, uNearFar: { value: new T.Vector2() },
       uWet: { value: 0 }, uSkyRefl: { value: ST.skyRefl }, uLightDir: { value: ST.lightDir }, uLightCol: { value: ST.lightCol }, uViewProj: { value: new T.Matrix4() }, uTime: { value: 0 } }, d, { derivatives: true });
     if (sky) {
@@ -1003,7 +1043,7 @@
     // light shaft fade, as in RenderPath3D::RenderLightShafts: full when the sun is well inside the view, quick fade out near the edge
     var target = sunFront > 0.25 ? 1 : 0, speed = 3; if (target < ST.shaftFade) speed = speed * (13 + (1 - 13) * sat(sunFront / 0.25));
     ST.shaftFade += (target - ST.shaftFade) * (1 - Math.exp(-speed * dt)); if (sunFront <= 0) ST.shaftFade = 0;
-    var f = { bloom: S.bloom ? 1 : 0, shafts: sunFront > 0 && ST.shaftFade > 0.003 && S.shaftStrength > 0 ? 1 : 0, wet: S.wet && caps.deriv && WX.wet > 0.01 && !inside ? 1 : 0, sharpen: S.sharpen > 0 ? 1 : 0, tonemap: S.tonemap ? 1 : 0, dither: S.dither ? 1 : 0,
+    var f = { ao: S.ao && S.aoStrength > 0 ? 1 : 0, bloom: S.bloom ? 1 : 0, shafts: sunFront > 0 && ST.shaftFade > 0.003 && S.shaftStrength > 0 ? 1 : 0, wet: S.wet && caps.deriv && WX.wet > 0.01 && !inside ? 1 : 0, sharpen: S.sharpen > 0 ? 1 : 0, tonemap: S.tonemap ? 1 : 0, dither: S.dither ? 1 : 0,
       grade: S.contrast !== 1 || S.saturation !== 1 || S.brightness !== 0 ? 1 : 0, vignette: S.vignette > 0 ? 1 : 0, clouds: sky && sky.cloudsOn ? 1 : 0 };
     chainMaterials(f); m = c.mats;
     var fxaa = S.fxaa === true || (S.fxaa === 'auto' && !c.samples);
@@ -1019,6 +1059,10 @@
     if (f.shafts || f.wet) {
       var th = Math.tan(camera.fov * PI / 360), e = camera.matrixWorld.elements;
       c.cam.right.set(e[0], e[1], e[2]).multiplyScalar(th * camera.aspect); c.cam.up.set(e[4], e[5], e[6]).multiplyScalar(th); c.cam.fwd.set(-e[8], -e[9], -e[10]);
+    }
+    if (f.ao) {
+      var ao = m.ao.uniforms, tn = Math.tan(camera.fov * PI / 360); ao.tDepth.value = t.scene.depthTexture; ao.uRcp.value.set(1 / c.aw, 1 / c.ah); ao.uNearFar.value.set(camera.near, camera.far); ao.uProj.value.set(tn * camera.aspect, tn); ao.uRadius.value = S.aoRadius; pass(m.ao, t.ao0);
+      var ab = m.aoBlur.uniforms; ab.tInput.value = t.ao0.texture; ab.uDir.value.set(1 / c.aw, 0); pass(m.aoBlur, t.ao1); ab.tInput.value = t.ao1.texture; ab.uDir.value.set(0, 1 / c.ah); pass(m.aoBlur, t.ao0); n += 3;
     }
     // 3. light shafts: sun cutout at quarter resolution, radial blur toward the sun
     if (f.shafts && m.cut) {
@@ -1042,7 +1086,9 @@
     }
     // 5. composite: exposure, bloom, shafts, wet ground, ACES, sRGB, sharpen, grade, vignette, dither
     var u = m.comp.uniforms; u.tScene.value = t.scene.texture; u.uRcp.value.set(1 / W, 1 / H); u.uExposure.value = E; u.uGrade.value.set(S.contrast, S.brightness, S.saturation, S.vignette);
-    u.tBloom.value = t.bmix.texture; u.uBloom.value = S.bloomStrength * (1 + S.bloomNight * gameNight());            // lamps and windows glow more at night u.tShafts.value = t.s1.texture; u.uShaftFade.value = ST.shaftFade; u.uSharpen.value = S.sharpen;
+    u.tAO.value = t.ao0.texture; u.uAO.value = S.aoStrength;
+    u.tBloom.value = t.bmix.texture; u.uBloom.value = S.bloomStrength * (1 + S.bloomNight * gameNight());            // lamps and windows glow more at night
+    u.tShafts.value = t.s1.texture; u.uShaftFade.value = ST.shaftFade; u.uSharpen.value = S.sharpen;
     if (f.wet) { u.tDepth.value = t.scene.depthTexture; u.uCamPos.value.copy(camera.position); u.uNearFar.value.set(camera.near, camera.far); u.uWet.value = WX.wet; u.uViewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); u.uTime.value = clock % 1000; }
     pass(m.comp, fxaa ? t.ldr : null); n++;
     // 6. anti-aliasing of the finished picture when the scene target is not multisampled
