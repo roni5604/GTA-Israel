@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const url = process.argv[2] || 'http://localhost:8766', only = process.argv[3] ? process.argv[3].split(',') : null;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(url + '/?tier=low&off=post,fx,surface'); await p.waitForFunction(() => !document.getElementById('go').disabled, null, { timeout: 180000 });
+  await p.goto(url + '/?tier=low&off=post,fx,surface'); await p.waitForFunction(() => window.__game && !document.getElementById('go').disabled, null, { timeout: 180000 });
   await p.evaluate(() => document.getElementById('go').click()); await p.waitForTimeout(4000);
   const ev = (f, a) => p.evaluate(f, a), wait = t => p.waitForTimeout(t * 4);
   await ev(() => { const g = __game, c = g.myCar;

@@ -34,7 +34,7 @@ const SHOTS = [
   p.on('console', m => { const t = m.text(); if ((m.type() === 'error' || /webgl|INVALID|fx\]/i.test(t)) && !/ReadPixels/.test(t)) errs.push(m.type() + ': ' + t); });
   await p.goto(`http://localhost:${port}/index.html?town=${town}`);
   await p.waitForFunction(() => window.__game, null, { timeout: 240000 });
-  await p.waitForFunction(() => !document.getElementById('go').disabled, null, { timeout: 240000 });
+  await p.waitForFunction(() => window.__game && !document.getElementById('go').disabled, null, { timeout: 240000 });
   await p.evaluate(() => document.getElementById('go').click());
   await p.waitForFunction(() => document.body.classList.contains('started'), null, { timeout: 30000 });
   await p.waitForFunction(() => window.FX && (FX.ready || /^(failed|off)/.test(ENG.status.fx)), null, { timeout: 120000 });

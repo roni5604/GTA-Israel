@@ -23,7 +23,7 @@
     tonemap: true, exposure: 1.0, nightExposure: 1.05, indoorExposure: 1.2,
     ao: true, aoStrength: 1.0, aoRadius: 0.9,
     bloom: true, bloomThreshold: 0.85, bloomThresholdDay: 2.6, bloomStrength: 0.6, bloomNight: 0.6,
-    shafts: true, shaftStrength: 0.5,
+    shafts: true, shaftStrength: 0.12,
     msaa: 'auto', fxaa: 'auto', sharpen: 0.12, vignette: 0.22, contrast: 1.03, saturation: 1.08, brightness: 0.0, dither: true,
     wet: true, glow: 1.0, scale: 1.0
   };

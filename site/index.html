@@ -2524,7 +2524,7 @@ let crewTarget = null;
     const h = H(mx, my), dm = M(f.accent);
     if (b.lot) { const k = put(new THREE.BoxGeometry(0.84, 2.0, 0.04), dm, mx + ox * 0.105, my + oy * 0.105, H(mx + ox * 0.02, my + oy * 0.02) + 0.02 + 1.08, ea); k.castShadow = false; }            // the house already has a framed door from the kit: only its leaf gets the friend's colour, a hand's width in front, so the two never flicker through each other
     else { put(new THREE.BoxGeometry(1.15, 2.2, 0.2), dm, mx, my, h + 1.1, ea); put(new THREE.BoxGeometry(1.5, 0.12, 1.2), M(0xd9cfb4), mx + ox * 0.6, my + oy * 0.6, h + 0.06, ea); }
-    const sp = textSprite('הבית של ' + f.name, '#' + f.accent.toString(16).padStart(6, '0'), '#ffffff', 3.4); sp.position.set(mx + ox * 0.4, h + (b.lot && b.lot.porch != null ? 3.5 : 3), -(my + oy * 0.4)); scene.add(sp);
+    const sp = textSprite('הבית של ' + f.name, '#' + f.accent.toString(16).padStart(6, '0'), '#ffffff', 3.4); sp.position.set(mx + ox * 1.6, h + (b.lot && b.lot.porch != null ? 3.5 : 3), -(my + oy * 1.6)); scene.add(sp);
     const sx = mx + ox * 4 - oy * 3, sy = my + oy * 4 + ox * 3, sh = H(sx, sy);
     if (f.ext === 'hoop') { put(new THREE.CylinderGeometry(0.07, 0.07, 3.2, 8), M(0x2f2f33), sx, sy, sh + 1.6); put(new THREE.BoxGeometry(1.2, 0.8, 0.06), M(0xf2f2f2), sx, sy, sh + 3.1, Math.atan2(oy, ox)); const r = put(new THREE.TorusGeometry(0.23, 0.025, 6, 16), M(0xe06a1e), sx + ox * 0.3, sy + oy * 0.3, sh + 2.8); r.rotation.x = Math.PI / 2; }
     else if (f.ext === 'grill') { put(new THREE.BoxGeometry(1.1, 0.5, 0.6), M(0x1c1c1e), sx, sy, sh + 0.95); for (const l of [-0.45, 0.45]) put(new THREE.BoxGeometry(0.06, 0.75, 0.06), M(0x3a3a3e), sx + l, sy, sh + 0.38); put(new THREE.CylinderGeometry(0.8, 0.8, 0.05, 16), M(0xf2f2f2), sx + ox * 1.8, sy + oy * 1.8, sh + 0.75); }
@@ -2613,7 +2613,7 @@ function buildHome(f, i) {
   return { x0: ox - Wd / 2 + 0.45, x1: ox + Wd / 2 - 0.45, y0: oy - Dp / 2 + 0.45, y1: oy + Dp / 2 - 0.45, rects, counter: { x: ox - 3, y: oy - 2 }, door: { x: ox - Wd / 2 + 2, y: oy - Dp / 2 + 0.9 } };
 }
 const HOMEF = HOMEB && HOMEB.lot ? { name: 'רוני', self: true, b: HOMEB, dx: HOMEB.lot.door.x + HOMEB.lot.fx * 1.1, dy: HOMEB.lot.door.y + HOMEB.lot.fy * 1.1, theme: 'gaming', wall: 0xf3efe6, floor: 0x8a6a4a, accent: 0xffc145 } : null;
-if (HOMEF) { const sp = textSprite(TOWN.homeName, '#ffc145', '#1b1b1d', 3.6); sp.position.set(HOMEF.dx, H(HOMEF.dx, HOMEF.dy) + (HOMEB && HOMEB.lot && HOMEB.lot.porch != null ? 3.5 : 3.1), -HOMEF.dy); scene.add(sp); PLABELS.push([TOWN.homeName, HOMEF.dx, HOMEF.dy]); }
+if (HOMEF) { const sp = textSprite(TOWN.homeName, '#ffc145', '#1b1b1d', 3.6); sp.position.set(HOMEF.dx + HOMEB.lot.fx, H(HOMEF.dx, HOMEF.dy) + (HOMEB.lot.porch != null ? 3.5 : 3.1), -(HOMEF.dy + HOMEB.lot.fy)); scene.add(sp); PLABELS.push([TOWN.homeName, HOMEF.dx, HOMEF.dy]); }
 const homeNear = () => FRIENDS.find(f => f.b && Math.hypot(f.dx - player.x, f.dy - player.y) < 2.6) || (HOMEF && Math.hypot(HOMEF.dx - player.x, HOMEF.dy - player.y) < 2.6 ? HOMEF : null);
 function enterHome(f) {
   if (!f.home3d) f.home3d = buildHome(f, f.self ? FRIENDS.length : FRIENDS.indexOf(f));

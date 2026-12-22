@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const url = process.argv[2] || 'http://localhost:8766';
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(url + '/?tier=low&off=post,fx,surface'); await p.waitForFunction(() => !document.getElementById('go').disabled, null, { timeout: 180000 });
+  await p.goto(url + '/?tier=low&off=post,fx,surface'); await p.waitForFunction(() => window.__game && !document.getElementById('go').disabled, null, { timeout: 180000 });
   await p.evaluate(() => document.getElementById('go').click()); await p.waitForTimeout(5000);
   const check = () => p.evaluate(() => { const g = __game, P = g.player; let near = 0, ghosts = 0, hidden = 0; for (const s of g.PSLOTS) { if (Math.hypot(s.x - P.x, s.y - P.y) > 40) continue; near++; if (s.hid) hidden++; else if (!s.car && !s.taken) ghosts++; } return { near, ghosts, hidden, cars: g.cars.filter(c => Math.hypot(c.x - P.x, c.y - P.y) < 40).length }; });
   let fails = 0; const places = await p.evaluate(() => { const g = __game, P = g.player, out = [[P.x, P.y]]; const S = g.PSLOTS; for (let k = 1; k <= 5; k++) { const s = S[Math.floor(S.length * k / 6)]; out.push([s.x + 3, s.y + 3]); } return out; });
