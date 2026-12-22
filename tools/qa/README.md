@@ -18,3 +18,5 @@ They use Playwright with Chromium in software rendering (swiftshader), so the ga
 - car_types.js [url] [types]: every vehicle type on an open road: the outline read from its model, dropped in the middle, jump button at the front, back and side, feet against the real surface; PASS/FAIL per type
 - steps_doors.js [url] [screenshot folder]: how many placed models have low parts, walking up the steps of three fronts without sinking, and screenshots of a friend's door
 - parked_ghosts.js [url]: at the home spawn and five other places, every parking slot within 40 m is a real car (or hidden under one), and the player dropped into each nearby parked car is pushed out
+- houses_check.js [url] [town]: window layout of every house (no window in a door or on a corner), porches, the picture chain with ambient occlusion, shader errors
+- motion_check.js [url]: running starts and stops gradually, leaning, no running on the spot at a wall, car springs, auto gas does not steer, traffic points where it drives
