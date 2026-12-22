@@ -102,9 +102,9 @@
 
   // ---- far trees: one round point per tree, sized by distance ----
   function farTrees(B, T3, LOW) {
-    var TD = (window.KITS && window.KITS.TREES) || {}, C = { olive: [0.27, 0.31, 0.2], pine: [0.13, 0.22, 0.09], cypress: [0.08, 0.15, 0.07], carob: [0.11, 0.18, 0.08], oak: [0.16, 0.22, 0.09], citrus: [0.12, 0.23, 0.07], ficus: [0.1, 0.2, 0.07], eucalyptus: [0.22, 0.27, 0.16], bushRound: [0.2, 0.2, 0.12] }, pos = [], col = [], i = 0;
+    var TD = (window.KITS && window.KITS.TREES) || {}, C = { olive: [0.27, 0.31, 0.2], pine: [0.13, 0.22, 0.09], cypress: [0.08, 0.15, 0.07], carob: [0.11, 0.18, 0.08], oak: [0.16, 0.22, 0.09], citrus: [0.12, 0.23, 0.07], ficus: [0.1, 0.2, 0.07], eucalyptus: [0.22, 0.27, 0.16], bushRound: [0.2, 0.2, 0.12], lentisk: [0.13, 0.19, 0.08], sira: [0.24, 0.21, 0.13], broom: [0.2, 0.23, 0.11], casuarina: [0.18, 0.22, 0.16], almond: [0.2, 0.25, 0.12], tipuana: [0.2, 0.27, 0.1] }, pos = [], col = [], i = 0;
     B.W.trees.forEach(function (t) {
-      i++; if (LOW && i % 5 > 2) return; var d = TD[t.species] || { h: 5, r: 2.5 }, c = C[t.species] || [0.14, 0.22, 0.09], v = 0.8 + ((t.x * 7 + t.y * 13) % 10 + 10) % 10 / 25, w = Math.min(d.r * 2, d.h) * t.s, h = d.h * t.s;
+      i++; if (LOW && i % 5 > 2) return; var wild = { lentisk: 1, sira: 1, broom: 1 }[t.species]; if (!wild && t.species !== 'bushRound' && window.FLORA && window.FLORA.SHRUB && t.species in window.FLORA.SHRUB) return; var d = wild ? { h: 1.2, r: 0.9 } : TD[t.species] || { h: 5.5, r: 2.5 }, c = C[t.species] || [0.14, 0.22, 0.09], v = 0.8 + ((t.x * 7 + t.y * 13) % 10 + 10) % 10 / 25, w = Math.min(d.r * 2, d.h) * t.s, h = d.h * t.s;
       pos.push(t.x, B.H(t.x, t.y) + Math.max(w * 0.5, h - w * 0.55), -t.y); col.push(c[0] * v, c[1] * v, c[2] * v, w);
     });
     var FT = (HZ.data && HZ.data.trees) || []; for (i = 0; i < FT.length; i += LOW ? 9 : 3) { var fx = FT[i] / 10, fy = FT[i + 1] / 10, fh = FT[i + 2] / 10, fw = Math.max(4, fh * 0.95), k = (i * 7 % 11) / 11; pos.push(fx, HZ.near(fx, fy) + Math.max(fw * 0.5, fh - fw * 0.55), -fy); col.push(0.12 + 0.08 * k, 0.2 + 0.06 * k, 0.09 + 0.05 * k, fw); }

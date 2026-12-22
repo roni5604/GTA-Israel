@@ -521,6 +521,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
 <script src="js/flora.js"></script>
 <script src="js/meadow.js"></script>
 <script src="js/rooftops.js"></script>
+<script src="js/power.js"></script>
 <script src="js/streets.js"></script>
 <script src="js/horizon.js"></script>
 <script src="js/kit_street.js"></script>
@@ -1065,8 +1066,15 @@ function kitPool(key, make, fallback, range, opts) {            // a pool for on
   let p = KP.get(key); if (p !== undefined) return p; let g = null; try { g = make && make(); } catch (e) { console.warn('kit piece failed', key, e.message); }
   if (!g && fallback) g = fallback(); p = g ? makePool(g, /bush|hedge|bougain/i.test(key) ? LEAFMAT : KITMAT, Object.assign({ range: range || 200, shadow: !TOUCH && !/^(path|drv)/.test(key), receive: true }, opts)) : null; KP.set(key, p); return p;
 }
-const hedgePool = new Map();
-const fencePool = (style, v) => style === 'hedge' && window.FLORA && window.FLORA.ready ? hedgePool.get(v) || hedgePool.set(v, makePool(window.FLORA.hedge(v, FENCE_H.hedge, 0), window.FLORA.material(), { geo1: window.FLORA.hedge(v, FENCE_H.hedge, 1), sw: TOUCH ? 14 : 34, range: 210, shadow: !TOUCH, receive: true, depth: window.FLORA.depth })).get(v) : kitPool('f' + style + v, KH && KH.fence && (() => KH.fence(style, 3, v)), () => boxGeo(3, FENCE_H[style] || 1.3, style.indexOf('hedge') >= 0 ? 0.6 : 0.2, FENCE_COL[style] || 0xdddddd, 0), 210);
+// fence panels. Hedges and bougainvillea have real leaves (js/flora.js): a hedge alone, a hedge in a low stone wall, or flowers over a plaster wall
+const leafPools = new Map(), leafFence = (make, id) => { let p = leafPools.get(id); if (!p) leafPools.set(id, p = makePool(make(0), window.FLORA.material(), { geo1: make(1), sw: TOUCH ? 14 : 34, range: 210, shadow: !TOUCH, receive: true, depth: window.FLORA.depth })); return p; };
+const kitFence = (style, v) => kitPool('f' + style + v, KH && KH.fence && (() => KH.fence(style, 3, v)), () => boxGeo(3, FENCE_H[style] || 1.3, style.indexOf('hedge') >= 0 ? 0.6 : 0.2, FENCE_COL[style] || 0xdddddd, 0), 210);
+const LOWWALL = () => kitPool('lowwall', null, () => boxGeo(3, 0.55, 0.42, 0xcfc4a6, 0), 210);
+const fencePool = (style, v) => {
+  const FL = window.FLORA && window.FLORA.ready ? window.FLORA : null, h = FENCE_H[style]; if (!FL || !/hedge|bougain/.test(style)) return kitFence(style, v);
+  if (style === 'hedge') return leafFence(l => FL.hedge(v, h, l), 'h' + v);
+  return { addAt(x, y, z, a, sx, sy, sz, tint) { const k = style === 'bougain' ? Math.abs(Math.floor(x / 9) * 7 + Math.floor(y / 9) * 3) % 4 : v; (style === 'bougain' ? kitFence('plaster', v) : LOWWALL()).addAt(x, y, z, a, sx, sy, sz, tint); (style === 'bougain' ? leafFence(l => FL.drape(k, h, l), 'b' + k) : leafFence(l => FL.hedge(v, h, l, 0.5), 'w' + v)).addAt(x, y, z, a, sx, sy, sz); } };
+};
 const piece = (name, args, fb, range) => kitPool(name + args.join(','), KH && KH[name] && (() => KH[name].apply(KH, args)), fb, range || 170);
 const FHASH = new Map(), fkey = (x, y) => bkey(Math.floor(x / 2) + 4096, Math.floor(y / 2) + 4096);
 // one course of a dry limestone retaining wall, 3 m long and 0.5 m high: the towns are built on terraces, and these walls hold the gardens
@@ -1141,7 +1149,7 @@ const HOMEB = TOWN.home ? W.buildings.filter(b => b.kind === 'house').reduce((a,
       fenceRun(t, ...L(F, -Wd), sx, sy, Wd * 2, gaps, style);
       // just inside the front fence: bins, bushes, a garden light
       const nb = 1 + (R() < 0.55 ? 1 : 0); for (let k = 0; k < nb; k++) { const bp = piece('bin', [BINC[(t.seed >> (k * 3)) % BINC.length]], () => boxGeo(0.55, 1.05, 0.7, 0x2c6b3a), 150); looseObj('wheelie', bp, put(bp, ...L(F - 0.75, ds + (ds > 0 ? 1 : -1) * (1.35 + k * 0.7)), fr)); }
-      if (front > 2.5) for (let k = 0, n = 1 + ((R() * 4) | 0); k < n; k++) { const ls = (R() * 2 - 1) * (Wd - 1); if (Math.abs(ls - ds) < 1.3 || (t.drive && Math.abs(ls - t.drive.tc) < 2.2)) continue; put(piece('bush', [BUSH[(R() * BUSH.length) | 0], (R() * 3) | 0], null, 150), ...L(F - 0.9, ls), R() * 6, 0.8 + R() * 0.5); }
+      if (front > 2.5) for (let k = 0, n = 1 + ((R() * 4) | 0); k < n; k++) { const ls = (R() * 2 - 1) * (Wd - 1); if (Math.abs(ls - ds) < 1.3 || (t.drive && Math.abs(ls - t.drive.tc) < 2.2)) continue; const bk = BUSH[(R() * BUSH.length) | 0], bv = (R() * 3) | 0, FL = window.FLORA && window.FLORA.ready ? window.FLORA : null, sp = { round: 'pittosporum', box: 'pittosporum', lavender: 'lavender', rose: 'hibiscus', bougain: 'lantana' }[bk]; put(FL ? leafFence(l => FL.tree(sp, bv & 1, l), 's' + sp + (bv & 1)) : piece('bush', [bk, bv], null, 150), ...L(F - 0.9, ls), R() * 6, 0.8 + R() * 0.5); }
       if (front > 3 && R() < 0.3) put(piece('gardenLight', [], null, 140), ...L(F - front * 0.5, ds + 0.9), 0);
       if (t.home && KH && KH.utilityCabinet) put(piece('utilityCabinet', [3, 1], null, 200), ...L(F + 0.05, ds + (ds > 0 ? -1 : 1) * 2.6 - 1.5), fr);
     }
@@ -1289,6 +1297,8 @@ const CTX = { THREE, scene, W, TOWN, KY, TOUCH, RNG, H, rnd, seeded, hash32, cla
 };
 if (SR) { SR.finish({ addObs, roadInfo }); CTX.tick.push(SR.tick); }
 if (window.MEADOW && window.MEADOW.build) { window.MEADOW.build({ T, scene, H, areas: W.areas, pointInPoly, inBuilding, inYard, surface: SR ? SR.surface : (x, y) => (offRoad(x, y, 0.5) ? 0 : 1) }); CTX.tick.push(window.MEADOW.tick); }
+CTX.nearObs = (x, y, r) => { const i = Math.floor(x / 8), j = Math.floor(y / 8); for (const L of [OBST.get(bkey(i + 2048, j + 2048))]) if (L) for (const o of L) { const dx = x - o.cx, dy = y - o.cy; if (Math.hypot(Math.max(0, Math.abs(dx * o.ux + dy * o.uy) - o.hl), Math.max(0, Math.abs(dy * o.ux - dx * o.uy) - o.hw)) < r) return true; } return false; };
+if (window.POWER) try { window.POWER(CTX); } catch (e) { console.error('power:', e); }
 if (window.ROOFTOPS) try { window.ROOFTOPS(CTX); } catch (e) { console.error('rooftops:', e); }
 for (const [nm, fn] of [['places', window.TOWNPLACES && window.TOWNPLACES.build], ['dress', window.TOWNDRESS]]) if (fn) try { fn(CTX); } catch (e) { console.error('town module failed: ' + nm, e); }
 // ---------- trees: every species has a detailed and a far model, drawn from instance pools around the player ----------
@@ -1304,16 +1314,25 @@ function simpleTree(sp, lod) {            // stand-in shapes, used only when the
   return mergeParts([trunk(th, small ? 0.1 : 0.2), ball(th + r * 0.7, r, C, sp === 'pine' ? 0.8 : sp === 'eucalyptus' ? 1.3 : 0.9)]);
 }
 (function () {
-  if (SR) W.trees = W.trees.filter(t => SR.surface(t.x, t.y) !== 1);
+  const SHRUB = window.FLORA && window.FLORA.ready ? window.FLORA.SHRUB : {}, TRUNK = window.FLORA && window.FLORA.TRUNK || {};
+  // nothing grows on a road, a path or a trail; shrubs keep off the pavements too, with some room for their width
+  if (SR) W.trees = W.trees.filter(t => { const at = (x, y) => SR.surface(x, y), c = at(t.x, t.y); if (SHRUB[t.species] == null) return c === 0 || c === 2 || c === 5; for (const [dx, dy] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) if (at(t.x + dx, t.y + dy)) return false; return true; });
+  // shrubs in the house gardens: a bed under the front windows and a loose row inside the fence, away from the door, the gate, the drive and whatever stands there
+  if (SHRUB.hibiscus) for (const t of LOTS) {
+    const R = seeded(t.seed ^ 0x5b1d), KIND = ['hibiscus', 'pittosporum', 'lantana', 'rosemary', 'oleander'], bed = KIND[(R() * 4) | 0], row = KIND[(R() * 5) | 0], base = W.trees.length;
+    const put = (lf, ls, sp) => { if (Math.abs(ls - t.ds) < 1.7 && lf > 0) return; if (t.drive && lf > t.drive.from - 1 && Math.abs(ls - t.drive.tc) < 2.5) return; if (lf > t.F - 0.95 || lf < 0.95 - t.B || Math.abs(ls) > t.Wd - 0.95) return; const x = t.ox + t.fx * lf + t.sx * ls, y = t.oy + t.fy * lf + t.sy * ls; if (inBuilding(x, y) || CTX.nearObs(x, y, 0.55) || !offRoad(x, y, 0.8)) return; for (let k = base; k < W.trees.length; k++) if (Math.hypot(W.trees[k].x - x, W.trees[k].y - y) < 1) return; W.trees.push({ species: sp, x, y, s: 0.8 + R() * 0.35 }); };
+    if (R() < 0.75) for (let ls = 0.7 - t.sh; ls < t.sh - 0.5; ls += 1.25) { const w = t.wallAt(ls), p = R(); if (w && p < 0.72) put(w.t + 0.75, ls, bed); }
+    if (R() < 0.7) { const s = R() < 0.5 ? 1 : -1; for (let lf = 1.6 - t.B; lf < t.F - 1.5; lf += 1.9) if (R() < 0.45) put(lf, s * (t.Wd - 1.2), row); if (R() < 0.5) for (let ls = 1.6 - t.Wd; ls < t.Wd - 1.5; ls += 1.9) if (R() < 0.45) put(1.2 - t.B, ls, row); }
+  }
   const tint = new THREE.Color(), tr = W.trees, pools = new Map(), TREEMAT = window.FOLIAGE ? window.FOLIAGE.patch(ENG.take('treeMaterial', KITMAT) || KITMAT.clone()) : ENG.take('treeMaterial', KITMAT) || KITMAT;            // js/wind.js: a copy of the kit material that sways
   const pool = (sp, v) => { const k = sp + v; let p = pools.get(k); if (!p) { const has = KS && KS.TREES && KS.TREES[sp]; const FL = window.FLORA && window.FLORA.ready && window.FLORA.has(sp) ? window.FLORA : null;            // js/flora.js: crowns of leaves
-    p = FL ? makePool(FL.tree(sp, v, 0), FL.material(), { geo1: FL.tree(sp, v, 1), sw: TOUCH ? 38 : 64, range: 430, shadow: !TOUCH, receive: true, depth: FL.depth }) : makePool(has ? KS.tree(sp, v, 0) : simpleTree(sp, 0), TREEMAT, { geo1: has ? KS.tree(sp, v, 1) : simpleTree(sp, 1), sw: 85, range: 520, shadow: !TOUCH }); pools.set(k, p); } return p; };
-  const LOW = { bushRound: 1, bougainTree: 1.6, cactus: 1.5, agave: 0.9, lawnTuft: 0.2 };
+    p = FL ? makePool(FL.tree(sp, v, 0), FL.material(), { geo1: FL.tree(sp, v, 1), sw: SHRUB[sp] != null ? (TOUCH ? 16 : 30) : TOUCH ? 38 : 64, range: SHRUB[sp] != null ? 260 : 430, shadow: !TOUCH, receive: true, depth: FL.depth }) : makePool(has ? KS.tree(sp, v, 0) : simpleTree(sp, 0), TREEMAT, { geo1: has ? KS.tree(sp, v, 1) : simpleTree(sp, 1), sw: 85, range: 520, shadow: !TOUCH }); pools.set(k, p); } return p; };
+  const LOW = Object.assign({ bushRound: 1, bougainTree: 1.6, cactus: 1.5, agave: 0.9, lawnTuft: 0.2 }, SHRUB);
   let n = 0;
   for (const t of tr) {
     if (TOUCH && (n++ % 5) > 2) continue;            // phones draw three trees out of five
     const sp = t.species, h = (((t.x * 928371 + t.y * 124567) | 0) >>> 0), v = h & 1, s = t.s * (KS && KS.TREES && KS.TREES[sp] ? 1 : 1), def = TREEDEF[sp] || {};
-    const rT = (def.trunkR || 0.25) * t.s; addObs(t.x, t.y, 0, LOW[sp] ? 0.45 : rT, LOW[sp] ? 0.45 : rT, LOW[sp] || 99);
+    const rT = (def.trunkR || TRUNK[sp] || 0.25) * t.s; if (LOW[sp] !== 0) addObs(t.x, t.y, 0, LOW[sp] ? Math.min(0.45, LOW[sp] * 0.5) : rT, LOW[sp] ? Math.min(0.45, LOW[sp] * 0.5) : rT, LOW[sp] || 99);
     const tv = 0.86 + (h >>> 4) % 100 / 100 * 0.26, tw = (h >>> 11) % 100 / 100 * 0.14; pool(sp, v).addAt(t.x, t.y, H(t.x, t.y) - 0.05 + (t.z || 0), (h % 628) / 100, s * (0.94 + (h >>> 3) % 13 / 100), s, s, tint.setRGB(tv * (1 + tw), tv, tv * (1 - tw)));
   }
   const spots = [];
@@ -1960,7 +1979,7 @@ function rehome(n, b) { const hn = nearestNode(WALK, b.c[0], b.c[1]), near = spo
   n.home = { x: hn.x, y: hn.y, node: hn, isHome: true }; n.plan[0][1] = pick(); n.plan[1][1] = pick(); n.plan[2][1] = n.home; n.x = hn.x; n.y = hn.y; n.at = n.home; n.path = null; }
 let rehT = 0;
 function rehomeTick(dt) { rehT -= dt; if (rehT > 0) return; rehT = 0.4; let k = 0;
-  for (let tries = 0; tries < 50 && k < 3; tries++) { const n = npcs[(rnd() * npcs.length) | 0]; if (n.state !== 'home' || n.g.visible || n.friend || n.police || n.crew || n.thief || n.patient || n.vandal || n.debtor || n.keep || Math.hypot(n.home.x - player.x, n.home.y - player.y) < 720) continue;
+  for (let tries = 0; tries < 50 && k < 3; tries++) { const n = npcs[(rnd() * npcs.length) | 0]; if (n.state !== 'home' || n.plan.length < 3 || n.g.visible || n.friend || n.police || n.crew || n.thief || n.patient || n.vandal || n.debtor || n.keep || Math.hypot(n.home.x - player.x, n.home.y - player.y) < 720) continue;
     const b = homes[(rnd() * homes.length) | 0], d = Math.hypot(b.c[0] - player.x, b.c[1] - player.y); if (d < 60 || d > 580) continue; rehome(n, b); k++; } }
 function wantedPlace(n, h) { if (n.owl) h = (h + 12) % 24; let p = n.home; for (const [t, s] of n.plan) if (h >= t) p = s; return p; }
 

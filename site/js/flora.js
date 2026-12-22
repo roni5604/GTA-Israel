@@ -106,6 +106,32 @@
     oak: function (v) { return { trunk: 2.6, r0: 0.38, wob: 0.24, bark: 0x6c6054, br: 0.5, tile: 'small', size: 1.45, n: 290, n1: 40, c0: lin(0x2b4a22), c1: lin(0x73944a), crown: dome(v ? 4.7 : 5.2, v ? 5.0 : 4.5, 2.5, 8, 0.42, 0.8, { m: 3 }) }; },
     pomegranate: function () { return { trunk: 0.8, r0: 0.11, stems: 3, bark: 0x80705e, tile: 'small', size: 0.72, n: 150, n1: 20, c0: lin(0x36602a), c1: lin(0x86a848), bloom: 0.07, flower: lin(0xc8371f), crown: dome(1.8, 1.35, 0.8, 5, 0.55, 0.95, { d: 0.5 }) }; },
     bougainTree: function (v) { return { trunk: 1.0, r0: 0.09, stems: 2, bark: 0x7a6a58, tile: 'small', size: 0.8, n: 170, n1: 22, c0: lin(0x2d5626), c1: lin(0x6c9440), bloom: 0.62, flower: lin(v ? 0xd23a92 : 0xb8307c), crown: dome(2.2, 1.7, 0.9, 6, 0.5, 0.85, { d: 0.55 }) }; },
+    // more garden, street and wild trees
+    almond: function (v) { return { trunk: 1.3, r0: 0.16, wob: 0.2, bark: 0x5f5248, br: 0.5, tile: 'small', size: 0.95, n: 170, n1: 24, c0: lin(0x3c5c2e), c1: lin(0x8fae5c), bloom: v ? 0.5 : 0.12, flower: lin(0xf3d3dc), crown: dome(2.9, 2.2, 1.3, 6, 0.46, 0.85, { m: 2 }) }; },
+    fig: function (v) { return { trunk: 0.9, r0: 0.2, stems: 3, wob: 0.24, bark: 0xa8a196, barkT: 'barkS', br: 0.55, tile: 'broad', size: 1.5, n: 150, n1: 26, c0: lin(0x2f5a28), c1: lin(0x82aa4c), crown: dome(v ? 2.3 : 2.7, v ? 3.2 : 2.7, 1.1, 7, 0.42, 0.75, { m: 2 }) }; },
+    mulberry: function (v) { return { trunk: 2.0, r0: 0.26, wob: 0.12, bark: 0x7a6a56, br: 0.5, tile: 'broad', size: 1.2, n: 230, n1: 34, c0: lin(0x2c6126), c1: lin(0x7fb84a), crown: dome(v ? 4.0 : 4.5, v ? 3.4 : 3.0, 1.6, 7, 0.46, 0.9, { m: 2 }) }; },
+    bauhinia: function (v) { return { trunk: 1.8, r0: 0.18, wob: 0.2, bark: 0x7b6f62, br: 0.5, tile: 'broad', size: 0.95, n: 200, n1: 28, c0: lin(0x35602f), c1: lin(0x86ac5a), bloom: 0.36, flower: lin(v ? 0xe6a6cf : 0xc65a9e), crown: dome(3.9, 2.7, 1.4, 7, 0.44, 0.85, { m: 2 }) }; },
+    redbud: function () { return { trunk: 1.2, r0: 0.14, stems: 2, wob: 0.22, bark: 0x5c4f47, br: 0.5, tile: 'small', size: 0.9, n: 180, n1: 24, c0: lin(0x3f6238), c1: lin(0x86a65e), bloom: 0.62, flower: lin(0xcf5c98), crown: dome(3.0, 2.1, 1.2, 6, 0.46, 0.85, { m: 2 }) }; },
+    tipuana: function (v) { return { trunk: 3.0, r0: 0.36, wob: 0.26, bark: 0x5e5348, br: 0.5, tile: 'feather', size: 1.6, n: 270, n1: 40, flat: 1, c0: lin(0x3a6a2e), c1: lin(0x8fb84e), bloom: 0.12, flower: lin(0xeccb62), crown: dome(v ? 6.4 : 7.2, v ? 5.6 : 5.0, 1.8, 8, 0.38, 0.6, { m: 3 }) }; },
+    melia: function (v) { return { trunk: 2.6, r0: 0.24, wob: 0.14, bark: 0x6d5f52, br: 0.5, tile: 'feather', size: 1.35, n: 220, n1: 32, c0: lin(0x2f5c2a), c1: lin(0x76a048), bloom: 0.08, flower: lin(0xc9b45e), crown: dome(v ? 5.2 : 5.9, 3.5, 1.7, 7, 0.42, 0.75, { m: 2 }) }; },
+    grevillea: function (v) { return { trunk: v ? 8 : 9.5, r0: 0.26, lean: 0.5, taper: 0.6, bark: 0x6a5e52, br: 0.3, along: 1, tile: 'feather', size: 1.35, n: 230, n1: 34, k1: 1.8, c0: lin(0x43603c), c1: lin(0x8fa670), bloom: 0.09, flower: lin(0xe08a24), crown: function (r) { var L = [], H = v ? 12 : 14, a = r() * 6; for (var i = 0; i < 9; i++) { var k = i / 8, d = 1.7 * (1 - k * 0.8); a += 2.4; var q = 1.6 - k * 0.65 + r() * 0.25; L.push([cos(a) * d, H * (0.3 + 0.62 * k), sin(a) * d, q, q * 0.95]); } return L; } }; },
+    casuarina: function (v) { return { trunk: v ? 9 : 11, r0: 0.24, lean: 0.7, taper: 0.6, bark: 0x6b6058, br: 0.28, along: 1, tile: 'pine', size: 1.5, n: 230, n1: 34, k1: 1.8, up: 1, loose: 1, c0: lin(0x3c4f3a), c1: lin(0x82947a), crown: function (r) { var L = [], H = v ? 13.5 : 16, a = r() * 6; for (var i = 0; i < 9; i++) { var k = i / 8, d = 1.5 * (1 - k * 0.75); a += 2.4; var q = 1.45 - k * 0.55 + r() * 0.3; L.push([cos(a) * d, H * (0.28 + 0.64 * k), sin(a) * d, q, q * 1.3]); } return L; } }; },
+    acaciaBlue: function (v) { return { trunk: 0.9, r0: 0.14, stems: 3, wob: 0.3, bark: 0x7a6d60, br: 0.5, tile: 'olive', size: 1.1, n: 190, n1: 26, c0: lin(0x476044), c1: lin(0x93a97c), bloom: v ? 0.34 : 0.1, flower: lin(0xe3bd30), crown: dome(2.8, 2.7, 1.2, 7, 0.44, 0.8, { m: 2 }) }; },
+    avocado: function (v) { return { trunk: 1.7, r0: 0.24, bark: 0x7d7062, br: 0.5, tile: 'broad', size: 1.3, n: 240, n1: 34, c0: lin(0x1b4420), c1: lin(0x4f8238), crown: dome(v ? 4.0 : 4.6, 2.9, 2.0, 7, 0.5, 1.0, { m: 3 }) }; },
+    loquat: function () { return { trunk: 1.2, r0: 0.13, bark: 0x85786a, br: 0.5, tile: 'broad', size: 1.2, n: 130, n1: 22, c0: lin(0x27512a), c1: lin(0x6c9550), bloom: 0.06, flower: lin(0xeaa43a), crown: dome(2.7, 1.8, 1.0, 6, 0.5, 0.9, { d: 0.5 }) }; },
+    plane: function (v) { return { trunk: 3.4, r0: 0.38, wob: 0.18, bark: 0xc2bba4, barkT: 'barkE', vk: 0.2, br: 0.45, tile: 'broad', size: 1.6, n: 300, n1: 42, c0: lin(0x37662c), c1: lin(0x92b85a), crown: dome(v ? 6.8 : 7.8, 4.1, 3.0, 8, 0.44, 0.95, { m: 3 }) }; },
+    terebinth: function (v) { return { trunk: 1.8, r0: 0.3, stems: 2, wob: 0.22, bark: 0x665a4e, br: 0.5, tile: 'small', size: 1.15, n: 240, n1: 34, c0: lin(0x34522a), c1: lin(v ? 0x9a7a44 : 0x7f9a48), crown: dome(3.8, 3.3, 1.6, 7, 0.45, 0.8, { m: 2 }) }; },
+    bottlebrush: function () { return { trunk: 1.1, r0: 0.12, stems: 2, wob: 0.22, bark: 0x6f6254, br: 0.5, tile: 'olive', size: 0.95, n: 170, n1: 24, c0: lin(0x3a5a34), c1: lin(0x83a062), bloom: 0.3, flower: lin(0xc62a2a), crown: dome(2.6, 1.9, 1.1, 6, 0.48, 1.0, { d: 0.55 }) }; },
+    // shrubs: gardens, verges and the wild hillside
+    oleander: function (v) { return { trunk: 0.3, r0: 0.05, stems: 3, noBranch: 1, bark: 0x7d705c, tile: 'olive', size: 0.85, n: 110, n1: 15, k1: 1.9, up: 1, c0: lin(0x32582e), c1: lin(0x7d9f56), bloom: 0.36, flower: lin(v ? 0xf2e9e4 : 0xdc6c98), crown: dome(1.25, 0.95, 0.7, 5, 0.62, 1.15, { d: 0.45 }) }; },
+    rosemary: function () { return { trunk: 0.1, r0: 0.02, noBranch: 1, tile: 'twig', size: 0.6, n: 48, n1: 9, k1: 1.8, up: 1, loose: 0.6, c0: lin(0x3e5442), c1: lin(0x8a9f84), bloom: 0.1, flower: lin(0x9a9cc4), crown: dome(0.36, 0.55, 0.2, 4, 0.62, 0.75, { d: 0.42 }) }; },
+    lantana: function (v) { return { trunk: 0.1, r0: 0.02, noBranch: 1, tile: 'small', size: 0.5, n: 72, n1: 11, k1: 1.9, c0: lin(0x2f5a28), c1: lin(0x78a04a), bloom: 0.4, flower: lin(v ? 0xe9b83a : 0xe2702e), crown: dome(0.42, 0.62, 0.22, 5, 0.58, 0.75, { d: 0.45 }) }; },
+    hibiscus: function (v) { return { trunk: 0.25, r0: 0.04, stems: 2, noBranch: 1, bark: 0x7a6c5a, tile: 'broad', size: 0.7, n: 95, n1: 14, k1: 1.9, c0: lin(0x1f4e22), c1: lin(0x5d9640), bloom: 0.16, flower: lin(v ? 0xe88a3a : 0xd2243c), crown: dome(0.95, 0.75, 0.55, 5, 0.62, 1.05, { d: 0.42 }) }; },
+    pittosporum: function (v) { return { trunk: 0.15, r0: 0.03, noBranch: 1, tile: 'small', size: 0.46, n: 110, n1: 14, k1: 2.1, c0: lin(0x2b5426), c1: lin(v ? 0x9ab458 : 0x6c9a42), crown: function () { return [[0, 0.58, 0, 0.6, 0.56]]; } }; },
+    lentisk: function (v) { return { trunk: 0.2, r0: 0.05, noBranch: 1, bark: 0x6a5c4c, tile: 'small', size: 0.72, n: 105, n1: 15, k1: 1.9, c0: lin(0x24421f), c1: lin(v ? 0x74803e : 0x5c7c38), crown: dome(0.72, 1.05, 0.4, 5, 0.58, 0.85, { d: 0.5 }) }; },
+    sira: function () { return { trunk: 0.04, r0: 0.01, noBranch: 1, tile: 'small', size: 0.34, n: 64, n1: 9, k1: 1.9, loose: 0.2, c0: lin(0x6f7050), c1: lin(0xb9b088), crown: dome(0.2, 0.5, 0.1, 5, 0.55, 0.6, { d: 0.5 }) }; },
+    broom: function (v) { return { trunk: 0.1, r0: 0.03, noBranch: 1, tile: 'twig', size: 0.8, n: 60, n1: 10, k1: 1.8, up: 1, loose: 0.6, c0: lin(0x4a6136), c1: lin(0x8a9c54), bloom: v ? 0.45 : 0.12, flower: lin(0xe6c42e), crown: dome(0.62, 0.7, 0.3, 4, 0.6, 0.95, { d: 0.42 }) }; },
+    cistus: function (v) { return { trunk: 0.06, r0: 0.02, noBranch: 1, tile: 'small', size: 0.42, n: 60, n1: 9, k1: 1.9, c0: lin(0x4c5f3c), c1: lin(0x94a272), bloom: 0.2, flower: lin(v ? 0xf0e8e4 : 0xd988b4), crown: dome(0.34, 0.5, 0.2, 4, 0.6, 0.8, { d: 0.42 }) }; },
     // low things: for roundabouts, beds and open ground (js/meadow.js)
     flowers: function (v) { return { trunk: 0.04, r0: 0.01, noBranch: 1, tile: 'small', size: 0.34, n: 46, n1: 10, k1: 1.8, c0: lin(0x2f5a26), c1: lin(0x6f9a44), bloom: 0.75, flower: lin(v ? 0xd9ac3a : 0xb8447f), crown: dome(0.18, 0.5, 0.1, 5, 0.5, 0.45, { d: 0.6 }) }; },
     lavender: function () { return { trunk: 0.04, r0: 0.01, noBranch: 1, tile: 'twig', size: 0.7, n: 30, n1: 8, k1: 1.7, up: 1, loose: 0.7, c0: lin(0x6a6f8a), c1: lin(0xa08fc8), crown: dome(0.3, 0.5, 0.12, 4, 0.6, 0.7, { d: 0.4 }) }; },
@@ -130,15 +156,30 @@
     return g.build();
   }
   // grass: a few crossed cards that stand on the ground
-  function grass(sp, r) { var g = new B(), o = { drygrass: ['blade', 3, 0.95, 0.62, 0x8a7a48, 0xd6c48a], thistle: ['twig', 3, 0.7, 0.8, 0x6e6542, 0xb7a877], tuft: ['blade', 2, 0.8, 0.3, 0x35602a, 0x86ab4a] }[sp]; for (var i = 0; i < o[1]; i++) { var a = i / o[1] * PI + r() * 0.5, c = cos(a) * o[2] / 2, s = sin(a) * o[2] / 2, ox = (r() - 0.5) * 0.2, oz = (r() - 0.5) * 0.2, n = [0, 1, 0], c0 = mul(lin(o[4]), 0.7), c1 = lin(o[5]), fx = -s * 0.35, fz = c * 0.35; g.quad([ox - c, 0, oz - s], [ox + c, 0, oz + s], [ox + c + fx, o[3], oz + s + fz], [ox - c + fx, o[3], oz - s + fz], n, n, n, n, c0, c0, c1, c1, TILE[o[0]], 0, 0, 1, 1); } return g.build(); }
-  var CACHE = {}, GRASS = { drygrass: 1, thistle: 1, tuft: 1 };
-  FL.has = function (sp) { return !!SPEC[sp] || sp === 'datePalm' || sp === 'fanPalm'; };
+  function grass(sp, r) { var g = new B(), o = { drygrass: ['blade', 3, 0.95, 0.62, 0x8a7a48, 0xd6c48a], thistle: ['twig', 3, 0.7, 0.8, 0x6e6542, 0xb7a877], tuft: ['blade', 2, 0.8, 0.3, 0x35602a, 0x86ab4a], reed: ['blade', 5, 1.5, 3.1, 0x5c6a38, 0xa9b070] }[sp]; for (var i = 0; i < o[1]; i++) { var a = i / o[1] * PI + r() * 0.5, c = cos(a) * o[2] / 2, s = sin(a) * o[2] / 2, ox = (r() - 0.5) * 0.2, oz = (r() - 0.5) * 0.2, n = [0, 1, 0], c0 = mul(lin(o[4]), 0.7), c1 = lin(o[5]), fx = -s * 0.35, fz = c * 0.35; g.quad([ox - c, 0, oz - s], [ox + c, 0, oz + s], [ox + c + fx, o[3], oz + s + fz], [ox - c + fx, o[3], oz - s + fz], n, n, n, n, c0, c0, c1, c1, TILE[o[0]], 0, 0, 1, 1); } return g.build(); }
+  var CACHE = {}, GRASS = { drygrass: 1, thistle: 1, tuft: 1, reed: 1 };
+  // collision height of the shrubs, metres; the game also draws them only near the player
+  FL.SHRUB = { bushRound: 1, oleander: 1.9, rosemary: 0.6, lantana: 0.7, hibiscus: 1.4, pittosporum: 1, lentisk: 1.1, sira: 0.4, broom: 0.9, cistus: 0.6, reed: 0 };
+  // trunk radius of the trees that are not in KITS.TREES
+  FL.TRUNK = { almond: 0.16, fig: 0.3, mulberry: 0.26, bauhinia: 0.18, redbud: 0.18, tipuana: 0.36, melia: 0.24, grevillea: 0.26, casuarina: 0.24, acaciaBlue: 0.24, avocado: 0.24, loquat: 0.14, plane: 0.38, terebinth: 0.36, bottlebrush: 0.18 };
+  FL.has = function (sp) { return !!SPEC[sp] || sp === 'reed' || sp === 'datePalm' || sp === 'fanPalm'; };
   FL.tree = function (sp, v, lod) {
     v = v ? 1 : 0; lod = lod ? 1 : 0; var k = sp + v + lod; if (CACHE[k]) return CACHE[k]; var h = 0; for (var i = 0; i < sp.length; i++) h = (h * 31 + sp.charCodeAt(i)) >>> 0;
     var r = rng(h % 9973 + v * 77 + 5); return CACHE[k] = GRASS[sp] ? grass(sp, r) : SPEC[sp] ? plant(SPEC[sp](v), v, lod, r) : palm(sp, v, lod, r);
   };
-  // a clipped hedge, 3 m long, base centre at the origin: a dark core with leaves on its faces
-  FL.hedge = function (v, h, lod) {
+  // bougainvillea that hangs over a wall of height h, 3 m long from x = 0
+  FL.drape = function (v, h, lod) {
+    var g = new B(), r = rng(91 + v), n = lod ? 22 : LOW ? 60 : 130, z0 = lod ? 0.62 : LOW ? 0.36 : 0.27, fl = lin([0xcf2f8e, 0xe07a2c, 0xb52a86, 0xe8e0da][v % 4]), a0 = lin(0x2d5626), a1 = lin(0x6c9440), ph = r() * 6;
+    for (var i = 0; i < n; i++) {
+      var x = r() * 3, full = 0.45 + 0.55 * sin(x * 2.1 + ph) * sin(x * 2.1 + ph), sd = r() < 0.5 ? 1 : -1, dn = Math.pow(r(), 1.4) * 0.95 * full, top = r() < 0.3, y = top ? h + 0.04 + r() * 0.2 * full : h + 0.08 - dn, z = top ? (r() - 0.5) * 0.24 : sd * (0.15 + 0.13 * r() * (1 - dn)), N0 = nrm([(r() - 0.5) * 0.6, top ? 1 : 0.45, top ? 0 : sd]), S0 = nrm(crs([r() - 0.5, 1, 0], N0)), U0 = crs(N0, S0), q = z0 * (0.8 + r() * 0.5) / 2, bl = r() < 0.6, c = bl ? mul(fl, 0.75 + r() * 0.45) : mix(a0, a1, r()), p = [x, y, z];
+      if (hyp(S0[0], S0[1], S0[2]) < 0.5) continue;
+      g.quad(add(add(p, S0, -q), U0, -q), add(add(p, S0, q), U0, -q), add(add(p, S0, q), U0, q), add(add(p, S0, -q), U0, q), N0, N0, N0, N0, mul(c, 0.8), mul(c, 0.8), c, c, bl ? TILE.bloom : TILE.small, 0, 0, 1, 1);
+    }
+    return g.build();
+  };
+  // a clipped hedge, 3 m long from x = 0 like the fence panels, from height y0 up to h: a dark core with leaves on its faces
+  FL.hedge = function (v, h, lod, y0) { y0 = y0 || 0; var q = hedge(v, h - y0, lod); q.translate(1.5, y0, 0); return q; };
+  var hedge = function (v, h, lod) {
     var g = new B(), r = rng(31 + v), L = 1.5, w = 0.26, c0 = lin(0x1f4a1e), c1 = lin(v % 2 ? 0x5a9238 : 0x4b8434), dk = mul(c0, 0.9), top = h - 0.08, U = 0.5, b = TILE.barkS, F = [[[-L, 0, w], [L, 0, w], [L, top, w], [-L, top, w], [0, 0, 1]], [[L, 0, -w], [-L, 0, -w], [-L, top, -w], [L, top, -w], [0, 0, -1]], [[-L, top, w], [L, top, w], [L, top, -w], [-L, top, -w], [0, 1, 0]], [[L, 0, w], [L, 0, -w], [L, top, -w], [L, top, w], [1, 0, 0]], [[-L, 0, -w], [-L, 0, w], [-L, top, w], [-L, top, -w], [-1, 0, 0]]];
     F.forEach(function (f, i) {
       g.quad(f[0], f[1], f[2], f[3], f[4], f[4], f[4], f[4], dk, dk, mul(dk, 1.5), mul(dk, 1.5), b, 0, 0, U, U); var A = hyp(f[1][0] - f[0][0], f[1][2] - f[0][2]), H = hyp(f[3][1] - f[0][1], f[3][2] - f[0][2]), s = lod ? 0.9 : LOW ? 0.66 : 0.42, nx = max(1, Math.round(A / s * 1.45)), ny = max(1, Math.round(H / s * 1.35)); if (i > 2 && lod) return;

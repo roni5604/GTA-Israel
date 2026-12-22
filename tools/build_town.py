@@ -19,6 +19,7 @@ from scipy.ndimage import maximum_filter
 from shapely.geometry import Polygon, LineString, Point, box as sbox
 from shapely.ops import unary_union, polygonize
 from shapely import contains_xy, prepare, STRtree
+import planting
 import geo, terrain as tr, topo_map, streets
 import hashlib
 
@@ -49,7 +50,7 @@ ROADS = {"primary": ("tertiary", 10.0, True), "primary_link": ("tertiary", 6.5, 
          "service": ("service", 3.8, True), "pedestrian": ("footway", 4.0, False), "track": ("track", 3.0, False),
          "footway": ("footway", 1.8, False), "cycleway": ("footway", 2.0, False), "path": ("path", 1.5, False), "steps": ("steps", 1.8, False)}
 SPECIES = ["olive", "pine", "cypress", "datePalm", "fanPalm", "ficus", "jacaranda", "poinciana", "citrus", "carob", "eucalyptus", "oak",
-           "pomegranate", "bougainTree", "cactus", "agave", "bushRound"]
+           "pomegranate", "bougainTree", "cactus", "agave", "bushRound"] + planting.TREES + planting.SHRUBS
 SP = {s: i for i, s in enumerate(SPECIES)}
 
 
@@ -299,7 +300,9 @@ def main(tid):
         zs = terrain.at([p[0] for p in b["poly"]], [p[1] for p in b["poly"]])
         b["ground"], b["ground_min"] = round(float(zs.mean()), 2), round(float(zs.min()), 2)
 
-    trees, rocks = scatter(buildings, roads, areas, terrain)
+    power = planting.poles([nodes[i] for i, t in node_tags.items() if t.get("power") == "pole"], terrain, buildings, roads)
+    trees, rocks = scatter(buildings, roads, areas, terrain, keep=[q[:2] for q in power["poles"]],
+                           wires=unary_union([LineString([power["poles"][i][:2], power["poles"][j][:2]]) for i, j in power["wires"]]).buffer(4))
     # tall things on the skyline: water tanks and the high-voltage line
     tall = []
     for w in ways:
@@ -319,7 +322,7 @@ def main(tid):
         "terrain": {"x0": terrain.x0, "y0": terrain.y0, "cell": terrain.cell, "nx": terrain.nx, "ny": terrain.ny,
                     "h_cm": [int(round(v * 100)) for v in terrain.h.ravel()]},
         "buildings": buildings, "roads": roads, "areas": areas, "points": points, "places": places, "walls": walls, "fences": fences,
-        "tall": tall, "species": SPECIES, "trees_packed": trees, "rocks_packed": rocks}
+        "tall": tall, "power": power, "species": SPECIES, "trees_packed": trees, "rocks_packed": rocks}
     out = ROOT / "web" / "worlds"; out.mkdir(exist_ok=True)
     land(out, tid, terrain, tiles)
     topo_map.build(world, terrain, out / f"{tid}_topo.jpg", ROOT / "docs" / f"topo_{tid}.png")
@@ -393,7 +396,7 @@ def land(out, tid, t, tiles):
         a = (r["n"] - 1) * r["cell"]; save(name, r["x0"], r["y0"], r["x0"] + a, r["y0"] + a, 1024, 1024, wide, 84)
 
 
-def scatter(buildings, roads, areas, terrain, seed=11):
+def scatter(buildings, roads, areas, terrain, seed=11, keep=(), wires=Polygon()):
     """Trees and rocks where the real ones are. How green each spot is comes from Sentinel-2 (end of the dry season, so only trees and
     watered gardens show), tall crowns from the 1 m canopy height map. Orchards and olive groves stand in rows. The species is chosen by
     the kind of place. Returned packed: trees [x*10, y*10, scale*100, species index, ...], rocks [x*10, y*10, size*100, ...]."""
@@ -457,24 +460,27 @@ def scatter(buildings, roads, areas, terrain, seed=11):
         if free(xs[i], ys[i], 2.6):
             PX.append(xs[i]); PY.append(ys[i]); PS.append(0.72 + 0.45 * rng.random())
     PX, PY, PS = np.array(PX), np.array(PY), np.array(PS); PZ, PV = zone(PX, PY), tr.ndvi(terrain, PX, PY)
-    mix = {"forest": (["pine", "cypress", "oak", "carob", "eucalyptus", "olive", "bushRound"], [0.52, 0.1, 0.1, 0.09, 0.03, 0.06, 0.1]),
-           "park": (["ficus", "jacaranda", "pine", "poinciana", "olive", "datePalm", "oak", "cypress", "eucalyptus"], [0.2, 0.13, 0.15, 0.1, 0.12, 0.08, 0.1, 0.07, 0.05]),
-           "orchard": (["olive", "citrus"], [0.9, 0.1]) if terrain.home[0] < 32.19 else (["citrus", "olive", "pomegranate"], [0.6, 0.3, 0.1]),
-           "scrub": (["bushRound", "carob", "olive", "oak", "cactus", "agave"], [0.72, 0.09, 0.07, 0.09, 0.02, 0.01]),
-           "home": (["citrus", "olive", "cypress", "fanPalm", "datePalm", "ficus", "pomegranate", "bougainTree", "pine", "jacaranda", "bushRound", "agave"],
-                    [0.15, 0.13, 0.14, 0.07, 0.06, 0.09, 0.06, 0.08, 0.07, 0.05, 0.08, 0.02]),
-           "farm": (["olive", "carob", "pine", "bushRound", "oak", "cactus"], [0.25, 0.15, 0.15, 0.25, 0.12, 0.08]),
-           "open": (["bushRound", "olive", "carob", "oak", "pine", "cactus"], [0.62, 0.13, 0.08, 0.09, 0.06, 0.02])}
-    out = []
+    mix = {"forest": (["pine", "cypress", "oak", "carob", "eucalyptus", "olive", "terebinth", "redbud", "casuarina", "bushRound"], [0.5, 0.09, 0.09, 0.07, 0.03, 0.04, 0.04, 0.02, 0.02, 0.1]),
+           "park": (["ficus", "jacaranda", "pine", "poinciana", "olive", "datePalm", "oak", "cypress", "eucalyptus", "tipuana", "plane", "bauhinia", "melia", "mulberry", "redbud", "grevillea", "casuarina"],
+                    [0.12, 0.09, 0.12, 0.07, 0.08, 0.06, 0.07, 0.05, 0.03, 0.07, 0.05, 0.05, 0.04, 0.04, 0.03, 0.02, 0.01]),
+           "orchard": (["olive", "almond", "citrus"], [0.85, 0.09, 0.06]) if terrain.home[0] < 32.19 else (["citrus", "olive", "avocado", "pomegranate"], [0.5, 0.25, 0.17, 0.08]),
+           "scrub": (["bushRound", "carob", "olive", "oak", "terebinth", "almond", "acaciaBlue", "cactus", "agave"], [0.72, 0.07, 0.05, 0.06, 0.04, 0.02, 0.01, 0.02, 0.01]),
+           "home": (["citrus", "olive", "cypress", "fanPalm", "datePalm", "ficus", "pomegranate", "bougainTree", "pine", "jacaranda", "bushRound", "agave", "loquat", "fig", "mulberry", "bauhinia", "avocado", "almond", "bottlebrush", "melia"],
+                    [0.12, 0.1, 0.1, 0.06, 0.05, 0.05, 0.05, 0.07, 0.04, 0.04, 0.06, 0.02, 0.05, 0.04, 0.03, 0.03, 0.03, 0.02, 0.03, 0.01]),
+           "farm": (["olive", "carob", "pine", "bushRound", "oak", "cactus", "fig", "eucalyptus", "almond"], [0.22, 0.12, 0.1, 0.25, 0.09, 0.08, 0.05, 0.05, 0.04]),
+           "open": (["bushRound", "olive", "carob", "oak", "pine", "acaciaBlue", "terebinth", "cactus"], [0.62, 0.11, 0.07, 0.07, 0.06, 0.03, 0.02, 0.02])}
+    out, bush = [], []
     for i in range(len(PX)):
         nm, pr = mix[PZ[i]]
         if i < n_crowns and PZ[i] in ("scrub", "open", "farm"):            # a tall crown on the hillside is a tree, not a bush
             nm, pr = ["pine", "oak", "carob", "olive", "eucalyptus"], [0.4, 0.2, 0.18, 0.14, 0.08]
         sp = nm[int(rng.choice(len(nm), p=pr))]
+        if sp == "bushRound":            # chosen below, all together
+            bush.append(i); continue
         out += [int(round(PX[i] * 10)), int(round(PY[i] * 10)), int(round(PS[i] * 100)), SP[sp]]
     print(f"trees: {n_crowns} crowns from the canopy map, {len(PX) - n_crowns} by greenness and in rows")
     # street trees in rows along the wide streets: one species per street, like real avenues
-    ave = ["ficus", "jacaranda", "poinciana", "datePalm", "fanPalm", "pine", "olive", "cypress"]
+    ave = ["ficus", "jacaranda", "poinciana", "datePalm", "fanPalm", "pine", "olive", "cypress", "tipuana", "bauhinia", "melia", "plane", "redbud", "bottlebrush"]
     bl2 = unary_union([p.buffer(1.0) for p in bpolys])
     rd_only = unary_union([ls.buffer(r["width"] / 2 + 0.6) for r, ls in road_ls if r["drivable"]])
     prepare(bl2); prepare(rd_only)
@@ -495,6 +501,30 @@ def scatter(buildings, roads, areas, terrain, seed=11):
                 if x0 < px < x1 and y0 < py < y1 and not contains_xy(bl2, px, py) and not contains_xy(rd_only, px, py):
                     out += [int(round(px * 10)), int(round(py * 10)), int(round((0.85 + 0.3 * bw.h01(f"{r['id']}{d:.0f}{sd}")) * 100)), SP[sp]]
             d += step
+    # no trees under the electricity wires, nothing at the foot of the poles
+    X = np.array(out).reshape(-1, 4); out = X[~contains_xy(wires, X[:, 0] / 10, X[:, 1] / 10)].ravel().tolist()
+    out = [v for k in range(0, len(out), 4) if all((out[k] / 10 - q[0]) ** 2 + (out[k + 1] / 10 - q[1]) ** 2 > 2.2 for q in keep) for v in out[k:k + 4]]
+    # shrubs: wild ones in clumps where the greenness shows them, planted ones along roads, paths and buildings
+    stand = planting.Near()
+    for k in range(0, len(out), 4):
+        stand.add(out[k] / 10, out[k + 1] / 10)
+    for q in keep:
+        stand.add(*q)
+    rs = np.random.default_rng(seed + 1); bush = np.array(bush); free_ = bush[PZ[bush] != "home"]
+    kind = planting.wild(terrain, PX[free_], PY[free_], PZ[free_] == "forest", PV[free_], rs); n_wild = n_town = 0
+    def shrub(x, y, s, sp):
+        out.extend([int(round(x * 10)), int(round(y * 10)), int(round(s * 100)), SP[sp]])
+    for i, sp in zip(free_, kind):
+        shrub(PX[i], PY[i], PS[i], sp); n_wild += 1
+        for _ in range(int(rs.integers(2, 6)) if sp == "reed" else int(rs.integers(0, 4))):
+            a, d = rs.uniform(0, 2 * math.pi), rs.uniform(1.1, 2.6); x, y = PX[i] + d * math.cos(a), PY[i] + d * math.sin(a)
+            if x0 < x < x1 and y0 < y < y1 and not contains_xy(blocked, x, y) and not stand.hit(x, y, 1.2):
+                shrub(x, y, 0.6 + 0.5 * rs.random(), sp); n_wild += 1
+    for i in bush[PZ[bush] == "home"]:
+        shrub(PX[i], PY[i], PS[i], ["hibiscus", "pittosporum", "lantana", "rosemary", "oleander"][int(rs.integers(0, 5))]); n_town += 1
+    for q in planting.shrubs(terrain, buildings, roads, areas, stand):
+        shrub(*q); n_town += 1
+    print(f"shrubs: {n_wild} wild, {n_town} planted")
     # limestone outcrops on the open hillsides, more of them where the ground is steep and bare
     n = int((x1 - x0) * (y1 - y0) / 110); xs, ys = rng.uniform(x0, x1, n), rng.uniform(y0, y1, n); k = ~contains_xy(blocked2, xs, ys); xs, ys = xs[k], ys[k]; z = zone(xs, ys)
     sl = np.hypot(terrain.at(xs + 6, ys) - terrain.at(xs - 6, ys), terrain.at(xs, ys + 6) - terrain.at(xs, ys - 6)) / 12

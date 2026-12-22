@@ -31,7 +31,7 @@ Google 3D tiles are not used. Commercial satellite images were only looked at, t
 |---|---|---|
 | Size | 3285 x 2405 m | 3060 x 3070 m |
 | Lowest and highest, relative to the first house | -170 .. 29 m | -36 .. 40 m |
-| Street grade: median, 95 %, steepest | 4.5 %, 12.1 %, 21.0 % | 2.5 %, 8.1 %, 13.7 % |
+| Street grade: median, 95 %, steepest | 4.5 %, 12.5 %, 22.0 % | 2.5 %, 8.1 %, 16.8 % |
 | Buildings (added from footprints) | 1011 (25) | 2381 (25) |
 
 ## In the game
@@ -51,6 +51,13 @@ Google 3D tiles are not used. Commercial satellite images were only looked at, t
 ## Plants (`web/js/flora.js`, `web/js/meadow.js`)
 - Trees are built in the browser: trunk, bent branches, and a crown of leaf cards whose pictures are drawn on a canvas. No downloaded models or photos. Where a tree stands and how tall it is comes from the canopy height map; the species is chosen by the kind of place.
 - Dry grass, thistles and lawn tufts exist only near the player and are made from the position, so nothing is stored.
+
+- `tools/planting.py` decides where shrubs grow. Wild ones stand where the satellite shows green, in clumps: mastic and rockrose on north slopes and under the pines, thorny burnet on dry south slopes, broom, reeds in the wadi beds. Planted ones: oleander along the main roads, rosemary and lantana beside park paths, clipped pittosporum round car parks, beds under the walls of public buildings. Beds in house gardens are planted in `web/index.html`, away from doors, gates and drives. The species are a guess by place, not a survey.
+- `FLORA.hedge` and `FLORA.drape` are the leaves of garden hedges and of bougainvillea on walls.
+
+## Electricity (`tools/planting.py`, `web/js/power.js`)
+- OpenStreetMap knows 17 poles, west and north of Kochav Yair, and the 161 kV line south of Alfei Menashe: both stand where they are mapped.
+- The concrete poles along the main roads, their transformers and the cabinets on the pavements are an estimate. In reality most cables inside the towns are probably underground, so there are no poles between the houses. Trees within 4 m of a wire are left out.
 
 ## Neighbours
 - Beyond the detailed ground, `<id>_far.json` holds up to 16,000 real building outlines (Microsoft, ODbL) and up to 26,000 tall trees (canopy height map) within about 4.6 km. Number of floors and the walls are guesses.
