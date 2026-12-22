@@ -1303,6 +1303,7 @@ function simpleTree(sp, lod) {            // stand-in shapes, used only when the
   return mergeParts([trunk(th, small ? 0.1 : 0.2), ball(th + r * 0.7, r, C, sp === 'pine' ? 0.8 : sp === 'eucalyptus' ? 1.3 : 0.9)]);
 }
 (function () {
+  if (SR) W.trees = W.trees.filter(t => SR.surface(t.x, t.y) !== 1);
   const tint = new THREE.Color(), tr = W.trees, pools = new Map(), TREEMAT = window.FOLIAGE ? window.FOLIAGE.patch(ENG.take('treeMaterial', KITMAT) || KITMAT.clone()) : ENG.take('treeMaterial', KITMAT) || KITMAT;            // js/wind.js: a copy of the kit material that sways
   const pool = (sp, v) => { const k = sp + v; let p = pools.get(k); if (!p) { const has = KS && KS.TREES && KS.TREES[sp]; const FL = window.FLORA && window.FLORA.ready && window.FLORA.has(sp) ? window.FLORA : null;            // js/flora.js: crowns of leaves
     p = FL ? makePool(FL.tree(sp, v, 0), FL.material(), { geo1: FL.tree(sp, v, 1), sw: TOUCH ? 38 : 64, range: 430, shadow: !TOUCH, receive: true, depth: FL.depth }) : makePool(has ? KS.tree(sp, v, 0) : simpleTree(sp, 0), TREEMAT, { geo1: has ? KS.tree(sp, v, 1) : simpleTree(sp, 1), sw: 85, range: 520, shadow: !TOUCH }); pools.set(k, p); } return p; };
@@ -2300,7 +2301,7 @@ for (const L of PLABELS) { const sp = textSprite(L[0], '#f3efe6', '#1b3a57', 7);
     if (!r.name || !r.drivable || r.pts.length < 2) continue;
     for (const end of [0, r.pts.length - 1]) {
       const a = r.pts[end], b = r.pts[end ? end - 1 : 1], key = r.name + Math.round(a[0] / 25) + ',' + Math.round(a[1] / 25); if (seen.has(key)) continue; seen.add(key);
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dy = (b[1] - a[1]) / l, x = a[0] + dx * 5 - dy * (r.width / 2 + 1.3), y = a[1] + dy * 5 + dx * (r.width / 2 + 1.3), h = H(x, y);
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dy = (b[1] - a[1]) / l, at0 = [a[0] + dx * 5 - dy * (r.width / 2 + 1.3), a[1] + dy * 5 + dx * (r.width / 2 + 1.3)], [x, y] = SR ? SR.aside(at0[0], at0[1]) : at0, h = H(x, y);
       if (inBuilding(x, y) || !offRoad(x, y, 0.6)) { PROPFIX.dropped.signs++; continue; } const pm = put(new THREE.CylinderGeometry(0.04, 0.04, 2.9, 6), poleM, x, y, h + 1.45);
       const sp = textSprite(r.name, '#1f4fa3', '#ffffff', 1.9); sp.position.set(x, h + 3.05, -y); scene.add(sp); STATICS.push({ m: sp, x, y, r: 1, range: 150 * RNG }); addObs(x, y, 0, 0.08, 0.08, 99, { kind: 'sign', len: 3, parts: [{ m: pm, y: 1.45 }, { m: sp, y: 3.05, sprite: true }] });
     }

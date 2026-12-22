@@ -86,8 +86,10 @@ window.TOWNDRESS = function (ctx) {
   const LOOSE = { trashCan: 'bin', bollard: 'bollard', hydrant: 'hydrant', postBox: 'postbox', bikeRack: 'rack', bench: 'bench', picnicTable: 'table', recyclingCage: 'cage', dumpster: 'dumpster' };            // loose object class of a piece
   const pool = (name, args, range, shadow) => kitPool('td:' + name + ':' + (args || []).join(','), () => { const g = K[name].apply(K, args || []); return g.geo || g; }, null, range == null ? PC[name][0] : range, { shadow: !!(shadow == null ? PC[name][1] : shadow) && !ctx.TOUCH });
   // one instance on the ground with its collision box. o: { obs: [hl, hw, h] or false, off: [lx, lz] (box centre in the piece's frame), sx, sy, sz, h, dh, n (count under this name), R }
+  const ONROAD = { speedBump: 1, crosswalk: 1, arrow: 1, disabledBay: 1, parkingBays: 1, kerbRamp: 1, rubberFloor: 1 };
   function thing(name, args, x, y, rot, o) {
     o = o || {}; const d = PC[name], p = pool(name, args); if (!p) return -1;
+    if (window.STREETS && window.STREETS.built && !ONROAD[name]) { const q = window.STREETS.aside(x, y); x = q[0]; y = q[1]; }            // rounded kerb corners
     const i = p.addAt(x, y, (o.h != null ? o.h : H(x, y)) + (o.dh || 0), rot, o.sx == null ? 1 : o.sx, o.sy == null ? (o.sx == null ? 1 : o.sx) : o.sy, o.sz == null ? (o.sx == null ? 1 : o.sx) : o.sz);
     const c = o.off ? toWorld(x, y, rot, o.off[0], o.off[1]) : [x, y], b = o.obs || (o.obs === false ? null : d[5] ? [d[3], d[4], d[5]] : null);
     const ob = b ? addObs(c[0], c[1], rot, b[0], b[1], b[2], d[6] ? { kind: d[6], len: d[7], parts: [{ im: p, i, y: 0, ry: rot }] } : null) : null;
@@ -102,6 +104,7 @@ window.TOWNDRESS = function (ctx) {
     _q.setFromUnitVectors(UP, _v.set(-gx, 1, gy).normalize()); _q2.setFromAxisAngle(UP, rot || 0); _q.multiply(_q2); _m.compose(_v.set(x, h, -y), _q, _s.set(sx || 1, sy || 1, sz || 1)); if (p) p.add(_m); return h;
   }
   function lampAt(style, x, y, rot) {            // pole + glow spheres at its heads, knocked down together
+    if (window.STREETS && window.STREETS.built) { const q = window.STREETS.aside(x, y); x = q[0]; y = q[1]; }
     const L = K.lamp(style), p = pool('lamp', [style], style === 'park' ? 170 : style === 'green' ? 240 : 320, 1); if (!p) return;
     const h = H(x, y), i = p.addAt(x, y, h, rot), parts = [{ im: p, i, y: 0, ry: rot }];
     for (const hd of L.heads) { const q = toWorld(x, y, rot, hd.x, hd.z), g = ctx.lampGlow(q[0], q[1], h + hd.y); parts.push({ im: g[0], i: g[1], y: hd.y }); }
@@ -175,7 +178,7 @@ window.TOWNDRESS = function (ctx) {
       OCC.add(cx, cy, [cx, cy, rr]); cnt('roundabout');
       const a0 = (sd >> 4) % 628 / 100, ring = (m, d, f) => { for (let k = 0; k < m; k++) f(cx + Math.cos(a0 + k * 2 * PI / m) * d, cy + Math.sin(a0 + k * 2 * PI / m) * d, k); };
       const plant = (sp, x, y, s) => { W.trees.push({ species: sp, x, y, s, z: ST ? zAt(x, y) - H(x, y) : 0 }); TREES.add(x, y, { x, y }); cnt('tree'); };
-      const low = (sp, x, y, s) => { const p = kitPool('td:low:' + sp, () => K.tree(sp, 0, 0), null, 220, { shadow: false }); if (p) p.addAt(x, y, zAt(x, y), (sd % 7) + x, s); };
+      const low = (sp, x, y, s) => { const FA = window.FLORA, p = FA && FA.ready && FA.has(sp) ? FP[sp] || (FP[sp] = ctx.makePool(FA.tree(sp, 1, 0), FA.material(), { geo1: FA.tree(sp, 1, 1), sw: 50, range: 260, shadow: !ctx.TOUCH, receive: true, depth: FA.depth })) : kitPool('td:low:' + sp, () => K.tree(sp, 0, 0), null, 220, { shadow: false }); if (p) p.addAt(x, y, zAt(x, y), (sd % 7) + x, s); };
       const boulder = (x, y, s) => { const p = kitPool('td:boulder', () => ctx.mergeParts([[new T3.IcosahedronGeometry(1, 1), [0.62, 0.57, 0.46], new T3.Matrix4().makeScale(1.25, 0.8, 1)], [new T3.IcosahedronGeometry(0.7, 0), [0.56, 0.52, 0.42], new T3.Matrix4().makeTranslation(0.95, -0.2, 0.35)]]), null, 240, { shadow: !ctx.TOUCH }); if (p) { p.addAt(x, y, top + 0.25 * s, a0, s); addObs(x, y, a0, 1.3 * s, 0.9 * s, 1.4 * s); } };
       const v = sd % 5, big = rr >= 9;
       if (v === 0) { plant('olive', cx, cy, 1.55); if (big) ring(3, rr * 0.34, (x, y) => low('agave', x, y, 1.1)); }            // an old olive

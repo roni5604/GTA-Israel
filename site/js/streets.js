@@ -8,7 +8,7 @@
   var ENG = window.ENG, T3 = window.THREE; if (!ENG || !T3) return;
   var ST = window.STREETS = ENG.register('streets', { ready: false, rings: [] }); if (!ENG.enabled('streets')) { ENG.setStatus('streets', 'off'); return; }
   var LOW = ENG.tier === 'low', PI = Math.PI, max = Math.max, min = Math.min, hyp = Math.hypot, floor = Math.floor;
-  var ROAD = 0.03, WALK = 0.14, OPEN = 0.07, SUB = 10, OFF = [OPEN, ROAD, WALK, 0.12, OPEN], D = null, G = null, T, HM, idx = null, tiles = null, TILE = 96, chunks = new Map();
+  var ROAD = 0.03, WALK = 0.14, OPEN = 0.07, SUB = 10, OFF = [OPEN, ROAD, WALK, 0.12, OPEN, ROAD], D = null, G = null, T, HM, idx = null, tiles = null, TILE = 96, chunks = new Map();
 
   ST.load = async function (id) {
     try {
@@ -36,7 +36,12 @@
     }
   }
   function code(i, j) { if (i < 0 || j < 0) return 0; var ci = (i / SUB) | 0, cj = (j / SUB) | 0; if (ci >= T.nx || cj >= T.ny) return 0; var k = idx[cj * T.nx + ci]; return k < 0 ? 0 : tiles[k][(j - cj * SUB) * SUB + i - ci * SUB]; }
-  ST.surface = function (x, y) { return idx ? code(floor((x - T.x0) / T.cell * SUB), floor((y - T.y0) / T.cell * SUB)) : 0; };            // 0 open ground, 1 roadway, 2 pavement, 3 path, 4 trail
+  ST.surface = function (x, y) { return idx ? code(floor((x - T.x0) / T.cell * SUB), floor((y - T.y0) / T.cell * SUB)) : 0; };            // 0 open ground, 1 roadway, 2 pavement, 3 path, 4 trail, 5 car park
+  // the nearest place that is not on the roadway, with a little room to it: kerbs turn wider at corners than the road lines do
+  ST.aside = function (x, y, room) {
+    if (!idx) return [x, y]; var e = room || 0.35, on = function (a, b) { return ST.surface(a, b) === 1 || ST.surface(a + e, b) === 1 || ST.surface(a - e, b) === 1 || ST.surface(a, b + e) === 1 || ST.surface(a, b - e) === 1; }; if (ST.surface(x, y) !== 1) return [x, y];
+    for (var r = 0.4; r < 5; r += 0.3) for (var k = 0; k < 16; k++) { var a = x + Math.cos(k * PI / 8) * r, b = y + Math.sin(k * PI / 8) * r; if (!on(a, b)) return [a, b]; } return [x, y];
+  };
   ST.offset = function (x, y) {
     if (x > 4000) return 0.14; var gx = (x - T.x0) / T.cell * SUB - 0.5, gy = (y - T.y0) / T.cell * SUB - 0.5, i = floor(gx), j = floor(gy), u = gx - i, v = gy - j;
     var a = code(i, j), b = code(i + 1, j), c = code(i, j + 1), d = code(i + 1, j + 1); if (a === b && b === c && c === d) return OFF[a];
@@ -147,7 +152,7 @@
 
   // game: { T, HM, scene, STATICS, densify, splitStatic, pavTex, roads }
   ST.build = function (game) {
-    G = game; T = G.T; HM = G.HM; idx = new Int32Array(T.nx * T.ny).fill(-1); tiles = []; var L = D.head.layers, code_ = { lot: 1, path: 3, walk: 2, island: 2, asphalt: 1, pav: 1 };
+    G = game; T = G.T; HM = G.HM; idx = new Int32Array(T.nx * T.ny).fill(-1); tiles = []; var L = D.head.layers, code_ = { lot: 5, path: 3, walk: 2, island: 2, asphalt: 1, pav: 1 };
     for (var k in code_) stamp(points(L[k].v), sums(L[k].i), code_[k]);
     var put = function (x, y, c) { var gi = floor((x - T.x0) / T.cell), gj = floor((y - T.y0) / T.cell), q = gj * T.nx + gi; if (gi < 0 || gj < 0 || gi >= T.nx || gj >= T.ny) return; if (idx[q] < 0) { idx[q] = tiles.length; tiles.push(new Uint8Array(SUB * SUB)); } var k = min(SUB - 1, floor((y - T.y0 - gj * T.cell) / T.cell * SUB)) * SUB + min(SUB - 1, floor((x - T.x0 - gi * T.cell) / T.cell * SUB)); if (c !== 4 || !tiles[idx[q]][k]) tiles[idx[q]][k] = c; };
     for (var t of G.roads) if (t.kind === 'path' || t.kind === 'track') { var tp = G.densify(t.pts, 0.5); for (k = 1; k < tp.length; k++) { var ex = tp[k][0] - tp[k - 1][0], ey = tp[k][1] - tp[k - 1][1], el = hyp(ex, ey) || 1; for (var w = -t.width / 2 - 0.1; w <= t.width / 2 + 0.1; w += 0.45) put(tp[k][0] - ey / el * w, tp[k][1] + ex / el * w, 4); } }
