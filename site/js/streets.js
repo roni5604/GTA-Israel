@@ -13,8 +13,7 @@
   ST.load = async function (id) {
     try {
       if (typeof DecompressionStream === 'undefined') throw new Error('no DecompressionStream');
-      var r = await fetch('worlds/' + id + '_streets.bin'); if (!r.ok) throw new Error('streets file: ' + r.status);
-      var b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
+      var b = await ENG.load('worlds/' + id + '_streets.bin', 'arrayBuffer'), n = new DataView(b).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
       var body = await new Response(new Blob([new Uint8Array(b, 4 + n)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); if (body.byteLength !== head.bytes) throw new Error('streets file is cut off');
       D = { head: head, body: body }; ST.rings = head.rings; ST.fences = head.fences; ST.ready = true; ENG.setStatus('streets', 'ready');
     } catch (e) { console.warn('[streets]', e.message); ENG.setStatus('streets', 'failed: ' + e.message); }

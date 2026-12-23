@@ -4,7 +4,6 @@ They use Playwright with Chromium in software rendering (swiftshader), so the ga
 - qa.js <crawl|carhit|lamp|bike|parkour>: scenarios of the fixes round, screenshots qa_<scenario>_*.png
 - building_hit.js: drive into a building, sample speed and position
 - bike_crash.js: motorbike into a wall at speed, rider thrown, game keeps running
-- crawl_ground.js: height of the bones above the ground while crawling
 - world.js: a moved bus stop, pedestrians inside the road, stuck traffic
 - props_report.js: count of props inside a road (window.__propReport)
 - perf.js d|m: draw calls, triangles and frame rate (desktop or phone emulation)
@@ -24,3 +23,6 @@ They use Playwright with Chromium in software rendering (swiftshader), so the ga
 - people_check.js [url] [--shots dir] [--only high|low|off|lost|fallback]: the realistic people: who plays whom, five poses of every person with feet on the ground, levels of detail, clothes shop, old saves, phone path, and both fallbacks; PASS/FAIL lines
 - bail_police.js [url] [bail|police|police2]: jumping out of a moving vehicle (roll, health, the car rolls on); police react only to crimes an officer or a resident saw
 - start_check.js [url] [town]: room around the start position and a clear walk out to the street
+- feel_check.js [url] [town]: a lost file is asked for again, a failed load can be retried, a very short tap on Space jumps, the hero is in view at the start, residents walk beside the road
+- smooth_check.js [url] [town] [seconds]: frame times standing and on a drive through the town, with the longest stops. Only on a real graphics card (GPU=1), plugged in: browsers cap themselves at 30 frames a second on a low battery. Add ?px=2 to the address to hold the resolution
+- crawl_ground.js [url] [town]: crawling on flat ground, uphill and downhill: the skin of the hero, not only the bones, stays above the road (Q='&off=people' checks the base body)

@@ -1016,23 +1016,35 @@
     c.t.ldr = rt(W, H, T.UnsignedByteType); c.list.push(['LDR (only with FXAA)', W, H, 'RGBA8']);
     c.key = '';
   }
-  // the composite and the cutout are compiled for exactly the stages that are on, so a stage that is off costs nothing
-  function chainMaterials(f) {
-    var c = chain, key = [f.bloom, f.shafts, f.wet, f.sharpen, f.tonemap, f.dither, f.grade, f.vignette, f.clouds, f.ao].join('');
+  // the composite and the cutout are compiled for exactly the stages that are on, so a stage that is off costs nothing. Every pair is kept:
+  // the light shafts go on and off whenever the camera turns to or from the sun, and compiling again each time stopped the game for 50 ms.
+  // For the same reason a new pair brings its siblings along, drawn once unseen: with and without shafts, dry and wet (last: where the composite goes)
+  function chainMaterials(f, last) {
+    var c = chain, sets = c.sets || (c.sets = {}), id = function (o) { return [o.bloom, o.shafts, o.wet, o.sharpen, o.tonemap, o.dither, o.grade, o.vignette, o.clouds, o.ao].join(''); }, key = id(f);
     if (key === c.key) return; c.key = key;
-    if (c.mats.comp) c.mats.comp.dispose(); if (c.mats.cut) c.mats.cut.dispose();
-    var d = {}; if (f.ao) d.AO = 1; if (f.bloom) d.BLOOM = 1; if (f.shafts) d.SHAFTS = 1; if (f.wet) d.WET = 1; if (f.sharpen) d.SHARPEN = 1; if (f.tonemap) d.TONEMAP = 1; if (f.dither) d.DITHER = 1; if (f.grade) d.GRADE = 1; if (f.vignette) d.VIGNETTE = 1;
-    c.mats.comp = fsMat(FS_COMPOSITE, { tScene: { value: null }, uRcp: { value: new T.Vector2() }, uExposure: { value: 1 }, uGrade: { value: new T.Vector4(1, 0, 1, 0) },
+    if (!sets[key]) {
+      sets[key] = chainSet(f); c.checked = false;
+      for (var i = 1; i < 4; i++) {
+        var o = Object.assign({}, f), k; if (i & 1) o.shafts = f.shafts ? 0 : 1; if (i & 2) { if (!S.wet || !caps.deriv) continue; o.wet = f.wet ? 0 : 1; }
+        k = id(o); if (sets[k]) continue; sets[k] = chainSet(o); if (sets[k].cut) pass(sets[k].cut, c.t.s0); pass(sets[k].comp, last);
+      }
+      pass(c.mats.shaftBlur, c.t.s1);
+    }
+    c.mats.comp = sets[key].comp; c.mats.cut = sets[key].cut; c.mats.comp.uniforms.tNoise.value = sky ? sky.noise : null;
+  }
+  function chainSet(f) {
+    var c = chain, o = { comp: null, cut: null }, d = {}; if (f.ao) d.AO = 1; if (f.bloom) d.BLOOM = 1; if (f.shafts) d.SHAFTS = 1; if (f.wet) d.WET = 1; if (f.sharpen) d.SHARPEN = 1; if (f.tonemap) d.TONEMAP = 1; if (f.dither) d.DITHER = 1; if (f.grade) d.GRADE = 1; if (f.vignette) d.VIGNETTE = 1;
+    o.comp = fsMat(FS_COMPOSITE, { tScene: { value: null }, uRcp: { value: new T.Vector2() }, uExposure: { value: 1 }, uGrade: { value: new T.Vector4(1, 0, 1, 0) },
       tAO: { value: null }, uAO: { value: 1 }, tBloom: { value: null }, uBloom: { value: 1 }, tShafts: { value: null }, uShaftFade: { value: 0 }, uSharpen: { value: 0 },
       tDepth: { value: null }, tNoise: { value: sky ? sky.noise : null }, uFwd: { value: c.cam.fwd }, uRight: { value: c.cam.right }, uUp: { value: c.cam.up }, uCamPos: { value: new T.Vector3() }, uNearFar: { value: new T.Vector2() },
       uWet: { value: 0 }, uSkyRefl: { value: ST.skyRefl }, uLightDir: { value: ST.lightDir }, uLightCol: { value: ST.lightCol }, uViewProj: { value: new T.Matrix4() }, uTime: { value: 0 } }, d, { derivatives: true });
     if (sky) {
       var sd = { CLOUD_SHADOW_STEPS: 2 }; if (f.clouds) sd.CLOUDS = 1; var su = sky.U;
-      c.mats.cut = fsMat(sky.encSrc + FS_SHAFT_CUT, { tTrans: su.tTrans, tMulti: su.tMulti, uMsScale: su.uMsScale, uViewH: su.uViewH, tSky: su.tSky, tNoise: su.tNoise, uSunDir: su.uSunDir, uSunDisc: su.uSunDisc, uMoonDisc: su.uMoonDisc, uFogCol: su.uFogCol,
+      o.cut = fsMat(sky.encSrc + FS_SHAFT_CUT, { tTrans: su.tTrans, tMulti: su.tMulti, uMsScale: su.uMsScale, uViewH: su.uViewH, tSky: su.tSky, tNoise: su.tNoise, uSunDir: su.uSunDir, uSunDisc: su.uSunDisc, uMoonDisc: su.uMoonDisc, uFogCol: su.uFogCol,
         uCloud: su.uCloud, uCloudLightDir: su.uCloudLightDir, uCloudSun: su.uCloudSun, uCloudAmb: su.uCloudAmb,
         tDepth: { value: null }, uRcp: { value: new T.Vector2() }, uFwd: { value: c.cam.fwd }, uRight: { value: c.cam.right }, uUp: { value: c.cam.up }, uShaftCol: { value: new T.Vector3(1, 1, 1) } }, sd);
-    } else c.mats.cut = null;
-    c.checked = false;
+    }
+    return o;
   }
   function renderChain(scene, camera, dt) {
     var c = chain, t = c.t, m = c.mats, n = 0, i;
@@ -1045,8 +1057,8 @@
     ST.shaftFade += (target - ST.shaftFade) * (1 - Math.exp(-speed * dt)); if (sunFront <= 0) ST.shaftFade = 0;
     var f = { ao: S.ao && S.aoStrength > 0 ? 1 : 0, bloom: S.bloom ? 1 : 0, shafts: sunFront > 0 && ST.shaftFade > 0.003 && S.shaftStrength > 0 ? 1 : 0, wet: S.wet && caps.deriv && WX.wet > 0.01 && !inside ? 1 : 0, sharpen: S.sharpen > 0 ? 1 : 0, tonemap: S.tonemap ? 1 : 0, dither: S.dither ? 1 : 0,
       grade: S.contrast !== 1 || S.saturation !== 1 || S.brightness !== 0 ? 1 : 0, vignette: S.vignette > 0 ? 1 : 0, clouds: sky && sky.cloudsOn ? 1 : 0 };
-    chainMaterials(f); m = c.mats;
     var fxaa = S.fxaa === true || (S.fxaa === 'auto' && !c.samples);
+    chainMaterials(f, fxaa ? t.ldr : null); m = c.mats;
     // 1. the scene into the HDR target (materials output linear light, their tone mapping is bypassed)
     R.toneMappingExposure = -1; R.info.autoReset = false; R.info.reset();
     msFlag = true; R.setRenderTarget(t.scene); R.render(scene, camera); msFlag = true; n++;

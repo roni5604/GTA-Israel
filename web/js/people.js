@@ -61,7 +61,7 @@
   P.want = function (M) { if (M.asked) return M; M.asked = true; [M.map, M.nor].forEach(function (t) { if (t && t.fetch) t.fetch(); }); return M; };            // pictures are fetched when a person first comes near
   P.setLod = function (u, d, hero) { if (d < 70 && !u.person.asked) P.want(u.person); if (hero) d *= LOW ? 0.25 : 0.4; var L = u.lods, a = P.lodAt, k = d < a[0] ? 0 : d < a[1] ? 1 : 2; if (k !== u.lod) { if (u.lod != null && Math.abs(d - a[Math.min(k, u.lod)]) < 0.8) return; u.lod = k; u.body.geometry = L[k]; } };
   P.load = async function (first) {
-    var r = await fetch(P.base + 'people.bin'); if (!r.ok) throw new Error('people.bin: HTTP ' + r.status); await decode(await r.arrayBuffer()); P.ready = true;
+    await decode(await ENG.load(P.base + 'people.bin', 'arrayBuffer')); P.ready = true;
     await Promise.all((first || []).filter(function (n) { return P.models[n]; }).map(function (n) { return P.want(P.models[n]).map.loaded; }));
     var rest = P.list.slice(), next = function () { var n = rest.shift(); if (n) P.want(P.models[n]).map.loaded.then(function () { setTimeout(next, 60); }); }; setTimeout(function () { next(); next(); }, 6000);            // everybody else quietly, once the game runs
     ENG.setStatus('people', 'ready'); return P;

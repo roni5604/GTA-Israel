@@ -168,7 +168,8 @@ const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name 
       check('debris: fell and lies on the ground before the blast', r1.rest.every(h => h > -0.1 && h < 1.2), r1.rest);
       check('impulse: pushed bodies', r1.pushed >= 5, { pushed: r1.pushed, dynamic: r1.stats.dynamic });
       await wait(2500); await p.screenshot({ path: OUT + '/phys_blast_1.png' });
-      const r2 = await settle(() => { const g = __game; const mv = QA.deb.map((d, k) => d.alive ? +d.obj.position.distanceTo(QA.p0[k]).toFixed(1) : null).filter(v => v !== null); const hs = QA.deb.filter(d => d.alive).map(d => +(d.obj.position.y - g.H(d.obj.position.x, -d.obj.position.z)).toFixed(2));
+      await p.evaluate(() => { QA.mv = QA.deb.map((d, k) => d.alive ? +d.obj.position.distanceTo(QA.p0[k]).toFixed(1) : 0); });            // now: bodies that lie around are taken away after a while
+      const r2 = await settle(() => { const g = __game; const mv = QA.mv || QA.deb.map((d, k) => d.alive ? +d.obj.position.distanceTo(QA.p0[k]).toFixed(1) : null).filter(v => v !== null); const hs = QA.deb.filter(d => d.alive).map(d => +(d.obj.position.y - g.H(d.obj.position.x, -d.obj.position.z)).toFixed(2));
         const live = PHYS._.LIVE.map(th => QA.thing(th)), away = PHYS._.AWAY.map(th => QA.thing(th)); const awake = PHYS.stats().awake + QA.deb.filter(d => d.alive && d.body.IsActive()).length;
         return { done: awake === 0, mv, hs, live: live.length, away: away.map(a => ({ moved: a.moved, up: +(a.h - a.ground).toFixed(2), state: a.state })), stats: PHYS.stats() }; }, 60);
       await p.screenshot({ path: OUT + '/phys_blast_2.png' });
@@ -176,6 +177,7 @@ const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name 
       check('impulse: loose objects were woken and moved', r2 && r2.away.filter(a => a.moved > 0.3).length >= 1, r2 && r2.away);
       check('impulse: nothing under the ground or in the sky', r2 && r2.hs.every(h => h > -0.15 && h < 3) && r2.away.every(a => a.up > -0.5 && a.up < 3), r2 && { hs: r2.hs });
       // a bullet on debris
+      await p.evaluate(() => { const g = __game, P = g.player, T = g.THREE; if (QA.deb.some(d => d.alive)) return; const m = new T.Mesh(new T.SphereGeometry(0.2, 10, 8), new T.MeshLambertMaterial({ color: 0x2255cc })), d = PHYS.debris(m, { shape: 'sphere', size: 0.2, mass: 2, x: P.x + 3, y: P.y, z: g.H(P.x + 3, P.y) + 0.5, ttl: 40 }); if (d) QA.deb.push(d); }); await wait(1500);
       const r3 = await p.evaluate(() => { const g = __game, P = g.player, near = d => Math.hypot(d.obj.position.x - P.x, -d.obj.position.z - P.y), d = QA.deb.filter(d => d.alive && near(d) < PHYS.cfg.rDyn - 2).sort((a, b) => near(a) - near(b))[0]; if (!d) return null; const q = d.obj.position, x = q.x - 3, y = -q.z, z = q.y; d.body.GetID();
         ENG.emit('shot', { who: g.player, w: g.WEAPONS[0], x, y, z, dx: 1, dy: 0, ex: q.x + 2, ey: -q.z, ez: q.y, hit: 'none', first: true }); QA.shotD = d; QA.shot0 = q.clone(); return { active: d.body.IsActive() }; });
       await wait(3000);

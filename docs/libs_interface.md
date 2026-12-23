@@ -100,3 +100,12 @@ A module may need more hooks. Add them in `web/index.html` in the same style (`E
 - Cars: `cars` entries have `x, y, heading, v` (signed speed along the heading), `mv` (movement direction while sliding), `L, Wd` (length, width), `type, bike, ai, g` (THREE.Group), `T` (handling, with `mass`). `myCar` is the player's car, `player.car` the car being driven.
 - Time: `hour` (0 to 24, one game hour per real minute), `night` (0 to 1).
 - Two towns: `?town=ky` (default, big) and `?town=am`. Test both.
+
+## Loading files and keeping the picture smooth (23 December 2026)
+Measured on an Apple M1 at 1440 x 900, double pixel density.
+- `ENG.load(url, 'json' | 'arrayBuffer')` fetches a data file and tries again three times when the connection drops. Use it instead of `fetch`.
+- Never read a canvas or a render target back to memory while the game runs (`getImageData`, `readRenderTargetPixels`): it waits for the graphics card, 80 to 140 ms.
+- `firstLook()` in index.html draws one object of every material behind the start screen, so no shader is compiled during a drive. A material that is made later should share an existing program (`customProgramCacheKey`).
+- Hidden objects get no world matrix (`Object3D.updateMatrixWorld` is replaced in index.html). To read the place of something hidden, call `updateWorldMatrix(true, false)` or `getWorldPosition` on it.
+- The resolution goes down one step while the usual frame takes more than 18.5 ms (`PX` in index.html; `?px=1.5` fixes it).
+- Keys: `pressKey` and `releaseKey` keep a tap that is shorter than a frame until `keysRead()` at the end of the tick.

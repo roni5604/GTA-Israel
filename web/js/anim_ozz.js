@@ -247,7 +247,7 @@
   async function load() {
     var t0 = performance.now();
     if (!window.THREE || typeof WebAssembly !== 'object') throw new Error('three.js or WebAssembly missing');
-    var pack = fetch(PACK).then(function (r) { if (!r.ok) throw new Error(PACK + ': HTTP ' + r.status); return r.arrayBuffer(); });
+    var pack = ENG.load(PACK, 'arrayBuffer');
     pack.catch(function () {});      // reported below, after the runtime
     await ENG.loadScript(ENG.base + RUNTIME + '.js');
     RT = await window.OzzRuntime({ locateFile: function (f) { return ENG.base + 'ozz/' + f; } });

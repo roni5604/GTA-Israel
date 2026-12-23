@@ -1,0 +1,17 @@
+// Smoothness: frame times in the first half minute of a game and on a drive through the town, and the longest stops.
+// Only a real graphics card gives meaningful numbers: GPU=1 node tools/qa/smooth_check.js [url] [town] [seconds of driving]
+const { chromium } = require('playwright'); const url = process.argv[2] || 'http://localhost:8766/index.html', town = process.argv[3] || 'ky', DRIVE_S = +(process.argv[4] || 25);
+(async () => {
+  const b = await chromium.launch(process.env.GPU ? { headless: false } : { args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } }); let bad = 0; const errs = [];
+  p.on('pageerror', e => errs.push(e.message)); const ok = (c, n) => { if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
+  await p.goto(url + '?town=' + town); await p.waitForFunction(() => window.__game, null, { timeout: 150000 }); await p.evaluate(() => document.getElementById('go').click()); await p.waitForTimeout(1500);
+  const measure = s => p.evaluate(s => new Promise(res => { const L = []; let t0 = performance.now(), last = t0; const f = () => { const t = performance.now(); L.push([t - last, t - t0]); last = t; if (t - t0 < s * 1000) return requestAnimationFrame(f); const D = L.map(l => l[0]).sort((a, b) => a - b), long = L.filter(l => l[0] > 50); res({ fps: +(L.length / (t - t0) * 1000).toFixed(1), median: +D[D.length >> 1].toFixed(1), p99: +D[D.length * 0.99 | 0].toFixed(0), over50: long.length, worst: +D[D.length - 1].toFixed(0), when: long.slice(0, 30).map(l => (l[1] / 1000).toFixed(1) + 's:' + l[0].toFixed(0)).join(' ') }); }; requestAnimationFrame(f); }), s);
+  const stand = await measure(30); console.log('standing', JSON.stringify(stand));
+  // a car on rails along the streets, 14 m/s: the same route every time, whatever the traffic does
+  await p.evaluate(() => { const g = __game, P = g.player, c = g.myCar; g.quietNow(); let n = g.nearestNode(g.DRIVE, P.x, P.y), prev = null, seg = 0; const seen = new Map(); P.pk = null; P.car = c; let e = n.e[0];
+    window.__rail = ENG.on('tick', dt => { seg += 14 * dt; while (seg > e.d) { seg -= e.d; seen.set(e.to, (seen.get(e.to) || 0) + 1); prev = n; n = e.to; let best = null, bs = 1e9; for (const o of n.e) { const s = (seen.get(o.to) || 0) * 10 + (o.to === prev ? 25 : 0); if (s < bs) { bs = s; best = o; } } e = best; }
+      const k = seg / e.d; c.x = n.x + (e.to.x - n.x) * k; c.y = n.y + (e.to.y - n.y) * k; const h = Math.atan2(e.to.y - n.y, e.to.x - n.x); c.heading += g.angDiff(c.heading, h) * Math.min(1, dt * 5); c.v = 0; g.placeCar(c); g.cam.yaw += g.angDiff(g.cam.yaw, c.heading) * Math.min(1, dt * 3); g.cam.free = 9; window.__dist = (window.__dist || 0) + 14 * dt; }); });
+  await p.waitForTimeout(1500); const drive = await measure(DRIVE_S); console.log('driving', JSON.stringify(drive), 'metres', await p.evaluate(() => Math.round(window.__dist)));
+  ok(stand.over50 <= 3, 'standing: at most three frames over 50 ms (' + stand.over50 + ', worst ' + stand.worst + ')'); ok(drive.over50 <= DRIVE_S / 5, 'driving: at most one frame over 50 ms in five seconds (' + drive.over50 + ', worst ' + drive.worst + ')');
+  ok(stand.fps >= 45 && drive.fps >= 45, '45 frames a second or more: standing ' + stand.fps + ', driving ' + drive.fps); ok(!errs.length, 'no page errors ' + errs.slice(0, 2).join(' | ')); await b.close(); process.exit(bad ? 1 : 0);
+})();

@@ -15,7 +15,7 @@
   ENG.before(function (B) {
     return ENG.start('horizon', async function () {
       var id = B.W.meta && B.W.meta.id; if (!id) throw new Error('world without far data');
-      var r = await Promise.all([fetch('worlds/' + id + '_far.json').then(function (q) { if (!q.ok) throw new Error('far.json ' + q.status); return q.json(); }), img('worlds/' + id + '_near.jpg'), img('worlds/' + id + '_far.jpg'), img('worlds/' + id + '_land.jpg')]);
+      var r = await Promise.all([ENG.load('worlds/' + id + '_far.json'), img('worlds/' + id + '_near.jpg'), img('worlds/' + id + '_far.jpg'), img('worlds/' + id + '_land.jpg')]);
       D = r[0]; IMG = { near: r[1], far: r[2], land: r[3] };
       var c = document.createElement('canvas'); c.width = IMG.land.width; c.height = IMG.land.height; var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(IMG.land, 0, 0);
       HZ.land = { img: IMG.land, w: c.width, h: c.height, px: g.getImageData(0, 0, c.width, c.height).data };            // colour of the ground, read by the terrain painter
