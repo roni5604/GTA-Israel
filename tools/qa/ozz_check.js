@@ -71,7 +71,7 @@ async function runOzz() {
   await scene(p, 'sprint', async () => { await p.keyboard.down('ShiftLeft'); }, ['Sprint_Loop'], 1200);
   await p.keyboard.up('ShiftLeft'); await p.keyboard.up('KeyW'); await p.waitForTimeout(900);
   await side(p, 3.5, 0.6);
-  await scene(p, 'punch', async () => { await p.keyboard.press('KeyF'); }, ['Punch_Jab', 'Punch_Cross'], 250);
+  await scene(p, 'punch', async () => { await p.keyboard.press('KeyF'); }, ['Punch_Jab', 'Punch_Cross'], 90);
   await p.waitForTimeout(900);
   await scene(p, 'kick', async () => { await p.keyboard.press('KeyG'); }, ['Idle_Loop', 'Jump_Loop', 'Crouch_Idle_Loop'], 300);      // kicks are Idle_Loop plus hand-made leg rotations
   await p.waitForTimeout(900);

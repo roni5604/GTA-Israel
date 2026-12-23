@@ -34,7 +34,7 @@ const { chromium } = require('playwright'); const url = process.argv[2] || 'http
     } if (only !== 'police') {
     r = await run('go on', async () => { const g = __game; empty(); for (let k = 0; k < 2; k++) { put(civil(3), 14); g.hurt(put(civil(k), 2), 500, 0, 0); if (g.HEAT.call) g.HEAT.call.t = 0.05; await frames(4); } return g.wanted; }); ok(r === 2, 'a second reported killing adds a star');
     r = await run('fade', async () => { const g = __game; empty(); g.wanted = 1; g.HEAT.lose = 25.8; await frames(12); return g.wanted; }); ok(r === 0, 'one star goes away by itself');
-    r = await run('patrol', async () => { const g = __game; empty(); g.player.x = g.HOMEB.lot.door.x + g.HOMEB.lot.fx * 5; g.player.y = g.HOMEB.lot.door.y + g.HOMEB.lot.fy * 5; for (let k = 0; k < 40 && !g.cops.some(c => c.patrol); k++) await frames(10); return { n: g.cops.filter(c => c.patrol && c.g.visible).length, w: g.wanted }; }); ok(r.n > 0 && r.w === 0, 'an officer walks a beat while nothing is wrong'); }
+    r = await run('patrol', async () => { const g = __game; empty(); g.player.x = g.HOMEB.lot.door.x + g.HOMEB.lot.fx * 5; g.player.y = g.HOMEB.lot.door.y + g.HOMEB.lot.fy * 5; let T = 0; const tk = ENG.on('tick', dt => { T += dt; }); while (T < 60 && !g.cops.some(c => c.patrol)) await frames(10); ENG.off('tick', tk); return { n: g.cops.filter(c => c.patrol && c.g.visible).length, w: g.wanted }; }); ok(r.n > 0 && r.w === 0, 'an officer walks a beat while nothing is wrong'); }
   }
   ok(!errs.length, 'no page errors ' + errs.slice(0, 2).join(' | ')); await b.close(); process.exit(bad ? 1 : 0);
 })();

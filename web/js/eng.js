@@ -45,6 +45,18 @@
     loadScript: function (src) {
       return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.async = true; s.onload = function () { res(); }; s.onerror = function () { rej(new Error('script failed: ' + src)); }; document.head.appendChild(s); });
     },
+    // a file as 'json' or 'arrayBuffer'. A dropped connection, a file cut off in the middle or a busy server is tried again three times;
+    // a file that is not there (4xx) fails at once
+    load: function (url, as) {
+      var wait = [400, 1200, 3000], n = 0;
+      function once() {
+        return fetch(url).then(function (r) {
+          if (r.ok) return r[as || 'json']();
+          var e = new Error(url + ': HTTP ' + r.status); e.final = r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429; throw e;
+        }).catch(function (e) { if (e.final || n >= wait.length) throw e; return new Promise(function (res) { setTimeout(res, wait[n++]); }).then(once); });
+      }
+      return once();
+    },
     // ES module build of a library: resolves to its namespace object
     loadModule: function (src) { return import(new URL(src, document.baseURI).href); },
     // run a module's async start without ever letting it break the game; records the status

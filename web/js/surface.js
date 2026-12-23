@@ -30,7 +30,7 @@
     T3 = window.THREE; if (!T3) throw new Error('no THREE');
     U.sSun.value = new T3.Vector3(0.4, 0.8, 0.3).normalize(); U.sCam.value = new T3.Vector3(); U.sFade.value = new T3.Vector4(LOW ? 14 : 45, LOW ? 40 : 140, 25, 95);
     U.sGround.value = new T3.Vector4(3.0, LOW ? 4.0 : 6.0, 1.0, 1.0);            // auto-shader slope, height blend sharpness, normal strength, macro strength
-    var r = await fetch('tex/surface.json'); if (!r.ok) throw new Error('tex/surface.json ' + r.status); META = (await r.json()).maps;
+    META = (await ENG.load('tex/surface.json')).maps;
     var jobs = [];
     NAMES.forEach(function (n) {
       if (!META[n]) return;
@@ -191,25 +191,28 @@
   }
 
   // ---- control map: what the painted ground texture shows, as layer weights (red lawn, green soil, blue pavers, alpha gravel) ----
-  var CTLN = LOW ? 64 : 128, ctlCanvas = null;
-  function controlMap(cv) {
+  // Made on the graphics card from the painted texture itself: reading the canvas back to memory stopped the game for a tenth of a second at every new chunk
+  var CTLN = LOW ? 64 : 128, ctl3 = null, ctlLive = [];
+  var CTL_FS = ['uniform sampler2D map; varying vec2 vUv;', 'void main() {', '  vec3 c = texture2D(map, vUv).rgb; float r = c.r, g = c.g, b = c.b, mx = max(r, max(g, b)), mn = min(r, min(g, b)), sat = (mx - mn) / max(mx, 0.004), lum = r * 0.3 + g * 0.59 + b * 0.11; vec4 o = vec4(0.0);',
+    '  if (b > g + 0.039 && b > r) {}',                                                    // water, pools, tennis courts: no layer
+    '  else if (g > r * 1.07 && g > b * 1.15) o.r = 1.0;',                                 // lawn, parks, pitches
+    '  else if (r > g * 1.6) {}',                                                          // running track, painted courts
+    '  else if (r > g * 1.25 && r > 0.549 && b > g * 0.75) o.b = 1.0;',                    // red pavers (driveways, terraces)
+    '  else if (sat < 0.12 || (sat < 0.2 && lum > 0.72)) o.b = 1.0;',                      // grey and pale paving, parking
+    '  else if (lum < 0.5 && g >= r * 0.93) o.a = 1.0;',                                   // forest floor, scrub
+    '  else o.g = 1.0;',                                                                   // bare ground, farm, garden beds
+    '  gl_FragColor = o;', '}'].join('\n');
+  function controlDraw(q) { var R = ENG.boot.renderer, was = R.getRenderTarget(); ctl3.mat.uniforms.map.value = q.tex; R.setRenderTarget(q.rt); R.render(ctl3.scene, ctl3.cam); R.setRenderTarget(was); ctl3.mat.uniforms.map.value = null; }
+  function controlMap(tex) {
     var t0 = performance.now();
-    if (!ctlCanvas) { ctlCanvas = document.createElement('canvas'); ctlCanvas.width = ctlCanvas.height = CTLN; }
-    var g = ctlCanvas.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium'; g.drawImage(cv, 0, 0, CTLN, CTLN);
-    var src = g.getImageData(0, 0, CTLN, CTLN).data, out = new Uint8Array(CTLN * CTLN * 4);
-    for (var i = 0; i < CTLN * CTLN; i++) {            // canvas rows run north to south, texture rows south to north: flip
-      var r = src[i * 4], gg = src[i * 4 + 1], b = src[i * 4 + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), sat = (mx - mn) / (mx || 1), lum = (r * 0.3 + gg * 0.59 + b * 0.11) / 255, o = ((CTLN - 1 - Math.floor(i / CTLN)) * CTLN + i % CTLN) * 4;
-      if (b > gg + 10 && b > r) continue;                                                // water, pools, tennis courts: no layer
-      if (gg > r * 1.07 && gg > b * 1.15) out[o] = 255;                                   // lawn, parks, pitches
-      else if (r > gg * 1.6) continue;                                                    // running track, painted courts
-      else if (r > gg * 1.25 && r > 140 && b > gg * 0.75) out[o + 2] = 255;              // red pavers (driveways, terraces)
-      else if (sat < 0.12 || (sat < 0.2 && lum > 0.72)) out[o + 2] = 255;                // grey and pale paving, parking
-      else if (lum < 0.5 && gg >= r * 0.93) out[o + 3] = 255;                             // forest floor, scrub
-      else out[o + 1] = 255;                                                              // bare ground, farm, garden beds
+    if (!ctl3) {
+      ctl3 = { scene: new T3.Scene(), cam: new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1), mat: new T3.ShaderMaterial({ uniforms: { map: { value: null } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: CTL_FS, blending: T3.NoBlending, depthTest: false, depthWrite: false }) };
+      var m = new T3.Mesh(new T3.PlaneGeometry(2, 2), ctl3.mat); m.frustumCulled = false; ctl3.scene.add(m);
+      ENG.boot.renderer.domElement.addEventListener('webglcontextrestored', function () { setTimeout(function () { ctlLive.forEach(controlDraw); }, 0); });            // the painted canvases are still there, these maps are not
     }
-    var t = new T3.DataTexture(out, CTLN, CTLN, T3.RGBAFormat); t.magFilter = T3.LinearFilter; t.minFilter = T3.LinearFilter; t.generateMipmaps = false; t.flipY = false; t.needsUpdate = true;
-    SURF.stats.ctlMs += performance.now() - t0; SURF.stats.ctlMaps++;
-    return t;
+    var q = { tex: tex, rt: new T3.WebGLRenderTarget(CTLN, CTLN, { magFilter: T3.LinearFilter, minFilter: T3.LinearFilter, generateMipmaps: false, depthBuffer: false, stencilBuffer: false }) };
+    controlDraw(q); ctlLive.push(q); SURF.stats.ctlMs += performance.now() - t0; SURF.stats.ctlMaps++;
+    return q;
   }
 
   // ---- patching a material ----
@@ -230,14 +233,14 @@
     var samp = samplerList(code), miss = samp.filter(function (q) { return !q[1]; });
     if (miss.length) { console.warn('[surface] missing textures for', kind, miss.map(function (q) { return q[0]; })); return false; }
     var decl = samp.map(function (q) { return 'uniform sampler2D ' + q[0] + ';'; }).join('\n') + '\n';
-    var ctl = painted && info && info.tex && info.tex.image ? controlMap(info.tex.image) : null;
+    var ctl = painted && info && info.tex && info.tex.image ? controlMap(info.tex) : null;
     if (painted && !ctl) return false;
     var key = 'surf-' + kind + '-' + ENG.tier;
     mat.onBeforeCompile = function (sh) {
       sh.uniforms.sSun = U.sSun; sh.uniforms.sCam = U.sCam; sh.uniforms.sFade = U.sFade;
       samp.forEach(function (q) { sh.uniforms[q[0]] = { value: q[1] }; });
       if (ground) { sh.uniforms.sMacro = { value: MACRO }; sh.uniforms.sGround = U.sGround; }
-      if (ctl) sh.uniforms.sCtl = { value: ctl };
+      if (ctl) sh.uniforms.sCtl = { value: ctl.rt.texture };
       sh.vertexShader = V_PARS + sh.vertexShader.replace('#include <worldpos_vertex>', V_MAIN);
       sh.fragmentShader = pars + decl + (ctl ? 'uniform sampler2D sCtl;\n' : '') + sh.fragmentShader
         .replace('#include <map_fragment>', '#include <map_fragment>\n  float sMask = 1.0;\n#ifdef USE_MAP\n  sMask = ' + (kind === 'wall' ? 'smoothstep(0.62, 0.8, min(texelColor.r, min(texelColor.g, texelColor.b)))' : '1.0') + ';\n#endif\n')
@@ -245,7 +248,7 @@
         .replace('#include <aomap_fragment>', '  reflectedLight.directDiffuse *= sLit * mix(1.0, sAO, 0.5); reflectedLight.indirectDiffuse *= sAO;\n#include <aomap_fragment>');
     };
     mat.customProgramCacheKey = function () { return key; };
-    if (ctl) mat.addEventListener('dispose', function () { ctl.dispose(); });
+    if (ctl) mat.addEventListener('dispose', function () { ctl.rt.dispose(); var i = ctlLive.indexOf(ctl); if (i >= 0) ctlLive.splice(i, 1); });
     mat.userData.surf = kind; SURF.stats.patched++; SURF.kinds[kind] = (SURF.kinds[kind] || 0) + 1;
     return true;
   }

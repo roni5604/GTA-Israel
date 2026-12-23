@@ -27,7 +27,9 @@ const { chromium } = require('playwright');
   await ev(() => { const g = __game, c = g.myCar, o = g.carObb(c); __face(c.x + o.ux * (o.hl + 0.9), c.y + o.uy * (o.hl + 0.9), c.heading + Math.PI); }); await wait(600);
   await p.keyboard.press('Space', { delay: 120 }); await settled(); const m = await ev(() => { const g = __game, P = g.player; return { up: +(P.z - g.myCar.g.position.y).toFixed(2), d: __in() }; }); await shot('bonnet');
   line('mount the bonnet', m.up > 0.6 && m.up < 1.2 && m.d < 0, m);
-  await p.keyboard.down('KeyW'); await wait(250); await p.keyboard.press('Space', { delay: 120 }); await wait(300); await p.keyboard.up('KeyW'); await settled();
+  // a few steps, jump, and let go of W on landing: by what the player does and not by the clock, which runs differently on every machine
+  await ev(() => { const P = __game.player; window.__x0 = [P.x, P.y]; }); await p.keyboard.down('KeyW'); await p.waitForFunction(() => Math.hypot(__game.player.x - __x0[0], __game.player.y - __x0[1]) > 0.25, null, { polling: 'raf', timeout: 20000 });
+  await p.keyboard.press('Space'); await p.waitForFunction(() => __game.player.vz > 0 || __game.player.pk, null, { polling: 'raf', timeout: 5000 }).catch(() => {}); await p.waitForFunction(() => __game.player.airT === 0 && !__game.player.pk, null, { polling: 'raf', timeout: 20000 }).catch(() => {}); await p.keyboard.up('KeyW'); await settled();
   const r = await ev(() => { const g = __game, P = g.player; return { up: +(P.z - g.myCar.g.position.y).toFixed(2), d: __in(), H: g.VT(g.myCar.type).H }; }); await shot('roof');
   line('jump from the bonnet to the roof', r.up > r.H - 0.15 && r.d < 0, r);
   // 4. walk off the car: back on the ground and outside it
