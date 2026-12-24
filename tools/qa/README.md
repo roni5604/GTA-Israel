@@ -24,5 +24,6 @@ They use Playwright with Chromium in software rendering (swiftshader), so the ga
 - bail_police.js [url] [bail|police|police2]: jumping out of a moving vehicle (roll, health, the car rolls on); police react only to crimes an officer or a resident saw
 - start_check.js [url] [town]: room around the start position and a clear walk out to the street
 - feel_check.js [url] [town]: a lost file is asked for again, a failed load can be retried, a very short tap on Space jumps, the hero is in view at the start, residents walk beside the road
+- cull_check.js [url] [town] [places]: groups of trees, fences and furniture that are out of view are not drawn: none of them may have an instance in view or in the shadowed square, and the picture stays the same (cull_page.js is the part that runs in the page)
 - smooth_check.js [url] [town] [seconds]: frame times standing and on a drive through the town, with the longest stops. Only on a real graphics card (GPU=1), plugged in: browsers cap themselves at 30 frames a second on a low battery. Add ?px=2 to the address to hold the resolution
 - crawl_ground.js [url] [town]: crawling on flat ground, uphill and downhill: the skin of the hero, not only the bones, stays above the road (Q='&off=people' checks the base body)

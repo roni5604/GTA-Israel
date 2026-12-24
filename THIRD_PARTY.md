@@ -8,7 +8,7 @@
   - High Resolution Canopy Height Maps, Meta and World Resources Institute: CC BY 4.0. Used to place trees.
   - Sentinel-2: contains modified Copernicus Sentinel data 2026.
   - Global ML Building Footprints, Microsoft: ODbL. A few houses that OpenStreetMap does not have yet.
-- three.js r128 (MIT), with GLTFLoader and SkeletonUtils from its examples. Loaded from CDN.
+- three.js r128 (MIT, licence in web/lib/three/LICENSE): web/lib/three/three.min.js, changed in one place for speed by tools/patch_three.py. GLTFLoader and SkeletonUtils from its examples are loaded from CDN.
 - Quaternius "Universal Animation Library" (CC0): web/models/q/ual1.glb. https://quaternius.com
 - Quaternius "Universal Base Characters" (CC0): web/models/q/male.gltf, female.gltf and their .bin/.jpg files (textures downscaled to 1024 px JPEG, normal/roughness maps removed).
 - MakeHuman (CC0 data): base mesh, body and face targets, rig and weight tables, system assets and the CC0 community asset packs (https://files.makehumancommunity.org/asset_packs/, https://static.makehumancommunity.org/). Source of every person in web/models/people/, built offline by tools/people/. Only assets whose own file says CC0 are used (authors: MakeHuman team, toigo, cortu / Cortu Johnstone, namuhekam, spamrakuen); packs marked AGPL or CC-BY were left out, and no MakeHuman or MPFB program code is used. Shoes with maker's marks were repainted. Hair curls, beards, brows, caps, kippah, scarf, police vest, chain, watch and earrings are made by this project's own code.
