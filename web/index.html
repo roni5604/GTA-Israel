@@ -499,7 +499,7 @@ body.touch #misCard{top:58px;right:auto;left:calc(12px + var(--xl,0px));width:21
   function fit() { var R = innerHeight > innerWidth, L = R && navigator.standalone ? Math.max(innerHeight, screen.height) : innerHeight; b.classList.toggle('rot', R); b.style.width = R ? L + 'px' : ''; b.style.height = R ? innerWidth + 'px' : ''; d.style.height = R ? L + 'px' : ''; }
   fit(); addEventListener('resize', fit); })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="lib/three/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="js/eng.js"></script>
@@ -713,14 +713,28 @@ const KITMAT = new THREE.MeshLambertMaterial({ vertexColors: true }); ENG.emit('
 const LEAFMAT = window.FOLIAGE ? window.FOLIAGE.patch(new THREE.MeshLambertMaterial({ vertexColors: true })) : KITMAT;            // js/foliage.js: hedges and bushes
 const KS = window.KITS || null, KH = window.KITH || null, LMK = window.LANDMARKS || null;
 const POOLS = [], PG = 48, _pm = new THREE.Matrix4(), _pc = new THREE.Color();
+// A pool surrounds the player, so one sphere around all of it is always in view. Its cells are not: a pool is drawn (on screen, or into the shadow map) only when a box around one of its filled cells is in that view.
+const wholeInView = THREE.Frustum.prototype.intersectsObject;
+THREE.Frustum.prototype.intersectsObject = function (o) { const B = o.cullBoxes; if (!B) return wholeInView.call(this, o); const P = this.planes;
+  boxes: for (let i = 0; i < B.length; i += 6) { for (let k = 0; k < 6; k++) { const n = P[k].normal; if (n.x * B[n.x > 0 ? i + 3 : i] + n.y * B[n.y > 0 ? i + 4 : i + 1] + n.z * B[n.z > 0 ? i + 5 : i + 2] + P[k].constant < 0) continue boxes; } return true; }
+  return false; };            // B: min x y z, max x y z of each box
+function cellBox(p, k, L) {            // the box around every instance of one cell, one metre larger for branches in the wind and simplified far models
+  let b = p.boxes.get(k); if (b) return b; b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; p.boxes.set(k, b);
+  if (!p.geo.boundingSphere) p.geo.computeBoundingSphere(); const s = p.geo.boundingSphere, c = s.center; let r = s.radius;
+  if (p.geo1) { if (!p.geo1.boundingSphere) p.geo1.computeBoundingSphere(); r = Math.max(r, p.geo1.boundingSphere.center.distanceTo(c) + p.geo1.boundingSphere.radius); }
+  for (let q = 0; q < L.length; q++) { const o = L[q] * 16, M = p.M, x = M[o] * c.x + M[o + 4] * c.y + M[o + 8] * c.z + M[o + 12], y = M[o + 1] * c.x + M[o + 5] * c.y + M[o + 9] * c.z + M[o + 13], z = M[o + 2] * c.x + M[o + 6] * c.y + M[o + 10] * c.z + M[o + 14];
+    const e = 1 + r * Math.max(Math.hypot(M[o], M[o + 1], M[o + 2]), Math.hypot(M[o + 4], M[o + 5], M[o + 6]), Math.hypot(M[o + 8], M[o + 9], M[o + 10]));
+    b[0] = Math.min(b[0], x - e); b[1] = Math.min(b[1], y - e); b[2] = Math.min(b[2], z - e); b[3] = Math.max(b[3], x + e); b[4] = Math.max(b[4], y + e); b[5] = Math.max(b[5], z + e); }
+  return b;
+}
 // opts: range (m), geo1 + sw (a far-detail geometry used beyond sw metres), shadow, receive
 function makePool(geo, mat, opts) {
-  const p = Object.assign({ geo, mat, range: 200, geo1: null, sw: 0, shadow: false, receive: false }, opts, { M: [], C: null, n: 0, cells: new Map(), near: null, far: null, dirty: true });
+  const p = Object.assign({ geo, mat, range: 200, geo1: null, sw: 0, shadow: false, receive: false }, opts, { M: [], C: null, n: 0, cells: new Map(), boxes: new Map(), near: null, far: null, dirty: true });
   p.range *= RNG; p.sw *= RNG;
   p.add = (m, color) => { const i = p.n++, e = m.elements; for (let k = 0; k < 16; k++) p.M.push(e[k]); if (color) { if (!p.C) { p.C = []; for (let k = 0; k < i * 3; k++) p.C.push(1); } p.C.push(color.r, color.g, color.b); } else if (p.C) p.C.push(1, 1, 1);
-    const k = bkey(Math.floor(e[12] / PG) + 2048, Math.floor(-e[14] / PG) + 2048); let L = p.cells.get(k); if (!L) p.cells.set(k, L = []); L.push(i); p.dirty = true; return i; };
+    const k = bkey(Math.floor(e[12] / PG) + 2048, Math.floor(-e[14] / PG) + 2048); let L = p.cells.get(k); if (!L) p.cells.set(k, L = []); L.push(i); p.boxes.delete(k); p.dirty = true; return i; };
   p.addAt = (x, y, h, ry, sx, sy, sz, color) => { _pd.position.set(x, h, -y); _pd.rotation.set(0, ry || 0, 0); _pd.scale.set(sx == null ? 1 : sx, sy == null ? (sx == null ? 1 : sx) : sy, sz == null ? (sx == null ? 1 : sx) : sz); _pd.updateMatrix(); return p.add(_pd.matrix, color); };
-  p.setMatrixAt = (i, m) => { const e = m.elements; for (let k = 0; k < 16; k++) p.M[i * 16 + k] = e[k]; p.dirty = true; };
+  p.setMatrixAt = (i, m) => { const e = m.elements; for (let k = 0; k < 16; k++) p.M[i * 16 + k] = e[k]; p.boxes.clear(); p.dirty = true; };
   p.setColorAt = (i, c) => { if (!p.C) { p.C = []; for (let k = 0; k < p.n * 3; k++) p.C.push(1); } p.C[i * 3] = c.r; p.C[i * 3 + 1] = c.g; p.C[i * 3 + 2] = c.b; p.dirty = true; };
   p.instanceMatrix = { set needsUpdate(v) { p.dirty = true; } };
   POOLS.push(p); return p;
@@ -733,19 +747,19 @@ function poolify(im, range, opts) {            // turn a finished InstancedMesh 
 }
 function poolMesh(p, which, need) {
   let m = p[which]; if (m && m.cap >= need) return m; if (m) { scene.remove(m); m.dispose && m.dispose(); }
-  const cap = Math.max(32, Math.ceil(need * 1.5)); m = new THREE.InstancedMesh(which === 'far' ? p.geo1 : p.geo, p.mat, cap); m.cap = cap; m.frustumCulled = false; m.matrixAutoUpdate = false; if (p.depth) m.customDepthMaterial = p.depth;
+  const cap = Math.max(32, Math.ceil(need * 1.5)); m = new THREE.InstancedMesh(which === 'far' ? p.geo1 : p.geo, p.mat, cap); m.cap = cap; m.frustumCulled = true; m.matrixAutoUpdate = false; if (p.depth) m.customDepthMaterial = p.depth;
   m.castShadow = p.shadow && which === 'near'; m.receiveShadow = p.receive; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);            // always: three.js r128 keeps one program per material, and pools with and without tints share the kit material (without this the renderer stops on a missing attribute, or drops the tints)
   scene.add(m); p[which] = m; return m;
 }
 function fillPool(p, px, py) {
   if (!(p.M instanceof Float32Array)) { p.M = new Float32Array(p.M); if (p.C) p.C = new Float32Array(p.C); for (const [k, L] of p.cells) p.cells.set(k, Int32Array.from(L)); }
-  const R = p.range, i0 = Math.floor((px - R) / PG) - 1, i1 = Math.floor((px + R) / PG) + 1, j0 = Math.floor((py - R) / PG) - 1, j1 = Math.floor((py + R) / PG) + 1, nearL = [], farL = []; let nn = 0, nf = 0;
-  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const L = p.cells.get(bkey(i + 2048, j + 2048)); if (!L) continue; const d = Math.hypot((i + 0.5) * PG - px, (j + 0.5) * PG - py);
-    if (p.geo1) { if (d < p.sw) { nearL.push(L); nn += L.length; } else if (d < R) { farL.push(L); nf += L.length; } } else if (d < R + PG * 0.7) { nearL.push(L); nn += L.length; } }
-  for (const [which, lists, cnt] of [['near', nearL, nn], ['far', farL, nf]]) {
+  const R = p.range, i0 = Math.floor((px - R) / PG) - 1, i1 = Math.floor((px + R) / PG) + 1, j0 = Math.floor((py - R) / PG) - 1, j1 = Math.floor((py + R) / PG) + 1, nearL = [], farL = [], nearB = [], farB = []; let nn = 0, nf = 0;
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const key = bkey(i + 2048, j + 2048), L = p.cells.get(key); if (!L) continue; const d = Math.hypot((i + 0.5) * PG - px, (j + 0.5) * PG - py);
+    if (p.geo1) { if (d < p.sw) { nearL.push(L); nearB.push(...cellBox(p, key, L)); nn += L.length; } else if (d < R) { farL.push(L); farB.push(...cellBox(p, key, L)); nf += L.length; } } else if (d < R + PG * 0.7) { nearL.push(L); nearB.push(...cellBox(p, key, L)); nn += L.length; } }
+  for (const [which, lists, cnt, boxes] of [['near', nearL, nn, nearB], ['far', farL, nf, farB]]) {
     if (which === 'far' && !p.geo1) continue; const m = poolMesh(p, which, cnt), A = m.instanceMatrix.array, CA = p.C && m.instanceColor.array; let w = 0;
     for (const L of lists) for (let q = 0; q < L.length; q++) { const s = L[q] * 16, o = w * 16; for (let k = 0; k < 16; k++) A[o + k] = p.M[s + k]; if (CA) { CA[w * 3] = p.C[L[q] * 3]; CA[w * 3 + 1] = p.C[L[q] * 3 + 1]; CA[w * 3 + 2] = p.C[L[q] * 3 + 2]; } w++; }
-    m.count = w; m.visible = w > 0; m.instanceMatrix.needsUpdate = true; if (CA) m.instanceColor.needsUpdate = true;
+    m.count = w; m.visible = w > 0; m.cullBoxes = boxes; m.instanceMatrix.needsUpdate = true; if (CA) m.instanceColor.needsUpdate = true;
   }
   p.dirty = false;
 }

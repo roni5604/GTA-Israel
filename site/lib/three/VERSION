@@ -1,0 +1,2 @@
+three.js r128 (https://github.com/mrdoob/three.js, release r128), build/three.min.js as published on cdnjs, sha256 9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2.
+Changed in one place by tools/patch_three.py; run that script on the original file to make this one again.
